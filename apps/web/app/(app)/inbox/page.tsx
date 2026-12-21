@@ -26,11 +26,32 @@ import {
   Paperclip,
   Clock,
   RefreshCw,
-  ExternalLink,
 } from "lucide-react";
 
 import { SmartContextPanel } from "~/components/app/smart-context-panel";
 import { PriorityBadge } from "~/components/app/priority-badge";
+import { TimePresetPopover } from "~/components/app/time-preset-popover";
+import { SnippetPicker } from "~/components/app/snippet-picker";
+import { UnsubscribeBanner } from "~/components/app/unsubscribe-banner";
+import { useUndoSend } from "~/hooks/use-undo-send";
+import { InsertFreeSlotsButton } from "~/components/app/insert-free-slots-button";
+import { TimeBlockButton } from "~/components/app/time-block-button";
+import { AttachmentAiButton } from "~/components/app/attachment-ai-panel";
+import {
+  classifyThread,
+  THREAD_CATEGORIES,
+  THREAD_CATEGORY_LABELS,
+  type ThreadCategory,
+} from "@repo/services/inbox/classify-thread";
+import {
+  formatScheduledLabel,
+  resolveTimePreset,
+} from "@repo/services/time/presets";
+import {
+  SMART_REPLY_TONES,
+  type SmartReplyTone,
+} from "@repo/services/ai/smart-reply-tones";
+import { extractFirstName } from "@repo/services/snippets/template";
 import { formatPrioritySummary } from "~/lib/priority-display";
 import { useDemoAiGuard } from "~/components/app/demo-limit-modal";
 import { isDemoLoginEnabled } from "~/lib/demo-config";
@@ -67,7 +88,8 @@ function threadLikelyHasAttachment(thread: { snippet?: string; subject?: string 
   );
 }
 
-type InboxView = "inbox" | "priority" | "drafts";
+type InboxView = "inbox" | "priority" | "snoozed" | "drafts";
+type BundleFilter = "all" | ThreadCategory;
 type ThreadRow = RouterOutputs["inbox"]["listThreads"]["threads"][number];
 type InboxAnalysis = RouterOutputs["ai"]["rankInboxThreads"];
 
@@ -271,75 +293,19 @@ function useDrafts(enabled: boolean) {
 
 type SnoozeOption = "tomorrow" | "nextweek" | "custom";
 
-function getSnoozeDurationMs(when: SnoozeOption, customMs?: number): number {
-  const now = Date.now();
-  if (when === "tomorrow") {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    d.setHours(8, 0, 0, 0);
-    return d.getTime() - now;
-  }
-  if (when === "nextweek") {
-    const d = new Date();
-    d.setDate(d.getDate() + 7);
-    d.setHours(8, 0, 0, 0);
-    return d.getTime() - now;
-  }
-  return customMs ?? 86_400_000;
+function resolveSnoozeDate(when: SnoozeOption, customMs?: number): Date {
+  if (when === "tomorrow") return resolveTimePreset("tomorrow_9am");
+  if (when === "nextweek") return resolveTimePreset("next_monday_9am");
+  return new Date(Date.now() + (customMs ?? 86_400_000));
 }
 
-function getSnoozeWakeLabel(when: SnoozeOption): string {
-  if (when === "tomorrow") {
-    return "tomorrow at 8am";
-  }
-  if (when === "nextweek") {
-    return "next week";
-  }
-  return "later";
-}
-
-function loadSnoozedIdsFromStorage(): Set<string> {
-  if (typeof window === "undefined") {
-    return new Set();
-  }
-  try {
-    const raw = localStorage.getItem("mailos-snoozed");
-    if (!raw) {
-      return new Set();
-    }
-    const entries: Array<{ id: string; until: number }> = JSON.parse(raw);
-    const now = Date.now();
-    const still = entries.filter((e) => e.until > now);
-    if (still.length !== entries.length) {
-      localStorage.setItem("mailos-snoozed", JSON.stringify(still));
-    }
-    return new Set(still.map((e) => e.id));
-  } catch {
-    return new Set();
-  }
-}
-
-function persistSnoozedThread(threadId: string, until: number): void {
-  try {
-    const raw = localStorage.getItem("mailos-snoozed");
-    const existing: Array<{ id: string; until: number }> = raw ? JSON.parse(raw) : [];
-    const filtered = existing.filter((e) => e.id !== threadId);
-    filtered.push({ id: threadId, until });
-    localStorage.setItem("mailos-snoozed", JSON.stringify(filtered));
-  } catch {
-    // Ignore storage write issues
-  }
-}
-
-function removeSnoozedThread(threadId: string): void {
-  try {
-    const raw = localStorage.getItem("mailos-snoozed");
-    const existing: Array<{ id: string; until: number }> = raw ? JSON.parse(raw) : [];
-    localStorage.setItem("mailos-snoozed", JSON.stringify(existing.filter((e) => e.id !== threadId)));
-  } catch {
-    // Ignore storage write issues
-  }
-}
+const TONE_LABELS: Record<SmartReplyTone, string> = {
+  default: "Default",
+  concise: "Concise",
+  warm: "Warm",
+  executive: "Executive",
+  casual: "Casual",
+};
 
 type KbdRefState = {
   archiveMutate: (args: { threadId: string }) => void;
@@ -423,7 +389,7 @@ function handleThreadActionKeys(
     }
     return true;
   }
-  if (e.key === "b") {
+  if (e.key === "h" || e.key === "b") {
     r.snoozeThread(id, "tomorrow");
     return true;
   }
@@ -878,44 +844,84 @@ function AiThreadSummaryContent({
 function SmartRepliesContent({
   isLoading,
   suggestions,
+  tone,
+  onToneChange,
+  matchStyle,
+  onToggleMatchStyle,
+  styleMatched,
   onPickSuggestion,
 }: Readonly<{
   isLoading: boolean;
   suggestions?: Array<{ label: string; body: string }> | null;
+  tone: SmartReplyTone;
+  onToneChange: (next: SmartReplyTone) => void;
+  matchStyle: boolean;
+  onToggleMatchStyle: () => void;
+  styleMatched?: boolean;
   onPickSuggestion: (s: { label: string; body: string }) => void;
 }>) {
-  if (isLoading) {
-    return (
-      <div className="mailos-smart-reply-loading">
-        <Loader2 size={11} className="mailos-spin" />
-        <span>Generating reply suggestions…</span>
-      </div>
-    );
-  }
-  if (suggestions?.length) {
-    return (
-      <>
-        <p className="mailos-smart-reply-label">
+  return (
+    <>
+      <div className="mailos-tone-bar">
+        <span className="mailos-smart-reply-label" style={{ margin: 0 }}>
           <Sparkles size={11} />
-          Smart replies — click to use
-        </p>
-        <div className="mailos-smart-reply-chips">
-          {suggestions.map((s) => (
+          Smart replies
+        </span>
+        <div className="mailos-tone-chips">
+          {SMART_REPLY_TONES.map((option) => (
             <button
-              key={s.label}
+              key={option}
               type="button"
-              className="mailos-smart-reply-chip"
-              onClick={() => onPickSuggestion(s)}
-              title={s.body}
+              className="mailos-tone-chip"
+              data-active={tone === option}
+              onClick={() => onToneChange(option)}
             >
-              {s.label}
+              {TONE_LABELS[option]}
             </button>
           ))}
+          <button
+            type="button"
+            className="mailos-tone-chip"
+            data-active={matchStyle}
+            title="Mirror phrasing from your recent sent emails"
+            onClick={onToggleMatchStyle}
+          >
+            {styleMatched && matchStyle ? "My style ✓" : "My style"}
+          </button>
         </div>
-      </>
-    );
-  }
-  return null;
+      </div>
+
+      {(() => {
+        if (isLoading) {
+          const toneLabel = tone === "default" ? "" : `${TONE_LABELS[tone].toLowerCase()} `;
+          return (
+            <div className="mailos-smart-reply-loading">
+              <Loader2 size={11} className="mailos-spin" />
+              <span>Generating {toneLabel}reply suggestions…</span>
+            </div>
+          );
+        }
+        if (!suggestions?.length) {
+          return null;
+        }
+        return (
+          <div className="mailos-smart-reply-chips">
+            {suggestions.map((s) => (
+              <button
+                key={s.label}
+                type="button"
+                className="mailos-smart-reply-chip"
+                onClick={() => onPickSuggestion(s)}
+                title={s.body}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
+    </>
+  );
 }
 
 function ScheduleMeetingDialog({
@@ -1066,6 +1072,7 @@ function ComposeEmailDialog({
   onPickAttachments,
   isPending,
   onSend,
+  onSendLater,
   onSaveDraft,
 }: Readonly<{
   isOpen: boolean;
@@ -1085,6 +1092,7 @@ function ComposeEmailDialog({
   onPickAttachments: (files: FileList | null) => void;
   isPending: boolean;
   onSend: (e: React.FormEvent) => void;
+  onSendLater: (date: Date) => void;
   onSaveDraft: () => void;
 }>) {
   if (!isOpen) {
@@ -1180,7 +1188,27 @@ function ComposeEmailDialog({
               ))}
             </ul>
           )}
-          <div className="mailos-modal-actions">
+          <div className="mailos-modal-actions" style={{ flexWrap: "wrap" }}>
+            <SnippetPicker
+              disabled={isPending}
+              variables={{
+                email: composeTo.trim(),
+                firstName: extractFirstName(composeTo.trim()),
+                subject: composeSubject.trim(),
+              }}
+              onInsert={(text) =>
+                setComposeBody(composeBody ? `${composeBody}\n\n${text}` : text)
+              }
+            />
+            <InsertFreeSlotsButton
+              disabled={isPending}
+              attendeeEmail={composeTo.trim()}
+              context={composeSubject.trim()}
+              onInsert={(text) =>
+                setComposeBody(composeBody ? `${composeBody}\n\n${text}` : text)
+              }
+            />
+            <div style={{ flex: 1 }} />
             <button type="button" className="mailos-btn-ghost" onClick={onClose}>
               Cancel
             </button>
@@ -1193,6 +1221,12 @@ function ComposeEmailDialog({
               <FilePenLine size={14} />
               Save draft
             </button>
+            <TimePresetPopover
+              label="Send later"
+              triggerLabel="Send later"
+              disabled={isPending || !composeBody.trim() || !composeTo.trim()}
+              onPickDate={onSendLater}
+            />
             <button
               type="submit"
               className="mailos-btn-accent"
@@ -1213,6 +1247,7 @@ function InboxListHeader({
   onViewChange,
   aiReady,
   priorityVisibleCount,
+  snoozedCount,
   isConnected,
   isPriorityRanking,
   onPriorityRefresh,
@@ -1224,6 +1259,7 @@ function InboxListHeader({
   onViewChange: (view: InboxView) => void;
   aiReady: boolean;
   priorityVisibleCount: number;
+  snoozedCount: number;
   isConnected: boolean;
   isPriorityRanking: boolean;
   onPriorityRefresh: () => void;
@@ -1253,6 +1289,18 @@ function InboxListHeader({
           Priority
           {priorityVisibleCount > 0 ? (
             <span className="mailos-inbox-tab-badge">{priorityVisibleCount}</span>
+          ) : null}
+        </button>
+        <button
+          type="button"
+          className="mailos-inbox-tab"
+          data-active={view === "snoozed"}
+          onClick={() => onViewChange("snoozed")}
+        >
+          <BellOff size={11} />
+          Snoozed
+          {snoozedCount > 0 ? (
+            <span className="mailos-inbox-tab-badge">{snoozedCount}</span>
           ) : null}
         </button>
         <button
@@ -1505,37 +1553,73 @@ export default function InboxPage() {
   const [outboundAttachments, setOutboundAttachments] = useState<OutboundAttachment[]>([]);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // ── Snooze (localStorage) ──────────────────────────────────────────────────
-  const [snoozedIds, setSnoozedIds] = useState<Set<string>>(loadSnoozedIdsFromStorage);
+  const [bundleFilter, setBundleFilter] = useState<BundleFilter>("all");
+  const [replyTone, setReplyTone] = useState<SmartReplyTone>("default");
+  const [matchMyStyle, setMatchMyStyle] = useState(false);
+  const { showUndoToast, undoSeconds } = useUndoSend();
 
-  const snoozeThread = useCallback((threadId: string, when: "tomorrow" | "nextweek" | "custom", customMs?: number) => {
-    const now = Date.now();
-    const ms = getSnoozeDurationMs(when, customMs);
-    const until = now + ms;
-    setSnoozedIds((prev) => {
-      const next = new Set(prev);
-      next.add(threadId);
-      persistSnoozedThread(threadId, until);
-      return next;
-    });
-    if (selectedId === threadId) {
-      setSelectedId(null);
-    }
-    const wakeLabel = getSnoozeWakeLabel(when);
-    toast.success(`Snoozed until ${wakeLabel}`, {
-      action: { label: "Undo", onClick: () => unsnoozeThread(threadId) },
-    });
+  // ── Server-backed Snooze (Postgres + Gmail INBOX label) ───────────────────
+  const snoozedQuery = trpc.inbox.listSnoozed.useQuery({}, { staleTime: 30_000 });
+  const snoozedRows = useMemo(() => snoozedQuery.data?.threads ?? [], [snoozedQuery.data?.threads]);
+  const snoozedIds = useMemo(
+    () => new Set(snoozedRows.map((row) => row.threadId)),
+    [snoozedRows],
+  );
+
+  const snoozeMutation = trpc.inbox.snoozeThread.useMutation({
+    onSuccess: async (_data, vars) => {
+      await Promise.all([
+        utils.inbox.listSnoozed.invalidate(),
+        utils.inbox.listThreads.invalidate(),
+      ]);
+      toast.success(`Snoozed until ${formatScheduledLabel(vars.until)}`, {
+        action: {
+          label: "Undo",
+          onClick: () => unsnoozeMutation.mutate({ threadId: vars.threadId }),
+        },
+      });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const unsnoozeMutation = trpc.inbox.unsnoozeThread.useMutation({
+    onSuccess: async () => {
+      await Promise.all([
+        utils.inbox.listSnoozed.invalidate(),
+        utils.inbox.listThreads.invalidate(),
+      ]);
+      toast.success("Thread moved back to Inbox");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const snoozeThreadAt = useCallback(
+    (threadId: string, until: Date) => {
+      const meta =
+        threads.find((t) => t.id === threadId) ??
+        demoCacheQuery.data?.threads.find((t) => t.id === threadId);
+      snoozeMutation.mutate({
+        threadId,
+        until: until.toISOString(),
+        subject: meta?.subject ?? undefined,
+        fromName: meta?.fromName ?? undefined,
+        fromAddress: meta?.from ?? undefined,
+        snippet: meta?.snippet?.slice(0, 480) ?? undefined,
+      });
+      if (selectedId === threadId) {
+        setSelectedId(null);
+      }
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId]);
+    [selectedId],
+  );
 
-  const unsnoozeThread = useCallback((threadId: string) => {
-    setSnoozedIds((prev) => {
-      const next = new Set(prev);
-      next.delete(threadId);
-      removeSnoozedThread(threadId);
-      return next;
-    });
-  }, []);
+  const snoozeThread = useCallback(
+    (threadId: string, when: SnoozeOption, customMs?: number) => {
+      snoozeThreadAt(threadId, resolveSnoozeDate(when, customMs));
+    },
+    [snoozeThreadAt],
+  );
 
   // ── Bulk select ────────────────────────────────────────────────────────────
   const [bulkMode, setBulkMode] = useState(false);
@@ -1627,10 +1711,27 @@ export default function InboxPage() {
   const canBrowseInbox = isConnected || hasDemoFixtures;
 
   const approveQueueItem = trpc.queue.approve.useMutation({
-    onSuccess: async () => {
-      await utils.queue.pendingCount.invalidate();
-      await utils.queue.list.invalidate();
-      toast.success("Approved and sent");
+    onSuccess: async (item) => {
+      await Promise.all([
+        utils.queue.pendingCount.invalidate(),
+        utils.queue.list.invalidate(),
+      ]);
+      if (item.status === "scheduled") {
+        showUndoToast(item.id, undoSeconds);
+      } else {
+        toast.success("Approved and sent");
+      }
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const scheduleQueueItem = trpc.queue.schedule.useMutation({
+    onSuccess: async (item) => {
+      await Promise.all([
+        utils.queue.pendingCount.invalidate(),
+        utils.queue.list.invalidate(),
+      ]);
+      toast.success(`Scheduled to send ${formatScheduledLabel(item.scheduledAt)}`);
     },
     onError: (error) => toast.error(error.message),
   });
@@ -1895,8 +1996,12 @@ export default function InboxPage() {
       if (item.status === "pending") {
         toast.success(msg.title, {
           action: {
-            label: "Approve",
-            onClick: () => approveQueueItem.mutate({ id: item.id }),
+            label: "Send (15s undo)",
+            onClick: () =>
+              approveQueueItem.mutate({
+                id: item.id,
+                delaySeconds: item.kind === "email_send" ? undoSeconds : undefined,
+              }),
           },
         });
       } else {
@@ -2011,7 +2116,11 @@ export default function InboxPage() {
   }, [isConnected, aiReady, refreshPriorityRank]);
 
   const smartRepliesQuery = trpc.ai.smartReplies.useQuery(
-    { threadId: selectedId ?? "" },
+    {
+      threadId: selectedId ?? "",
+      tone: replyTone,
+      matchStyle: matchMyStyle,
+    },
     {
       enabled: Boolean(selectedId) && aiReady && (isConnected || demoSummarizeEnabled),
       staleTime: 2 * 60_000,
@@ -2026,26 +2135,75 @@ export default function InboxPage() {
     },
   );
 
-  const visibleThreads = useMemo(() => {
-    const source = hasDemoFixtures ? displayThreads : threads;
-    if (view !== "priority") {
-      return source;
-    }
+  const baseSourceThreads = useMemo(
+    () => (hasDemoFixtures ? displayThreads : threads),
+    [hasDemoFixtures, displayThreads, threads],
+  );
 
-    const rankedIds = priorityAnalysis?.rankedIds;
-    if (!rankedIds?.length) {
+  const bundleCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: 0 };
+    for (const thread of baseSourceThreads) {
+      if (snoozedIds.has(thread.id)) continue;
+      const cat =
+        thread.category ??
+        classifyThread(
+          {
+            from: thread.from,
+            fromName: thread.fromName,
+            subject: thread.subject,
+            snippet: thread.snippet,
+            labelIds: thread.labelIds,
+            hasUnsubscribe: thread.hasUnsubscribe,
+          },
+          { userEmail },
+        );
+      counts.all = (counts.all ?? 0) + 1;
+      counts[cat] = (counts[cat] ?? 0) + 1;
+    }
+    return counts;
+  }, [baseSourceThreads, snoozedIds, userEmail]);
+
+  const visibleThreads = useMemo(() => {
+    const source = baseSourceThreads;
+    if (view === "snoozed" || view === "drafts") {
       return [];
     }
-    const rankedSet = new Set(rankedIds);
-    const filtered = source.filter((t) => {
-      if (!rankedSet.has(t.id)) {
-        return false;
+    if (view === "priority") {
+      const rankedIds = priorityAnalysis?.rankedIds;
+      if (!rankedIds?.length) {
+        return [];
       }
-      const item = priorityByThreadId.get(t.id);
-      return item?.urgency !== "noise";
+      const rankedSet = new Set(rankedIds);
+      const filtered = source.filter((t) => {
+        if (!rankedSet.has(t.id)) {
+          return false;
+        }
+        const item = priorityByThreadId.get(t.id);
+        return item?.urgency !== "noise";
+      });
+      return sortThreadsByRank(filtered, rankedIds);
+    }
+
+    if (bundleFilter === "all") {
+      return source;
+    }
+    return source.filter((t) => {
+      const cat =
+        t.category ??
+        classifyThread(
+          {
+            from: t.from,
+            fromName: t.fromName,
+            subject: t.subject,
+            snippet: t.snippet,
+            labelIds: t.labelIds,
+            hasUnsubscribe: t.hasUnsubscribe,
+          },
+          { userEmail },
+        );
+      return cat === bundleFilter;
     });
-    return sortThreadsByRank(filtered, rankedIds);
-  }, [threads, displayThreads, hasDemoFixtures, view, priorityAnalysis, priorityByThreadId]);
+  }, [baseSourceThreads, view, priorityAnalysis, priorityByThreadId, bundleFilter, userEmail]);
 
   const priorityVisibleCount = useMemo(() => {
     if (!priorityAnalysis) {
@@ -2174,7 +2332,7 @@ export default function InboxPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (view === "drafts") {
+    if (view === "drafts" || view === "snoozed") {
       return;
     }
     if (!selectedId && visibleThreads.length > 0) {
@@ -2358,6 +2516,57 @@ export default function InboxPage() {
     });
   };
 
+  const handleScheduleQueueEmail = async (
+    input: {
+      email: {
+        to: string;
+        subject: string;
+        body: string;
+        threadId?: string;
+        cc?: string;
+        bcc?: string;
+        attachments?: Array<{ filename: string; mimeType: string; contentBase64: string }>;
+      };
+      title: string;
+    },
+    date: Date,
+  ) => {
+    try {
+      const item = await queueEmail.mutateAsync({
+        mode: "send",
+        email: input.email,
+        title: input.title,
+      });
+      scheduleQueueItem.mutate({ id: item.id, scheduledAt: date.toISOString() });
+    } catch {
+      // queueEmail onError already displays the error toast
+    }
+  };
+
+  const handleComposeSendLater = (date: Date) => {
+    if (!composeTo.trim() || !composeBody.trim()) return;
+    void handleScheduleQueueEmail(
+      {
+        email: {
+          to: composeTo.trim(),
+          subject: composeSubject.trim() || "(no subject)",
+          body: composeBody,
+          cc: composeCc.trim() || undefined,
+          bcc: composeBcc.trim() || undefined,
+          attachments: outboundAttachments.length
+            ? outboundAttachments.map(({ filename, mimeType, contentBase64 }) => ({
+                filename,
+                mimeType,
+                contentBase64,
+              }))
+            : undefined,
+        },
+        title: `Send: ${composeSubject.trim() || "(no subject)"}`,
+      },
+      date,
+    );
+  };
+
   const handleComposeSaveDraft = () => {
     queueEmail.mutate({
       mode: "draft",
@@ -2396,6 +2605,66 @@ export default function InboxPage() {
     });
   };
 
+  const renderSnoozedList = () => {
+    if (snoozedQuery.isLoading) {
+      return <SkeletonList count={6} />;
+    }
+    if (snoozedRows.length === 0) {
+      return (
+        <div className="mailos-empty-inbox" style={{ marginTop: 8 }}>
+          <BellOff size={20} style={{ opacity: 0.35 }} />
+          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--mailos-muted)" }}>
+            No snoozed threads
+          </p>
+          <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--mailos-dim)" }}>
+            Press <kbd className="mailos-app-kbd">h</kbd> on any email to snooze it until later.
+          </p>
+        </div>
+      );
+    }
+    return (
+      <>
+        {snoozedRows.map((row) => (
+          <div key={row.id} className="mailos-inbox-row-wrap">
+            <button
+              type="button"
+              className="mailos-inbox-row"
+              onClick={() => setSelectedId(row.threadId)}
+            >
+              <span className="mailos-inbox-row-from">
+                {row.fromName || row.fromAddress || "Snoozed thread"}
+                <span className="mailos-mono-tag" style={{ marginLeft: 8, fontSize: 10 }}>
+                  <Clock size={10} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                  {formatScheduledLabel(row.snoozedUntil)}
+                </span>
+              </span>
+              <span className="mailos-inbox-row-subject">
+                {row.subject || "(no subject)"}
+              </span>
+              {row.snippet ? (
+                <span className="mailos-inbox-row-snippet">{decodeHtmlEntities(row.snippet)}</span>
+              ) : null}
+            </button>
+            <div className="mailos-inbox-row-hover-actions" style={{ opacity: 1 }}>
+              <button
+                type="button"
+                className="mailos-btn-ghost"
+                style={{ fontSize: 11, padding: "4px 8px" }}
+                disabled={unsnoozeMutation.isPending}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  unsnoozeMutation.mutate({ threadId: row.threadId });
+                }}
+              >
+                Unsnooze
+              </button>
+            </div>
+          </div>
+        ))}
+      </>
+    );
+  };
+
   const renderListBody = () => {
     if (statusQuery.isLoading) {
       return (
@@ -2426,6 +2695,9 @@ export default function InboxPage() {
           </a>
         </div>
       );
+    }
+    if (view === "snoozed") {
+      return renderSnoozedList();
     }
     if (view === "drafts") {
       return (
@@ -2843,46 +3115,22 @@ export default function InboxPage() {
         >
           <Archive size={15} />
         </button>
-        <div style={{ position: "relative" }}>
-          <button
-            type="button"
-            className="mailos-inbox-action-btn"
-            title="Snooze (b)"
-            onClick={() => {
-              const el = document.getElementById("mailos-snooze-menu");
-              if (el) {
-                el.style.display = el.style.display === "none" ? "block" : "none";
-              }
-            }}
-          >
-            <BellOff size={15} />
-          </button>
-          <div id="mailos-snooze-menu" className="mailos-snooze-menu" style={{ display: "none" }}>
-            {([
-              { label: "Tomorrow 8am", when: "tomorrow" as const },
-              { label: "Next week", when: "nextweek" as const },
-            ]).map(({ label, when }) => (
-              <button
-                key={when}
-                type="button"
-                className="mailos-snooze-option"
-                onClick={() => {
-                  if (selectedId) {
-                    snoozeThread(selectedId, when);
-                    setSelectedId(null);
-                  }
-                  const el = document.getElementById("mailos-snooze-menu");
-                  if (el) {
-                    el.style.display = "none";
-                  }
-                }}
-              >
-                <Clock size={11} />
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <TimePresetPopover
+          label="Snooze until"
+          triggerTitle="Snooze (h)"
+          triggerClassName="mailos-inbox-action-btn"
+          onPickDate={(date) => {
+            if (selectedId) snoozeThreadAt(selectedId, date);
+          }}
+        />
+        {selectedQuery.data ? (
+          <TimeBlockButton
+            title={selectedQuery.data.subject?.trim() || "Email follow-up"}
+            notes={selectedQuery.data.snippet?.slice(0, 400)}
+            triggerLabel=""
+            triggerClassName="mailos-inbox-action-btn"
+          />
+        ) : null}
         <button
           type="button"
           className="mailos-inbox-action-btn mailos-inbox-action-btn--danger"
@@ -2964,6 +3212,14 @@ export default function InboxPage() {
                 {sizeLabel && (
                   <span className="mailos-inbox-attachment-size">{sizeLabel}</span>
                 )}
+                {att.attachmentId && messageId ? (
+                  <AttachmentAiButton
+                    messageId={messageId}
+                    attachmentId={att.attachmentId}
+                    filename={att.filename}
+                    mimeType={att.mimeType ?? "application/octet-stream"}
+                  />
+                ) : null}
               </li>
             );
           })}
@@ -3174,6 +3430,11 @@ export default function InboxPage() {
           <SmartRepliesContent
             isLoading={smartRepliesQuery.isLoading}
             suggestions={smartRepliesQuery.data?.suggestions}
+            tone={replyTone}
+            onToneChange={setReplyTone}
+            matchStyle={matchMyStyle}
+            onToggleMatchStyle={() => setMatchMyStyle((v) => !v)}
+            styleMatched={smartRepliesQuery.data?.styleMatched}
             onPickSuggestion={(s) => {
               setReplyBody(s.body);
               if (smartRepliesQuery.data?.replyTo && !replyTo.trim()) {
@@ -3222,7 +3483,29 @@ export default function InboxPage() {
           ))}
         </ul>
       )}
-      <div className="mailos-inbox-compose-actions">
+      <div className="mailos-inbox-compose-actions" style={{ flexWrap: "wrap" }}>
+        <SnippetPicker
+          disabled={queueEmail.isPending}
+          variables={{
+            email: replyTo.trim(),
+            name: smartRepliesQuery.data?.replyToName || selectedQuery.data?.fromName || "",
+            firstName: extractFirstName(
+              smartRepliesQuery.data?.replyToName ||
+                selectedQuery.data?.fromName ||
+                replyTo.trim(),
+            ),
+            senderName: meQuery.data?.displayName || meQuery.data?.fullName || "",
+            subject: replySubjectValue,
+          }}
+          onInsert={(text) => setReplyBody((prev) => (prev ? `${prev}\n\n${text}` : text))}
+        />
+        <InsertFreeSlotsButton
+          disabled={queueEmail.isPending}
+          attendeeEmail={replyTo.trim()}
+          context={replySubjectValue}
+          onInsert={(text) => setReplyBody((prev) => (prev ? `${prev}\n\n${text}` : text))}
+        />
+        <div style={{ flex: 1 }} />
         <button
           type="button"
           className="mailos-btn-ghost"
@@ -3234,6 +3517,14 @@ export default function InboxPage() {
           <FilePenLine size={14} />
           Queue draft
         </button>
+        <TimePresetPopover
+          label="Send later"
+          triggerLabel="Send later"
+          disabled={queueEmail.isPending || !replyBody.trim() || !replyTo.trim()}
+          onPickDate={(date) =>
+            void handleScheduleQueueEmail({ email: emailPayload, title: "Reply email" }, date)
+          }
+        />
         <button
           type="button"
           className="mailos-btn-accent"
@@ -3258,12 +3549,8 @@ export default function InboxPage() {
     if (selectedQuery.isLoading) return renderLoadingPane();
     if (!selectedQuery.data) return renderEmptyPane();
 
-    const msgs = selectedQuery.data.messages ?? [];
-    const allText = msgs.map((m) => (m.body ?? "") + (m.bodyHtml ?? "")).join(" ");
-    const unsubMatch = allText.match(/href=["']([^"']*?unsubscribe[^"']*?)["']/i)
-      ?? allText.match(/href=["']([^"']*?optout[^"']*?)["']/i)
-      ?? allText.match(/href=["']([^"']*?opt-out[^"']*?)["']/i);
-    const unsubUrl = unsubMatch ? unsubMatch[1] : null;
+    const unsubscribeInfo = selectedQuery.data.unsubscribe;
+    const senderAddress = parseReplyTo(selectedQuery.data.from) || undefined;
 
     return (
       <div className="mailos-inbox-message mailos-inbox-message--split">
@@ -3302,32 +3589,22 @@ export default function InboxPage() {
             {renderThreadMessages(selectedQuery.data)}
           </div>
 
-          {/* ── Unsubscribe banner ─────────────────────────────────────────── */}
-          {unsubUrl && (
-            <div className="mailos-unsub-banner">
-              <span className="mailos-unsub-banner-label">Looks like a mailing list</span>
-              <a
-                href={unsubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mailos-unsub-btn"
-              >
-                <ExternalLink size={11} />
-                Unsubscribe
-              </a>
-              <button
-                type="button"
-                className="mailos-unsub-archive"
-                onClick={() => {
-                  if (selectedId) {
-                    archiveThread.mutate({ threadId: selectedId });
-                  }
-                }}
-              >
-                <Archive size={11} />
-                Archive
-              </button>
-            </div>
+          {/* ── Unsubscribe banner (RFC 2369 / RFC 8058 + safe HTTPS fallback) ── */}
+          {unsubscribeInfo && (
+            <UnsubscribeBanner
+              unsubscribe={unsubscribeInfo}
+              senderEmail={senderAddress}
+              canBulkArchive={isConnected}
+              onArchiveThread={() => {
+                if (selectedId) {
+                  archiveThread.mutate({ threadId: selectedId });
+                }
+              }}
+              onArchivedSender={() => {
+                setSelectedId(null);
+                void utils.inbox.listThreads.invalidate();
+              }}
+            />
           )}
 
           {/* ── RSVP inline ────────────────────────────────────────────────── */}
@@ -3348,7 +3625,7 @@ export default function InboxPage() {
     );
   };
 
-  const showThreadList = view !== "drafts";
+  const showThreadList = view !== "drafts" && view !== "snoozed";
 
   return (
     <div className="mailos-inbox" data-selected={selectedId ? "true" : undefined}>
@@ -3358,6 +3635,7 @@ export default function InboxPage() {
           onViewChange={handleViewChange}
           aiReady={aiReady}
           priorityVisibleCount={priorityVisibleCount}
+          snoozedCount={snoozedRows.length}
           isConnected={isConnected}
           isPriorityRanking={rankThreads.isPending}
           onPriorityRefresh={handlePriorityRefresh}
@@ -3365,6 +3643,29 @@ export default function InboxPage() {
           onToggleBulkMode={handleToggleBulkMode}
           onOpenCompose={() => setShowCompose(true)}
         />
+
+        {view === "inbox" && canBrowseInbox && (
+          <div className="mailos-bundle-bar" role="tablist" aria-label="Split inbox bundles">
+            {(["all", ...THREAD_CATEGORIES] as const).map((cat) => {
+              const count = bundleCounts[cat] ?? 0;
+              if (cat !== "all" && count === 0 && bundleFilter !== cat) return null;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={bundleFilter === cat}
+                  className="mailos-bundle-chip"
+                  data-active={bundleFilter === cat}
+                  onClick={() => setBundleFilter(cat)}
+                >
+                  {cat === "all" ? "All" : THREAD_CATEGORY_LABELS[cat]}
+                  {count > 0 ? <span className="mailos-bundle-count">{count}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {bulkMode && (
           <InboxBulkBar
@@ -3483,6 +3784,7 @@ export default function InboxPage() {
         onPickAttachments={(files) => { pickAttachments(files).catch(console.error); }}
         isPending={queueEmail.isPending}
         onSend={handleComposeSend}
+        onSendLater={handleComposeSendLater}
         onSaveDraft={handleComposeSaveDraft}
       />
 

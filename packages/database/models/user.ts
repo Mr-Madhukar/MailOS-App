@@ -4,6 +4,7 @@ import {
   varchar,
   timestamp,
   boolean,
+  integer,
   text,
   check,
 } from "drizzle-orm/pg-core";
@@ -46,6 +47,11 @@ export const usersTable = pgTable("users", {
   autoApproveEmail: boolean("auto_approve_email").default(false).notNull(),
   autoApproveAgentEmail: boolean("auto_approve_agent_email").default(false).notNull(),
   autoApproveCalendar: boolean("auto_approve_calendar").default(false).notNull(),
+
+  bookingSlug: varchar("booking_slug", { length: 64 }).unique(),
+  bookingEnabled: boolean("booking_enabled").default(false).notNull(),
+  bookingTitle: varchar("booking_title", { length: 120 }),
+  bookingDurationMinutes: integer("booking_duration_minutes").default(30).notNull(),
 
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").$onUpdate(() => new Date()),

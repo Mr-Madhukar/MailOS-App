@@ -151,17 +151,25 @@ async function ensureDemoUserSeeded(email: string, password: string) {
 
     const { buildDemoQueueFixtures } = await import("@repo/database/scripts/demo-seed-data");
     const fixtures = buildDemoQueueFixtures();
-    const queueRows = fixtures.map((fixture) => ({
-      userId: user.id,
-      kind: fixture.kind,
-      title: fixture.title,
-      preview: fixture.preview,
-      payload: fixture.payload,
-      status: fixture.status,
-      resolvedAt: fixture.status === "pending" ? null : new Date(),
-    }));
+    const existing = await db
+      .select({ title: threadQueueItemsTable.title })
+      .from(threadQueueItemsTable)
+      .where(eq(threadQueueItemsTable.userId, user.id));
+    const existingTitles = new Set(existing.map((row) => row.title));
+
+    const queueRows = fixtures
+      .filter((fixture) => !existingTitles.has(fixture.title))
+      .map((fixture) => ({
+        userId: user.id,
+        kind: fixture.kind,
+        title: fixture.title,
+        preview: fixture.preview,
+        payload: fixture.payload,
+        status: fixture.status,
+        resolvedAt: fixture.status === "pending" ? null : new Date(),
+      }));
     if (queueRows.length > 0) {
-      await db.insert(threadQueueItemsTable).values(queueRows).onConflictDoNothing();
+      await db.insert(threadQueueItemsTable).values(queueRows);
     }
   } catch {
     // Queue seeding is best-effort; don't block sign-in.

@@ -12,7 +12,13 @@ export type DraftSendPayload = {
   draftId: string;
 };
 
-export type QueueItemStatus = "pending" | "processing" | "approved" | "dismissed" | "failed";
+export type QueueItemStatus =
+  | "pending"
+  | "scheduled"
+  | "processing"
+  | "approved"
+  | "dismissed"
+  | "failed";
 
 export type EmailQueuePayload = {
   to: string;
@@ -79,6 +85,7 @@ export type QueueItem = {
   sourceThreadId?: string;
   status: QueueItemStatus;
   errorMessage?: string;
+  scheduledAt?: string;
   createdAt: string;
   resolvedAt?: string;
 };
@@ -163,8 +170,16 @@ export interface QueueService {
     itemId: string,
     opts?: {
       archive?: { startDateTime: string; endDateTime: string; timeZone?: string };
+      /** When set (5-60s) on email_send/draft_send, holds send for Undo Send window. */
+      delaySeconds?: number;
     },
   ): Promise<QueueItem>;
+  /** Schedule a pending/failed queue item for future automatic dispatch. */
+  schedule(userId: string, itemId: string, scheduledAt: Date): Promise<QueueItem>;
+  /** Cancel a scheduled (or Undo-Send buffered) item back to pending so user can edit/review. */
+  cancelScheduled(userId: string, itemId: string): Promise<QueueItem>;
+  /** Execute due scheduled items across tenants (called by background dispatcher). */
+  dispatchDueScheduled(limit?: number): Promise<number>;
   dismiss(userId: string, itemId: string): Promise<QueueItem>;
   getStats(userId: string): Promise<{
     total: number;

@@ -1,9 +1,10 @@
 import { Router } from "express";
 import AuthService from "@repo/services/auth";
 import { logger } from "@repo/logger";
-import { getCorsair } from "../corsair";
+import { fetchGmailAttachmentBuffer } from "../services/attachment-reader";
 
 const authService = new AuthService();
+const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
 
 export const attachmentsRouter = Router();
 
@@ -28,33 +29,16 @@ attachmentsRouter.get("/:messageId/:attachmentId", async (req, res) => {
   }
 
   try {
-    const corsair = getCorsair().withTenant(user.id);
-    const attachment = await (
-      (corsair.gmail.api as unknown as {
-        users: {
-          messages: {
-            attachments: {
-              get: (opts: {
-                userId: string;
-                messageId: string;
-                id: string;
-              }) => Promise<{ data?: string; size?: number }>;
-            };
-          };
-        };
-      }).users.messages.attachments.get({
-        userId: "me",
-        messageId,
-        id: attachmentId,
-      })
+    const buffer = await fetchGmailAttachmentBuffer(
+      user.id,
+      messageId,
+      attachmentId,
+      MAX_DOWNLOAD_BYTES,
     );
 
-    if (!attachment.data) {
+    if (!buffer) {
       return res.status(404).json({ error: "Attachment data not found" });
     }
-
-    // Gmail returns base64url-encoded data
-    const buffer = Buffer.from(attachment.data.replaceAll("-", "+").replaceAll("_", "/"), "base64");
 
     const safeFilename = filename.replace(/[^\w.\-() ]/g, "_").slice(0, 200);
 

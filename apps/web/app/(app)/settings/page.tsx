@@ -7,6 +7,9 @@ import { Mail, Calendar, ShieldCheck, User, CheckCircle2, LogOut, ListChecks, Un
 import { trpc } from "~/trpc/client";
 import { useMailosUser, initials } from "~/components/app/use-mailos-user";
 import { useDemoMode } from "~/hooks/use-demo-mode";
+import { SnippetsManager } from "~/components/app/snippets-manager";
+import { BookingLinkSettings } from "~/components/app/booking-link-settings";
+import { MailRulesManager } from "~/components/app/mail-rules-manager";
 
 interface ConnectionRowProps {
   readonly connected: boolean;
@@ -352,6 +355,15 @@ export default function SettingsPage() {
           </button>
         </div>
       </section>
+
+      {/* Snippets & Templates */}
+      <SnippetsManager />
+
+      {/* Public Booking Link */}
+      <BookingLinkSettings />
+
+      {/* Plain-English Auto-Triage Rules */}
+      <MailRulesManager />
 
       {/* Session */}
       <section className="mailos-set-section">

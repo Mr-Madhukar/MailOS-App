@@ -12,6 +12,7 @@ import { getCorsair, isCorsairConfigured } from "../corsair";
 import { CorsairInboxService } from "../services/inbox";
 import { CorsairCalendarService } from "../services/calendar";
 import { mailCache } from "../services/mail-cache";
+import { applyMailRulesForTenant } from "../services/mail-rules";
 import { getLastHistoryId, setLastHistoryId } from "../services/gmail-state";
 import { publishSyncEvent } from "../services/sync-events";
 import { registerCorsairWebhookSync } from "../services/corsair-webhook-sync";
@@ -71,13 +72,14 @@ export function decodePubSubData(body: unknown): { emailAddress?: string; histor
   }
 }
 
+const CALENDAR_CHANNEL_RE =
+  /^(?:mailos|thread)-calendar-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-\d+$/i;
+
 /** Parse tenant id embedded in our Calendar channel id (`mailos-calendar-{uuid}-{ts}` or legacy `thread-calendar-{uuid}-{ts}`). */
 export function tenantFromCalendarChannel(req: Request): string | null {
   const channelId = req.header("x-goog-channel-id")?.trim();
   if (!channelId) return null;
-  const match = channelId.match(
-    /^(?:mailos|thread)-calendar-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-\d+$/i,
-  );
+  const match = CALENDAR_CHANNEL_RE.exec(channelId);
   return match?.[1] ?? null;
 }
 
@@ -223,12 +225,15 @@ function refreshTenantInboxIncremental(tenantId: string, incomingHistoryId?: str
  * immediately — Google/Corsair retry aggressively on slow responses.
  */
 async function refreshTenantInbox(tenantId: string) {
-  await inboxService.listThreads(tenantId, { maxResults: 50 }).catch((error: unknown) => {
-    logger.warn("Webhook inbox refresh failed", {
-      tenantId,
-      message: error instanceof Error ? error.message : String(error),
+  await inboxService
+    .listThreads(tenantId, { maxResults: 50 })
+    .then((result) => applyMailRulesForTenant(tenantId, result.threads.slice(0, 15)))
+    .catch((error: unknown) => {
+      logger.warn("Webhook inbox refresh failed", {
+        tenantId,
+        message: error instanceof Error ? error.message : String(error),
+      });
     });
-  });
 }
 
 async function refreshTenantCalendar(tenantId: string) {

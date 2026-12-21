@@ -23,6 +23,8 @@ export const threadMailCacheTable = pgTable(
     messageCount: integer("message_count").notNull().default(1),
     unread: boolean("unread").notNull().default(false),
     labelIds: jsonb("label_ids").$type<string[]>().notNull().default([]),
+    category: varchar("category", { length: 24 }),
+    hasUnsubscribe: boolean("has_unsubscribe").notNull().default(false),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (table) => [
@@ -32,6 +34,11 @@ export const threadMailCacheTable = pgTable(
     ),
     index("thread_mail_cache_user_recent_idx").on(
       table.userId,
+      table.lastMessageAt,
+    ),
+    index("thread_mail_cache_user_category_idx").on(
+      table.userId,
+      table.category,
       table.lastMessageAt,
     ),
   ],

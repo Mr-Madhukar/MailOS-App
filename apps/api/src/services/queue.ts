@@ -1,4 +1,4 @@
-import db, { and, count, desc, eq, inArray, lt } from "@repo/database";
+import db, { and, asc, count, desc, eq, inArray, lt, lte } from "@repo/database";
 import { threadQueueItemsTable, usersTable, type SelectQueueItem } from "@repo/database/schema";
 import { logger } from "@repo/logger";
 import { getCalendarService } from "@repo/services/calendar";
@@ -30,6 +30,10 @@ import type {
   QueueItemStatus,
   QueueService,
 } from "@repo/services/queue";
+import {
+  isValidFutureSchedule,
+  MAX_UNDO_SEND_SECONDS,
+} from "@repo/services/time/presets";
 import { incrementCounter } from "../metrics";
 
 function mapRow(row: SelectQueueItem): QueueItem {
@@ -42,6 +46,7 @@ function mapRow(row: SelectQueueItem): QueueItem {
     sourceThreadId: row.sourceThreadId ?? undefined,
     status: row.status,
     errorMessage: row.errorMessage ?? undefined,
+    scheduledAt: row.scheduledAt?.toISOString(),
     createdAt: row.createdAt?.toISOString() ?? new Date().toISOString(),
     resolvedAt: row.resolvedAt?.toISOString(),
   };
@@ -151,7 +156,7 @@ function emailQueueFingerprint(kind: QueueItemKind, email: EmailQueuePayload): s
 
 const DUPLICATE_QUEUE_WINDOW_MS = 10 * 60 * 1000;
 const STALE_PROCESSING_MS = 15 * 60 * 1000;
-const ACTIVE_QUEUE_STATUSES = ["pending", "processing", "approved"] as const;
+const ACTIVE_QUEUE_STATUSES = ["pending", "scheduled", "processing", "approved"] as const;
 
 function userFacingApproveError(error: unknown): string {
   if (error instanceof ServiceError) return error.message;
@@ -322,7 +327,7 @@ export class ThreadQueueService implements QueueService {
     if (status === "pending") {
       whereCondition = and(
         eq(threadQueueItemsTable.userId, userId),
-        inArray(threadQueueItemsTable.status, ["pending", "processing"]),
+        inArray(threadQueueItemsTable.status, ["pending", "scheduled", "processing"]),
       )!;
     } else if (status !== "all") {
       whereCondition = and(
@@ -349,7 +354,7 @@ export class ThreadQueueService implements QueueService {
       .where(
         and(
           eq(threadQueueItemsTable.userId, userId),
-          inArray(threadQueueItemsTable.status, ["pending", "processing"]),
+          inArray(threadQueueItemsTable.status, ["pending", "scheduled", "processing"]),
         ),
       );
     return Number(row?.value ?? 0);
@@ -364,7 +369,9 @@ export class ThreadQueueService implements QueueService {
       .limit(500);
 
     const total = rows.length;
-    const pending = rows.filter((r) => r.status === "pending" || r.status === "processing").length;
+    const pending = rows.filter(
+      (r) => r.status === "pending" || r.status === "scheduled" || r.status === "processing",
+    ).length;
     const approved = rows.filter((r) => r.status === "approved").length;
     const dismissed = rows.filter((r) => r.status === "dismissed").length;
     const failed = rows.filter((r) => r.status === "failed").length;
@@ -760,16 +767,37 @@ export class ThreadQueueService implements QueueService {
   async approve(
     userId: string,
     itemId: string,
-    opts?: { archive?: { startDateTime: string; endDateTime: string; timeZone?: string } },
+    opts?: {
+      archive?: { startDateTime: string; endDateTime: string; timeZone?: string };
+      delaySeconds?: number;
+    },
   ) {
+    const delaySeconds = opts?.delaySeconds ?? 0;
+    if (delaySeconds > 0) {
+      const existing = await this.getItemById(userId, itemId);
+      if (!existing || (existing.status !== "pending" && existing.status !== "failed")) {
+        throw serviceError("NOT_FOUND", "Queue item not found or already resolved");
+      }
+      if (existing.kind === "email_send" || existing.kind === "draft_send") {
+        const clamped = Math.min(Math.max(Math.round(delaySeconds), 1), MAX_UNDO_SEND_SECONDS);
+        return this.schedule(userId, itemId, new Date(Date.now() + clamped * 1000));
+      }
+    }
+
     const [claimed] = await db
       .update(threadQueueItemsTable)
-      .set({ status: "processing", processingAt: new Date(), errorMessage: null, resolvedAt: null })
+      .set({
+        status: "processing",
+        processingAt: new Date(),
+        scheduledAt: null,
+        errorMessage: null,
+        resolvedAt: null,
+      })
       .where(
         and(
           eq(threadQueueItemsTable.id, itemId),
           eq(threadQueueItemsTable.userId, userId),
-          inArray(threadQueueItemsTable.status, ["pending", "failed"]),
+          inArray(threadQueueItemsTable.status, ["pending", "scheduled", "failed"]),
         ),
       )
       .returning();
@@ -837,15 +865,106 @@ export class ThreadQueueService implements QueueService {
     }
   }
 
-  async dismiss(userId: string, itemId: string) {
+  async schedule(userId: string, itemId: string, scheduledAt: Date) {
+    if (!isValidFutureSchedule(scheduledAt)) {
+      throw serviceError("BAD_REQUEST", "Scheduled time must be in the future (within 180 days).");
+    }
+
     const [updated] = await db
       .update(threadQueueItemsTable)
-      .set({ status: "dismissed", resolvedAt: new Date(), errorMessage: null, processingAt: null })
+      .set({
+        status: "scheduled",
+        scheduledAt,
+        processingAt: null,
+        errorMessage: null,
+        resolvedAt: null,
+      })
       .where(
         and(
           eq(threadQueueItemsTable.id, itemId),
           eq(threadQueueItemsTable.userId, userId),
-          inArray(threadQueueItemsTable.status, ["pending", "processing", "failed"]),
+          inArray(threadQueueItemsTable.status, ["pending", "scheduled", "failed"]),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      throw serviceError("NOT_FOUND", "Queue item not found or already resolved");
+    }
+    incrementCounter("queue.scheduled.total");
+    return mapRow(updated);
+  }
+
+  async cancelScheduled(userId: string, itemId: string) {
+    const [updated] = await db
+      .update(threadQueueItemsTable)
+      .set({
+        status: "pending",
+        scheduledAt: null,
+        processingAt: null,
+        errorMessage: null,
+      })
+      .where(
+        and(
+          eq(threadQueueItemsTable.id, itemId),
+          eq(threadQueueItemsTable.userId, userId),
+          eq(threadQueueItemsTable.status, "scheduled"),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      throw serviceError("CONFLICT", "This action has already started sending and can no longer be undone.");
+    }
+    incrementCounter("queue.schedule_cancelled.total");
+    return mapRow(updated);
+  }
+
+  async dispatchDueScheduled(limit = 20): Promise<number> {
+    const now = new Date();
+    const dueRows = await db
+      .select({ id: threadQueueItemsTable.id, userId: threadQueueItemsTable.userId })
+      .from(threadQueueItemsTable)
+      .where(
+        and(
+          eq(threadQueueItemsTable.status, "scheduled"),
+          lte(threadQueueItemsTable.scheduledAt, now),
+        ),
+      )
+      .orderBy(asc(threadQueueItemsTable.scheduledAt))
+      .limit(limit);
+
+    let executed = 0;
+    for (const row of dueRows) {
+      try {
+        await this.approve(row.userId, row.id);
+        executed += 1;
+      } catch (error) {
+        logger.warn("dispatchDueScheduled item failed", {
+          itemId: row.id,
+          userId: row.userId,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    return executed;
+  }
+
+  async dismiss(userId: string, itemId: string) {
+    const [updated] = await db
+      .update(threadQueueItemsTable)
+      .set({
+        status: "dismissed",
+        resolvedAt: new Date(),
+        scheduledAt: null,
+        errorMessage: null,
+        processingAt: null,
+      })
+      .where(
+        and(
+          eq(threadQueueItemsTable.id, itemId),
+          eq(threadQueueItemsTable.userId, userId),
+          inArray(threadQueueItemsTable.status, ["pending", "scheduled", "processing", "failed"]),
         ),
       )
       .returning();

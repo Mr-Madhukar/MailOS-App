@@ -155,7 +155,7 @@ async function main() {
       const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
       await db
         .update(usersTable)
-        .set({ passwordHash, emailVerified: true })
+        .set({ passwordHash, emailVerified: true, fullName })
         .where(eq(usersTable.id, userId));
       console.log(`[seed] Demo user already exists: ${email} (password synced from SEED_DEMO_PASSWORD)`);
       await purgeNonDemoMailCache(db, userId);

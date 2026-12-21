@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
-import "~/components/mailos/thread.css";
+import "~/components/mailos/mailos.css";
 import { MailosAuthScreen } from "~/components/mailos/mailos-auth-screen";
 
 function SignInContent() {

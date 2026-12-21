@@ -65,7 +65,8 @@
     "E2E_SESSION_COOKIE",
     "DOCS_SECRET",
     "PLAYWRIGHT_TEST_BASE_URL",
-    "PLAYWRIGHT"
+    "PLAYWRIGHT",
+    "PLAYWRIGHT_CHANNEL"
   ],
   "tasks": {
     "build": {

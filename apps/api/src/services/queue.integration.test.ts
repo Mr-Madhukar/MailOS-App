@@ -102,6 +102,15 @@ describe.skipIf(!hasDatabase)("ThreadQueueService integration", () => {
       searchMessagesDb: vi.fn(async () => ({ messages: [] })),
       searchDraftsDb: vi.fn(async () => ({ drafts: [] })),
       searchLabelsDb: vi.fn(async () => ({ labels: [] })),
+      snoozeThread: vi.fn(async (_t, threadId, until) => ({
+        id: "snooze-1",
+        threadId,
+        snoozedUntil: until.toISOString(),
+        createdAt: new Date().toISOString(),
+      })),
+      unsnoozeThread: vi.fn(async () => undefined),
+      listSnoozedThreads: vi.fn(async () => []),
+      archiveBySender: vi.fn(async () => ({ archivedThreads: 0 })),
     };
 
     registerInboxService(inboxStub);

@@ -11,6 +11,9 @@ import { contactsRouter } from "./routes/contacts/route";
 import { settingsRouter } from "./routes/settings/route";
 import { observabilityRouter } from "./routes/observability/route";
 import { briefRouter } from "./routes/brief/route";
+import { snippetsRouter } from "./routes/snippets/route";
+import { bookingRouter } from "./routes/booking/route";
+import { rulesRouter } from "./routes/rules/route";
 
 export const serverRouter = router({
   health: healthRouter,
@@ -24,6 +27,9 @@ export const serverRouter = router({
   settings: settingsRouter,
   observability: observabilityRouter,
   brief: briefRouter,
+  snippets: snippetsRouter,
+  booking: bookingRouter,
+  rules: rulesRouter,
 });
 
 export const openApiRouter = serverRouter;

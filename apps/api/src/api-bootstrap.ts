@@ -8,7 +8,7 @@ import { logger } from "@repo/logger";
 import { registerCalendarService } from "@repo/services/calendar";
 import { registerContactsService } from "@repo/services/contacts";
 import { isEmailConfigured } from "@repo/services/env";
-import { registerInboxService } from "@repo/services/inbox";
+import { registerInboxService, registerUnsubscribeExecutor, registerAttachmentFetcher } from "@repo/services/inbox";
 import { registerQueueService } from "@repo/services/queue";
 import { registerSettingsService } from "@repo/services/settings";
 
@@ -19,6 +19,8 @@ import { DbContactsService } from "./services/contacts";
 import { CorsairInboxService } from "./services/inbox";
 import { ThreadQueueService } from "./services/queue";
 import { DbSettingsService } from "./services/settings";
+import { executeOneClickUnsubscribe } from "./services/unsubscribe-executor";
+import { fetchGmailAttachmentBuffer } from "./services/attachment-reader";
 
 export type ApiBootstrapOptions = {
   /** Skip long-running cron / Redis when running as a serverless function. */
@@ -70,6 +72,8 @@ function bootstrapCoreServices(): void {
   registerSafe("Queue", () => registerQueueService(new ThreadQueueService()));
   registerSafe("Contacts", () => registerContactsService(new DbContactsService()));
   registerSafe("Settings", () => registerSettingsService(new DbSettingsService()));
+  registerSafe("Unsubscribe", () => registerUnsubscribeExecutor(executeOneClickUnsubscribe));
+  registerSafe("AttachmentReader", () => registerAttachmentFetcher(fetchGmailAttachmentBuffer));
 }
 
 async function bootstrapBackgroundJobs(serverless: boolean): Promise<void> {
@@ -82,6 +86,15 @@ async function bootstrapBackgroundJobs(serverless: boolean): Promise<void> {
     startIntegrationRenewalJob();
   } catch (err) {
     logger.warn("Integration renewal job skipped", {
+      message: err instanceof Error ? err.message : String(err),
+    });
+  }
+
+  try {
+    const { startScheduledDispatchJob } = await import("./jobs/scheduled-dispatch");
+    startScheduledDispatchJob();
+  } catch (err) {
+    logger.warn("Scheduled dispatch job skipped", {
       message: err instanceof Error ? err.message : String(err),
     });
   }

@@ -33,6 +33,7 @@ import { useDemoAiGuard } from "~/components/app/demo-limit-modal";
 import type { RouterOutputs } from "@repo/trpc/client";
 import { SkeletonList } from "~/components/app/skeleton-list";
 import { QueryErrorState } from "~/components/app/query-error-state";
+import { TimeBlockButton } from "~/components/app/time-block-button";
 import { MeetingPrepPanel } from "~/components/app/meeting-prep-panel";
 import { queueResultMessage } from "~/lib/queue-toast";
 import {
@@ -1846,6 +1847,10 @@ export default function CalendarPage() {
     { status: "pending" },
     { enabled: isConnected, staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true },
   );
+  const followUpsQuery = trpc.ai.missedFollowUps.useQuery(
+    { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" },
+    { staleTime: 5 * 60_000, enabled: isConnected },
+  );
 
   const checkFreeBusy = trpc.calendar.checkFreeBusy.useMutation({
     onSuccess: (data) => {
@@ -2327,6 +2332,39 @@ export default function CalendarPage() {
         onFocusDay={focusDay}
         onOpenEvent={openEvent}
       />
+
+      {followUpsQuery.data && followUpsQuery.data.length > 0 ? (
+        <section className="mailos-set-section mailos-followup-strip">
+          <div className="mailos-set-head">
+            <div className="mailos-set-head-copy">
+              <h2>Time-block follow-ups</h2>
+              <p>Meetings with no follow-up sent yet — block 30 min on your calendar via Queue.</p>
+            </div>
+            <span className="mailos-rule-count">{followUpsQuery.data.length} pending</span>
+          </div>
+          {followUpsQuery.data.map((fu) => (
+            <div key={fu.eventId} className="mailos-set-row mailos-followup-row">
+              <span className="mailos-set-row-icon" aria-hidden="true">
+                <CalIcon size={15} />
+              </span>
+              <div className="mailos-set-row-meta">
+                <h4>{fu.eventSummary}</h4>
+                <p style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+                  <span className="mailos-followup-urgency" data-urgent={fu.daysAgo >= 3 ? "true" : "false"}>
+                    {fu.daysAgo}d ago
+                  </span>
+                  <span>{fu.attendeeNames.slice(0, 2).join(", ") || fu.attendeeEmails[0]}</span>
+                </p>
+              </div>
+              <TimeBlockButton
+                title={`Follow up: ${fu.eventSummary}`}
+                notes={fu.suggestedSubject}
+                triggerLabel="Block 30m"
+              />
+            </div>
+          ))}
+        </section>
+      ) : null}
 
       <CreateEventModal
         isOpen={showCreate}

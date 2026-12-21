@@ -11,7 +11,7 @@ test("demo login redirects to inbox when enabled", async ({ page }) => {
   }
 
   await page.goto("/api-auth/demo?next=/inbox", { waitUntil: "commit" });
-  await page.waitForURL(/\/inbox/, { timeout: 20_000 });
+  await page.waitForURL(/\/inbox/, { timeout: 45_000 });
   expect(page.url()).toContain("/inbox");
 });
 

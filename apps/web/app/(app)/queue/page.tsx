@@ -28,6 +28,9 @@ import {
   validateLocalDateTimeRange,
 } from "~/lib/calendar-datetime";
 import { useModalBackdrop } from "~/hooks/use-modal-backdrop";
+import { TimePresetPopover } from "~/components/app/time-preset-popover";
+import { useUndoSend } from "~/hooks/use-undo-send";
+import { formatScheduledLabel } from "@repo/services/time/presets";
 
 const KIND_LABEL: Record<string, string> = {
   email_send: "Send email",
@@ -123,6 +126,102 @@ interface QueueCardProps {
   readonly approveLabel: (item: QueueListItem) => string;
   readonly onDismiss: (id: string) => void;
   readonly onApprove: (item: QueueListItem) => void;
+  readonly onSchedule: (id: string, date: Date) => void;
+  readonly onCancelScheduled: (id: string) => void;
+}
+
+function QueueStatusBadge({
+  status,
+  scheduledAt,
+}: Readonly<{
+  status: QueueListItem["status"];
+  scheduledAt: QueueListItem["scheduledAt"];
+}>) {
+  const isScheduled = status === "scheduled";
+  const label = isScheduled && scheduledAt ? `scheduled · ${formatScheduledLabel(scheduledAt)}` : status;
+
+  return (
+    <span className="mailos-queue-status" data-status={status}>
+      {status === "approved" && <CheckCircle2 size={13} />}
+      {isScheduled && <Clock3 size={13} />}
+      {(status === "dismissed" || status === "failed") && <XCircle size={13} />}
+      {label}
+    </span>
+  );
+}
+
+function QueueCardActions({
+  item,
+  anyBusy,
+  isScheduled,
+  isProcessing,
+  canRetry,
+  canSchedule,
+  isItemActive,
+  activeAction,
+  approveLabel,
+  onDismiss,
+  onApprove,
+  onSchedule,
+  onCancelScheduled,
+}: Readonly<{
+  item: QueueListItem;
+  anyBusy: boolean;
+  isScheduled: boolean;
+  isProcessing: boolean;
+  canRetry: boolean;
+  canSchedule: boolean;
+  isItemActive: boolean;
+  activeAction: ActiveQueueAction;
+  approveLabel: (item: QueueListItem) => string;
+  onDismiss: (id: string) => void;
+  onApprove: (item: QueueListItem) => void;
+  onSchedule: (id: string, date: Date) => void;
+  onCancelScheduled: (id: string) => void;
+}>) {
+  const primaryLabel = isScheduled
+    ? "Send now"
+    : getApproveButtonLabel(isProcessing, canRetry, approveLabel(item));
+
+  return (
+    <div className="mailos-queue-card-actions">
+      {isScheduled ? (
+        <button
+          type="button"
+          className="mailos-btn-ghost"
+          disabled={anyBusy}
+          onClick={() => onCancelScheduled(item.id)}
+        >
+          Undo / Edit
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="mailos-btn-ghost"
+          disabled={anyBusy}
+          onClick={() => onDismiss(item.id)}
+        >
+          {getDismissButtonLabel(isItemActive, activeAction, isProcessing)}
+        </button>
+      )}
+      {canSchedule ? (
+        <TimePresetPopover
+          label="Send later"
+          triggerLabel="Schedule"
+          disabled={anyBusy}
+          onPickDate={(date) => onSchedule(item.id, date)}
+        />
+      ) : null}
+      <button
+        type="button"
+        className="mailos-btn-accent"
+        disabled={anyBusy || isProcessing}
+        onClick={() => onApprove(item)}
+      >
+        {primaryLabel}
+      </button>
+    </div>
+  );
 }
 
 function QueueCard({
@@ -133,11 +232,15 @@ function QueueCard({
   approveLabel,
   onDismiss,
   onApprove,
+  onSchedule,
+  onCancelScheduled,
 }: Readonly<QueueCardProps>) {
   const Icon = kindIcon(item.kind);
-  const isPending = item.status === "pending" || item.status === "processing";
+  const isScheduled = item.status === "scheduled";
+  const isPending = item.status === "pending" || item.status === "processing" || isScheduled;
   const isProcessing = item.status === "processing";
   const canRetry = item.status === "failed";
+  const canSchedule = item.status === "pending" || item.status === "failed";
   const isItemActive = activeItemId === item.id;
   const ccRecipient = formatRecipientValue(item.payload?.cc);
   const bccRecipient = formatRecipientValue(item.payload?.bcc);
@@ -161,13 +264,8 @@ function QueueCard({
             </span>
           </div>
         </div>
-        {!isPending ? (
-          <span className="mailos-queue-status" data-status={item.status}>
-            {item.status === "approved" && <CheckCircle2 size={13} />}
-            {item.status === "dismissed" && <XCircle size={13} />}
-            {item.status === "failed" && <XCircle size={13} />}
-            {item.status}
-          </span>
+        {!isPending || isScheduled ? (
+          <QueueStatusBadge status={item.status} scheduledAt={item.scheduledAt} />
         ) : null}
       </div>
 
@@ -194,24 +292,21 @@ function QueueCard({
       ) : null}
 
       {isPending || canRetry ? (
-        <div className="mailos-queue-card-actions">
-          <button
-            type="button"
-            className="mailos-btn-ghost"
-            disabled={anyBusy}
-            onClick={() => onDismiss(item.id)}
-          >
-            {getDismissButtonLabel(isItemActive, activeAction, isProcessing)}
-          </button>
-          <button
-            type="button"
-            className="mailos-btn-accent"
-            disabled={anyBusy || isProcessing}
-            onClick={() => onApprove(item)}
-          >
-            {getApproveButtonLabel(isProcessing, canRetry, approveLabel(item))}
-          </button>
-        </div>
+        <QueueCardActions
+          item={item}
+          anyBusy={anyBusy}
+          isScheduled={isScheduled}
+          isProcessing={isProcessing}
+          canRetry={canRetry}
+          canSchedule={canSchedule}
+          isItemActive={isItemActive}
+          activeAction={activeAction}
+          approveLabel={approveLabel}
+          onDismiss={onDismiss}
+          onApprove={onApprove}
+          onSchedule={onSchedule}
+          onCancelScheduled={onCancelScheduled}
+        />
       ) : null}
     </article>
   );
@@ -248,6 +343,18 @@ export default function QueuePage() {
   const meQuery = trpc.auth.me.useQuery({});
   const { checkBeforeApprove, showRequirementFromError, modal: connectModal } =
     useQueueIntegrationGate(meQuery.data?.email);
+  const { cancelScheduled, showUndoToast, undoSeconds } = useUndoSend();
+
+  const scheduleItem = trpc.queue.schedule.useMutation({
+    onSuccess: async (data) => {
+      await Promise.all([
+        utils.queue.list.invalidate(),
+        utils.queue.pendingCount.invalidate(),
+      ]);
+      toast.success(`Scheduled for ${formatScheduledLabel(data.scheduledAt)}`);
+    },
+    onError: (e) => toast.error(e.message),
+  });
 
   const itemsQuery = trpc.queue.list.useQuery({ status: tab === "pending" ? "pending" : "all" });
 
@@ -272,6 +379,11 @@ export default function QueuePage() {
       await utils.calendar.listEvents.refetch();
       await utils.ai.dailyBrief.invalidate();
       setArchiveConfirm(null);
+
+      if (data.status === "scheduled") {
+        showUndoToast(data.id, undoSeconds);
+        return;
+      }
 
       if (data.kind === "calendar_archive") {
         toast.success("Approved — event rescheduled on your calendar");
@@ -325,8 +437,11 @@ export default function QueuePage() {
   });
 
   const items = useMemo(() => itemsQuery.data?.items ?? [], [itemsQuery.data?.items]);
-  const pending = items.filter((item) => item.status === "pending" || item.status === "processing");
-  const anyBusy = activeItemId !== null || approve.isPending || dismiss.isPending;
+  const pending = items.filter(
+    (item) => item.status === "pending" || item.status === "scheduled" || item.status === "processing",
+  );
+  const anyBusy =
+    activeItemId !== null || approve.isPending || dismiss.isPending || scheduleItem.isPending || cancelScheduled.isPending;
   const archiveDialogRef = useModalBackdrop(
     Boolean(archiveConfirm),
     () => setArchiveConfirm(null),
@@ -335,7 +450,7 @@ export default function QueuePage() {
 
   const handleQueueMutationError = (
     error: { message: string },
-    ctx?: { prev?: typeof itemsQuery.data },
+    ctx?: { prev: typeof itemsQuery.data },
   ) => {
     const alreadyResolved = /already resolved|not found/i.test(error.message);
     if (alreadyResolved) {
@@ -406,7 +521,12 @@ export default function QueuePage() {
       });
       return;
     }
-    approve.mutate({ id: item.id });
+    const supportsUndo =
+      (item.kind === "email_send" || item.kind === "draft_send") && item.status !== "scheduled";
+    approve.mutate({
+      id: item.id,
+      ...(supportsUndo ? { delaySeconds: undoSeconds } : {}),
+    });
   };
 
   // Keyboard shortcut: press A to approve first pending item, D to dismiss it.
@@ -479,6 +599,8 @@ export default function QueuePage() {
             approveLabel={approveLabel}
             onDismiss={(id) => dismiss.mutate({ id })}
             onApprove={handleApproveClick}
+            onSchedule={(id, date) => scheduleItem.mutate({ id, scheduledAt: date.toISOString() })}
+            onCancelScheduled={(id) => cancelScheduled.mutate({ id })}
           />
         ))}
       </div>

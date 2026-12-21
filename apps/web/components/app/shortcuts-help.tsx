@@ -7,6 +7,9 @@ const SHORTCUTS = [
   { keys: "Enter", action: "Open selected thread" },
   { keys: "/", action: "Focus inbox search" },
   { keys: "e", action: "Archive thread (inbox)" },
+  { keys: "h", action: "Snooze thread until tomorrow (inbox)" },
+  { keys: "Ctrl+;", action: "Insert snippet (compose / reply)" },
+  { keys: "Ctrl+.", action: "Insert free calendar slots (compose / reply)" },
   { keys: "A / D", action: "Approve / dismiss first queue item" },
   { keys: "Esc", action: "Close pane or modal" },
 ];

@@ -23,6 +23,7 @@ import { toast } from "sonner";
 
 import type { RouterOutputs } from "@repo/trpc/client";
 import { trpc } from "~/trpc/client";
+import { TimeBlockButton } from "~/components/app/time-block-button";
 import { SkeletonList } from "~/components/app/skeleton-list";
 import { SmartContextPanel } from "~/components/app/smart-context-panel";
 import { MeetingPrepPanel } from "~/components/app/meeting-prep-panel";
@@ -200,6 +201,18 @@ function FollowUpRow({
   item: FollowUp;
   onDraft: (prompt: string) => void;
 }>) {
+  const utils = trpc.useUtils();
+  const nudge = trpc.ai.draftFollowUpNudge.useMutation({
+    onSuccess: async () => {
+      await Promise.all([
+        utils.queue.pendingCount.invalidate(),
+        utils.queue.list.invalidate(),
+      ]);
+      toast.success("Follow-up nudge staged in Queue for review");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
   const eventDate = item.eventDate
     ? new Date(item.eventDate).toLocaleDateString(undefined, {
         weekday: "short",
@@ -207,6 +220,8 @@ function FollowUpRow({
         day: "numeric",
       })
     : "";
+
+  const firstRecipient = item.attendeeEmails[0];
 
   return (
     <div className="mailos-brief-followup-row">
@@ -224,15 +239,42 @@ function FollowUpRow({
           </p>
         </div>
       </div>
-      <button
-        type="button"
-        className="mailos-brief-followup-btn"
-        onClick={() => onDraft(item.agentPrompt)}
-        title={item.suggestedSubject}
-      >
-        <Sparkles size={11} />
-        Draft follow-up
-      </button>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+        <TimeBlockButton
+          title={`Follow up: ${item.eventSummary}`}
+          notes={item.suggestedSubject}
+          triggerLabel="Block 30m"
+          triggerClassName="mailos-brief-followup-btn"
+        />
+        {firstRecipient ? (
+          <button
+            type="button"
+            className="mailos-brief-followup-btn"
+            disabled={nudge.isPending}
+            onClick={() =>
+              nudge.mutate({
+                recipientEmail: firstRecipient,
+                subject: item.suggestedSubject,
+                context: item.agentPrompt,
+                mode: "draft",
+              })
+            }
+            title="Auto-draft polite follow-up straight into Queue"
+          >
+            {nudge.isPending ? <Loader2 size={11} className="mailos-spin" /> : <Mail size={11} />}
+            {nudge.isPending ? "Drafting…" : "Queue nudge"}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className="mailos-brief-followup-btn"
+          onClick={() => onDraft(item.agentPrompt)}
+          title={item.suggestedSubject}
+        >
+          <Sparkles size={11} />
+          Draft follow-up
+        </button>
+      </div>
     </div>
   );
 }

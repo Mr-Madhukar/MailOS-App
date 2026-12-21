@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { getInboxService } from "@repo/services/inbox";
+import { getInboxService, getUnsubscribeExecutor } from "@repo/services/inbox";
+import { THREAD_CATEGORIES } from "@repo/services/inbox/classify-thread";
+import { isSafePublicHttpsUrl } from "@repo/services/inbox/unsubscribe";
+import { isValidFutureSchedule } from "@repo/services/time/presets";
 import {
   emailBodySchema,
   safeEmailSubjectSchema,
@@ -51,6 +54,27 @@ const inboxThreadSchema = z.object({
   messageCount: z.number().optional(),
   unread: z.boolean().optional(),
   labelIds: z.array(z.string()).optional(),
+  category: z.enum(THREAD_CATEGORIES).optional(),
+  hasUnsubscribe: z.boolean().optional(),
+  unsubscribe: z
+    .object({
+      url: z.string().optional(),
+      mailto: z.string().optional(),
+      oneClickPost: z.boolean(),
+      source: z.enum(["header", "html"]),
+    })
+    .optional(),
+});
+
+const snoozedThreadSchema = z.object({
+  id: z.string(),
+  threadId: z.string(),
+  subject: z.string().optional(),
+  fromName: z.string().optional(),
+  fromAddress: z.string().optional(),
+  snippet: z.string().optional(),
+  snoozedUntil: z.string(),
+  createdAt: z.string(),
 });
 
 const inboxDraftSchema = z.object({
@@ -125,6 +149,7 @@ export const inboxRouter = router({
       z.object({
         limit: z.number().int().min(1).max(100).optional(),
         query: z.string().trim().max(512).optional(),
+        category: z.enum(THREAD_CATEGORIES).optional(),
       }),
     )
     .output(z.object({ threads: z.array(inboxThreadSchema) }))
@@ -747,6 +772,125 @@ export const inboxRouter = router({
     .query(async ({ ctx, input }) => {
       const inbox = getInboxService();
       return await inbox.searchLabelsDb(ctx.user.id, input);
+    }),
+
+  snoozeThread: protectedProcedure
+    .meta({ openapi: { method: "POST", path: getPath("/threads/{threadId}/snooze"), tags: TAGS } })
+    .input(
+      z.object({
+        threadId: z.string().min(1).max(128),
+        until: z.string().refine((v) => isValidFutureSchedule(v), {
+          message: "Snooze time must be in the future (within 180 days).",
+        }),
+        subject: z.string().max(500).optional(),
+        fromName: z.string().max(200).optional(),
+        fromAddress: z.string().max(320).optional(),
+        snippet: z.string().max(500).optional(),
+      }),
+    )
+    .output(snoozedThreadSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const inbox = getInboxService();
+        return await inbox.snoozeThread(ctx.user.id, input.threadId, new Date(input.until), {
+          subject: input.subject,
+          fromName: input.fromName,
+          fromAddress: input.fromAddress,
+          snippet: input.snippet,
+        });
+      } catch (error) {
+        mapServiceError(error);
+      }
+    }),
+
+  unsnoozeThread: protectedProcedure
+    .meta({ openapi: { method: "POST", path: getPath("/threads/{threadId}/unsnooze"), tags: TAGS } })
+    .input(z.object({ threadId: z.string().min(1).max(128) }))
+    .output(z.object({ ok: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const inbox = getInboxService();
+        await inbox.unsnoozeThread(ctx.user.id, input.threadId);
+        return { ok: true };
+      } catch (error) {
+        mapServiceError(error);
+      }
+    }),
+
+  listSnoozed: protectedProcedure
+    .meta({ openapi: { method: "GET", path: getPath("/snoozed"), tags: TAGS } })
+    .input(z.object({}))
+    .output(z.object({ threads: z.array(snoozedThreadSchema) }))
+    .query(async ({ ctx }) => {
+      try {
+        const inbox = getInboxService();
+        const threads = await inbox.listSnoozedThreads(ctx.user.id);
+        return { threads };
+      } catch (error) {
+        mapServiceError(error);
+      }
+    }),
+
+  unsubscribeThread: protectedProcedure
+    .meta({ openapi: { method: "POST", path: getPath("/unsubscribe"), tags: TAGS } })
+    .input(
+      z.object({
+        url: z.string().min(1).max(2048),
+        oneClickPost: z.boolean().optional(),
+      }),
+    )
+    .output(
+      z.object({
+        ok: z.boolean(),
+        mode: z.enum(["one_click_post", "open_url"]),
+        url: z.string().optional(),
+        message: z.string(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const safeUrl = isSafePublicHttpsUrl(input.url);
+      if (!safeUrl) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Only valid public HTTPS unsubscribe links are allowed.",
+        });
+      }
+      const executor = getUnsubscribeExecutor();
+      if (input.oneClickPost && executor) {
+        const result = await executor(safeUrl);
+        if (result.ok) {
+          return {
+            ok: true,
+            mode: "one_click_post" as const,
+            message: "Unsubscribed via one-click request.",
+          };
+        }
+        return {
+          ok: false,
+          mode: "open_url" as const,
+          url: safeUrl,
+          message: `${result.reason} Open the link to finish unsubscribing.`,
+        };
+      }
+      return {
+        ok: true,
+        mode: "open_url" as const,
+        url: safeUrl,
+        message: "Open the verified unsubscribe page to complete.",
+      };
+    }),
+
+  archiveBySender: protectedProcedure
+    .meta({ openapi: { method: "POST", path: getPath("/archive-by-sender"), tags: TAGS } })
+    .input(z.object({ senderEmail: singleRecipientSchema }))
+    .output(z.object({ archivedThreads: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const inbox = getInboxService();
+        return await inbox.archiveBySender(ctx.user.id, input.senderEmail);
+      } catch (error) {
+        mapServiceError(error);
+      }
     }),
 
   disconnectGmail: protectedProcedure

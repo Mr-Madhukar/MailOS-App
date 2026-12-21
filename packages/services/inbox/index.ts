@@ -1,3 +1,9 @@
+import type { ThreadCategory } from "./classify-thread";
+import type { ThreadUnsubscribeInfo } from "./unsubscribe";
+
+export type { ThreadCategory } from "./classify-thread";
+export type { ThreadUnsubscribeInfo } from "./unsubscribe";
+
 export type InboxConnectionState =
   | "connected"
   | "missing_credentials"
@@ -36,6 +42,23 @@ export type InboxThread = {
   unread?: boolean;
   /** Gmail label IDs on the thread (e.g. ["STARRED", "IMPORTANT", "INBOX"]). */
   labelIds?: string[];
+  /** Split Inbox bundle classification (zero-LLM heuristic). */
+  category?: ThreadCategory;
+  /** Cached flag indicating RFC List-Unsubscribe header presence. */
+  hasUnsubscribe?: boolean;
+  /** Parsed unsubscribe info populated on thread detail fetch. */
+  unsubscribe?: ThreadUnsubscribeInfo;
+};
+
+export type SnoozedThread = {
+  id: string;
+  threadId: string;
+  subject?: string;
+  fromName?: string;
+  fromAddress?: string;
+  snippet?: string;
+  snoozedUntil: string;
+  createdAt: string;
 };
 
 export type InboxDraft = {
@@ -77,8 +100,21 @@ export interface InboxService {
   /** Postgres-only thread list for instant inbox paint (no Gmail calls). */
   listCachedThreads(
     tenantId: string,
-    opts?: { limit?: number; query?: string },
+    opts?: { limit?: number; query?: string; category?: ThreadCategory },
   ): Promise<{ threads: InboxThread[] }>;
+  /** Server-backed snooze: removes INBOX label and stores wake-up timestamp. */
+  snoozeThread(
+    tenantId: string,
+    threadId: string,
+    until: Date,
+    meta?: { subject?: string; fromName?: string; fromAddress?: string; snippet?: string },
+  ): Promise<SnoozedThread>;
+  /** Restore a snoozed thread back to INBOX immediately. */
+  unsnoozeThread(tenantId: string, threadId: string): Promise<void>;
+  /** List active snoozed threads for a user ordered by wake-up time. */
+  listSnoozedThreads(tenantId: string): Promise<SnoozedThread[]>;
+  /** Archive all INBOX threads from a validated sender email address. */
+  archiveBySender(tenantId: string, senderEmail: string): Promise<{ archivedThreads: number }>;
   listDrafts(
     tenantId: string,
     opts?: { maxResults?: number; pageToken?: string },
@@ -295,4 +331,34 @@ export function getInboxService(): InboxService {
 
 export function tryGetInboxService(): InboxService | null {
   return inboxService;
+}
+
+export type OneClickUnsubscribeExecutor = (
+  url: string,
+) => Promise<{ ok: true; status: number } | { ok: false; reason: string }>;
+
+let unsubscribeExecutor: OneClickUnsubscribeExecutor | null = null;
+
+export function registerUnsubscribeExecutor(fn: OneClickUnsubscribeExecutor) {
+  unsubscribeExecutor = fn;
+}
+
+export function getUnsubscribeExecutor(): OneClickUnsubscribeExecutor | null {
+  return unsubscribeExecutor;
+}
+
+export type AttachmentBufferFetcher = (
+  tenantId: string,
+  messageId: string,
+  attachmentId: string,
+) => Promise<Buffer | null>;
+
+let attachmentFetcher: AttachmentBufferFetcher | null = null;
+
+export function registerAttachmentFetcher(fn: AttachmentBufferFetcher) {
+  attachmentFetcher = fn;
+}
+
+export function getAttachmentFetcher(): AttachmentBufferFetcher | null {
+  return attachmentFetcher;
 }

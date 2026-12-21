@@ -8,4 +8,7 @@ export * from "./models/brief-dismissals";
 export * from "./models/brief-cache";
 export * from "./models/gmail-state";
 export * from "./models/calendar-state";
+export * from "./models/snoozed-thread";
+export * from "./models/user-snippet";
+export * from "./models/user-mail-rule";
 export * from "./relations";

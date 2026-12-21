@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Mail } from "lucide-react";
 
-import "~/components/mailos/thread.css";
+import "~/components/mailos/mailos.css";
 import { MailosLogoMark, MailosWordmark } from "~/components/mailos/mailos-logo";
 
 function CheckEmailContent() {

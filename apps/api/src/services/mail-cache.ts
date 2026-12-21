@@ -1,7 +1,7 @@
 import db, { and, desc, eq, ilike, inArray, or, sql } from "@repo/database";
 import { threadMailCacheTable, type SelectMailCacheRow } from "@repo/database/schema";
 import { logger } from "@repo/logger";
-import type { InboxThread } from "@repo/services/inbox";
+import type { InboxThread, ThreadCategory } from "@repo/services/inbox";
 
 export type CachedThreadMetadata = {
   threadId: string;
@@ -14,6 +14,8 @@ export type CachedThreadMetadata = {
   messageCount?: number;
   unread?: boolean;
   labelIds?: string[];
+  category?: ThreadCategory;
+  hasUnsubscribe?: boolean;
 };
 
 function rowToThread(row: SelectMailCacheRow): InboxThread {
@@ -27,6 +29,9 @@ function rowToThread(row: SelectMailCacheRow): InboxThread {
     date: row.lastMessageAt?.toISOString(),
     messageCount: row.messageCount,
     unread: row.unread,
+    labelIds: row.labelIds ?? [],
+    category: (row.category as ThreadCategory | null) ?? undefined,
+    hasUnsubscribe: row.hasUnsubscribe ?? false,
   };
 }
 
@@ -59,6 +64,8 @@ export const mailCache = {
             messageCount: item.messageCount ?? 1,
             unread: item.unread ?? false,
             labelIds: item.labelIds ?? [],
+            category: item.category ?? null,
+            hasUnsubscribe: item.hasUnsubscribe ?? false,
             updatedAt: new Date(),
           })),
         )
@@ -74,6 +81,8 @@ export const mailCache = {
             messageCount: sql`excluded.message_count`,
             unread: sql`excluded.unread`,
             labelIds: sql`excluded.label_ids`,
+            category: sql`coalesce(excluded.category, thread_mail_cache.category)`,
+            hasUnsubscribe: sql`excluded.has_unsubscribe or thread_mail_cache.has_unsubscribe`,
             updatedAt: sql`excluded.updated_at`,
           },
         });
@@ -142,12 +151,15 @@ export const mailCache = {
     }
   },
 
-  async recent(userId: string, limit = 25): Promise<InboxThread[]> {
+  async recent(userId: string, limit = 25, category?: ThreadCategory): Promise<InboxThread[]> {
     try {
+      const whereClause = category
+        ? and(eq(threadMailCacheTable.userId, userId), eq(threadMailCacheTable.category, category))
+        : eq(threadMailCacheTable.userId, userId);
       const rows = await db
         .select()
         .from(threadMailCacheTable)
-        .where(eq(threadMailCacheTable.userId, userId))
+        .where(whereClause)
         .orderBy(desc(threadMailCacheTable.lastMessageAt))
         .limit(limit);
       return rows.map(rowToThread);

@@ -1,4 +1,10 @@
 import { logger } from "@repo/logger";
+import db, { and, asc, eq, lte } from "@repo/database";
+import {
+  snoozedThreadsTable,
+  type SelectMailCacheRow,
+  type SelectSnoozedThread,
+} from "@repo/database/schema";
 import { getGoogleOAuthConfig } from "@repo/services/env";
 import { serviceError } from "@repo/services/errors";
 import type {
@@ -8,8 +14,14 @@ import type {
   InboxThread,
   ListThreadsOptions,
   ListThreadsResult,
+  SnoozedThread,
+  ThreadCategory,
 } from "@repo/services/inbox";
 import { INBOX_PAGE_SIZE } from "@repo/services/inbox";
+import { classifyThread } from "@repo/services/inbox/classify-thread";
+import { extractSafeUnsubscribeLinkFromHtml } from "@repo/services/inbox/unsubscribe";
+import { singleRecipientSchema } from "@repo/services/validation/email";
+import { publishSyncEvent } from "./sync-events";
 
 import { getCorsair, getCorsairGmailRedirectUri, isCorsairConfigured } from "../corsair";
 import { getCorsairOAuthModule } from "../corsair-imports";
@@ -38,8 +50,6 @@ export type OutboundEmailPayload = {
 };
 
 // ── Corsair SDK typed wrappers ────────────────────────────────────────────────
-import type { SelectMailCacheRow } from "@repo/database/schema";
-
 import { mailCache, type CachedThreadMetadata } from "./mail-cache";
 import { filterDemoFixtureThreads, isDemoUserId } from "./demo-user";
 import {
@@ -80,7 +90,7 @@ export function invalidateConnectionCache(tenantId: string) {
   connectionCache.delete(tenantId);
 }
 
-const LIST_METADATA_HEADERS = ["Subject", "From", "Date"];
+const LIST_METADATA_HEADERS = ["Subject", "From", "Date", "List-Unsubscribe", "List-Unsubscribe-Post"];
 const ENRICH_WAVE_SIZE = INBOX_PAGE_SIZE;
 /** Parallel Gmail metadata gets — keep low to avoid rate limits and timeouts. */
 const ENRICH_CONCURRENCY = 5;
@@ -154,16 +164,26 @@ function isUsableCacheRow(row: SelectMailCacheRow | undefined): boolean {
 }
 
 function threadFromCacheOnly(id: string, cached: SelectMailCacheRow): InboxThread {
+  const labelIds = cached.labelIds ?? [];
+  const hasUnsubscribe = cached.hasUnsubscribe ?? false;
+  const from = cached.fromAddress ?? undefined;
+  const subject = cached.subject ?? undefined;
+  const snippet = cached.snippet ?? "";
   return {
     id,
-    snippet: cached.snippet ?? "",
+    snippet,
     historyId: cached.historyId ?? undefined,
-    subject: cached.subject ?? undefined,
-    from: cached.fromAddress ?? undefined,
+    subject,
+    from,
     fromName: cached.fromName ?? undefined,
     date: cached.lastMessageAt?.toISOString(),
     messageCount: cached.messageCount ?? 1,
     unread: cached.unread ?? false,
+    labelIds,
+    hasUnsubscribe,
+    category:
+      (cached.category as ThreadCategory | null) ??
+      classifyThread({ from, subject, snippet, labelIds, hasUnsubscribe }),
   };
 }
 
@@ -177,17 +197,39 @@ function threadFromCacheRow(
   cached: SelectMailCacheRow,
   messages: GmailMetadataMessage[],
 ): InboxThread {
-  const labelIds = messages.flatMap((message) => message.labelIds ?? []);
+  const labelIds = Array.from(new Set(messages.flatMap((message) => message.labelIds ?? [])));
+  const hasUnsubscribe = cached.hasUnsubscribe ?? false;
+  const from = cached.fromAddress ?? undefined;
+  const subject = cached.subject ?? undefined;
+  const snippet = decodeHtmlEntities(detail.snippet ?? cached.snippet ?? "");
   return {
     id,
-    snippet: decodeHtmlEntities(detail.snippet ?? cached.snippet ?? ""),
+    snippet,
     historyId: detail.historyId ?? cached.historyId ?? undefined,
-    subject: cached.subject ?? undefined,
-    from: cached.fromAddress ?? undefined,
+    subject,
+    from,
     fromName: cached.fromName ?? undefined,
     date: cached.lastMessageAt?.toISOString(),
     messageCount: cached.messageCount ?? messages.length,
     unread: labelIds.includes("UNREAD"),
+    labelIds,
+    hasUnsubscribe,
+    category:
+      (cached.category as ThreadCategory | null) ??
+      classifyThread({ from, subject, snippet, labelIds, hasUnsubscribe }),
+  };
+}
+
+function mapSnoozedRow(row: SelectSnoozedThread): SnoozedThread {
+  return {
+    id: row.id,
+    threadId: row.threadId,
+    subject: row.subject ?? undefined,
+    fromName: row.fromName ?? undefined,
+    fromAddress: row.fromAddress ?? undefined,
+    snippet: row.snippet ?? undefined,
+    snoozedUntil: row.snoozedUntil.toISOString(),
+    createdAt: row.createdAt.toISOString(),
   };
 }
 
@@ -295,12 +337,13 @@ export class CorsairInboxService implements InboxService {
 
   async listCachedThreads(
     tenantId: string,
-    opts?: { limit?: number; query?: string },
+    opts?: { limit?: number; query?: string; category?: ThreadCategory },
   ): Promise<{ threads: InboxThread[] }> {
     const limit = Math.min(Math.max(opts?.limit ?? INBOX_PAGE_SIZE, 1), 100);
     const query = opts?.query?.trim();
+    const category = opts?.category;
 
-    if (this.isConfigured()) {
+    if (this.isConfigured() && !category) {
       try {
         const status = await this.getConnectionStatus(tenantId);
         if (status.gmail === "connected") {
@@ -315,9 +358,15 @@ export class CorsairInboxService implements InboxService {
     }
 
     const threads = query
-      ? await mailCache.search(tenantId, query, limit)
-      : await mailCache.recent(tenantId, limit);
-    return { threads: await this.filterDemoCacheThreads(tenantId, threads) };
+      ? (await mailCache.search(tenantId, query, limit)).filter(
+          (t) => !category || t.category === category,
+        )
+      : await mailCache.recent(tenantId, limit, category);
+    const normalized = threads.map((t) => ({
+      ...t,
+      category: t.category ?? classifyThread(t),
+    }));
+    return { threads: await this.filterDemoCacheThreads(tenantId, normalized) };
   }
 
   private async getLocalCacheFallback(
@@ -546,25 +595,39 @@ export class CorsairInboxService implements InboxService {
           return threadFromCacheRow(id, detail, cachedRow!, messages);
         }
 
-        const { subject, fromRaw, dateHeader } = await this.resolveListMetadata(corsair, messages);
-        const labelIds = messages.flatMap(
-          (message: GmailMetadataMessage) => message.labelIds ?? [],
+        const { subject, fromRaw, dateHeader, hasUnsubscribe } = await this.resolveListMetadata(corsair, messages);
+        const labelIds = Array.from(
+          new Set(messages.flatMap((message: GmailMetadataMessage) => message.labelIds ?? [])),
         );
         const unread = labelIds.includes("UNREAD");
         const lastMessageAt = parseHeaderDate(dateHeader);
         const last = messages.at(-1);
         const rawSnippet = detail.snippet ?? last?.snippet ?? "";
+        const snippet = decodeHtmlEntities(rawSnippet);
+        const from = parseEmailAddress(fromRaw) || undefined;
+        const fromName = fromRaw ? displaySender(fromRaw) : undefined;
+        const category = classifyThread({
+          from,
+          fromName,
+          subject,
+          snippet,
+          labelIds,
+          hasUnsubscribe,
+        });
 
         const thread: InboxThread = {
           id,
-          snippet: decodeHtmlEntities(rawSnippet),
+          snippet,
           historyId: detail.historyId,
           subject,
-          from: parseEmailAddress(fromRaw) || undefined,
-          fromName: fromRaw ? displaySender(fromRaw) : undefined,
+          from,
+          fromName,
           date: lastMessageAt?.toISOString(),
           messageCount: messages.length,
           unread,
+          labelIds,
+          hasUnsubscribe,
+          category,
         };
 
         toPersist.push({
@@ -577,7 +640,9 @@ export class CorsairInboxService implements InboxService {
           lastMessageAt,
           messageCount: messages.length,
           unread,
-          labelIds: Array.from(new Set(labelIds)),
+          labelIds,
+          category,
+          hasUnsubscribe,
         });
 
         return thread;
@@ -614,7 +679,7 @@ export class CorsairInboxService implements InboxService {
   private async resolveListMetadata(
     corsair: ReturnType<ReturnType<typeof getCorsair>["withTenant"]>,
     messages: GmailMetadataMessage[],
-  ): Promise<{ subject?: string; fromRaw?: string; dateHeader?: string }> {
+  ): Promise<{ subject?: string; fromRaw?: string; dateHeader?: string; hasUnsubscribe: boolean }> {
     const first = messages[0];
     const last = messages.at(-1) ?? first;
 
@@ -623,6 +688,7 @@ export class CorsairInboxService implements InboxService {
     let dateHeader =
       findHeaderInThreadMessages(messages, "Date", "last") ??
       findHeaderInThreadMessages(messages, "Date", "first");
+    const hasUnsubscribe = Boolean(findHeaderInThreadMessages(messages, "List-Unsubscribe", "last"));
 
     if (normalized === "No subject" && first?.id) {
       const headers = await this.loadMessageHeaders(corsair, first.id);
@@ -636,7 +702,7 @@ export class CorsairInboxService implements InboxService {
     }
 
     const subject = normalized === "No subject" ? undefined : normalized;
-    return { subject, fromRaw, dateHeader };
+    return { subject, fromRaw, dateHeader, hasUnsubscribe };
   }
 
   private async loadMessageHeaders(
@@ -779,6 +845,28 @@ export class CorsairInboxService implements InboxService {
     const firstHeaders = thread.messages?.[0]?.payload?.headers ?? [];
     const subject = normalizeSubject(getHeader(firstHeaders, "Subject"));
     const last = messages.at(-1)!;
+    const headerUnsub = [...messages].reverse().find((m) => m.unsubscribe)?.unsubscribe;
+    const fallbackHtmlUnsub = headerUnsub
+      ? undefined
+      : extractSafeUnsubscribeLinkFromHtml(last.bodyHtml);
+    const unsubscribe = headerUnsub ?? fallbackHtmlUnsub;
+    const labelIds = Array.from(
+      new Set(
+        (thread.messages ?? []).flatMap(
+          (m: { labelIds?: string[] }) => m.labelIds ?? [],
+        ),
+      ),
+    );
+    const category = classifyThread(
+      {
+        from: parseEmailAddress(last.from),
+        subject,
+        snippet: thread.snippet ?? last.snippet,
+        labelIds,
+        hasUnsubscribe: Boolean(headerUnsub),
+      },
+      { userEmail: opts?.userEmail },
+    );
 
     return {
       id: thread.id,
@@ -794,13 +882,10 @@ export class CorsairInboxService implements InboxService {
       messageCount: messages.length,
       suggestedReplyTo: suggestReplyTo(messages, opts?.userEmail),
       // Aggregate labelIds across all messages so UI can show starred/important state
-      labelIds: Array.from(
-        new Set(
-          (thread.messages ?? []).flatMap(
-            (m: { labelIds?: string[] }) => m.labelIds ?? [],
-          ),
-        ),
-      ),
+      labelIds,
+      category,
+      hasUnsubscribe: Boolean(unsubscribe),
+      unsubscribe,
     };
   }
 
@@ -1358,6 +1443,127 @@ export class CorsairInboxService implements InboxService {
     logger.info("Gmail Pub/Sub watch registered", { tenantId, topicId });
   }
 
+  async snoozeThread(
+    tenantId: string,
+    threadId: string,
+    until: Date,
+    meta?: { subject?: string; fromName?: string; fromAddress?: string; snippet?: string },
+  ): Promise<SnoozedThread> {
+    if (this.isConfigured()) {
+      try {
+        const status = await this.getConnectionStatus(tenantId);
+        if (status.gmail === "connected") {
+          const corsair = getCorsair().withTenant(tenantId);
+          await corsair.gmail.api.threads.modify({
+            id: threadId,
+            removeLabelIds: ["INBOX"],
+          });
+        }
+      } catch (error) {
+        logger.warn("Snooze Gmail INBOX label removal failed; continuing with DB snooze", {
+          tenantId,
+          threadId,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    const [row] = await db
+      .insert(snoozedThreadsTable)
+      .values({
+        userId: tenantId,
+        threadId,
+        subject: meta?.subject?.slice(0, 500) ?? null,
+        fromName: meta?.fromName?.slice(0, 200) ?? null,
+        fromAddress: meta?.fromAddress?.slice(0, 320) ?? null,
+        snippet: meta?.snippet?.slice(0, 500) ?? null,
+        snoozedUntil: until,
+      })
+      .onConflictDoUpdate({
+        target: [snoozedThreadsTable.userId, snoozedThreadsTable.threadId],
+        set: {
+          snoozedUntil: until,
+          subject: meta?.subject?.slice(0, 500) ?? null,
+          fromName: meta?.fromName?.slice(0, 200) ?? null,
+          fromAddress: meta?.fromAddress?.slice(0, 320) ?? null,
+          snippet: meta?.snippet?.slice(0, 500) ?? null,
+        },
+      })
+      .returning();
+
+    if (!row) throw serviceError("INTERNAL", "Could not snooze thread");
+    publishSyncEvent({ type: "inbox_updated", tenantId });
+    return mapSnoozedRow(row);
+  }
+
+  async unsnoozeThread(tenantId: string, threadId: string): Promise<void> {
+    if (this.isConfigured()) {
+      try {
+        const status = await this.getConnectionStatus(tenantId);
+        if (status.gmail === "connected") {
+          const corsair = getCorsair().withTenant(tenantId);
+          await corsair.gmail.api.threads.modify({
+            id: threadId,
+            addLabelIds: ["INBOX"],
+          });
+        }
+      } catch (error) {
+        logger.warn("Unsnooze Gmail INBOX label restore failed", {
+          tenantId,
+          threadId,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    await db
+      .delete(snoozedThreadsTable)
+      .where(
+        and(
+          eq(snoozedThreadsTable.userId, tenantId),
+          eq(snoozedThreadsTable.threadId, threadId),
+        ),
+      );
+    publishSyncEvent({ type: "inbox_updated", tenantId });
+  }
+
+  async listSnoozedThreads(tenantId: string): Promise<SnoozedThread[]> {
+    const rows = await db
+      .select()
+      .from(snoozedThreadsTable)
+      .where(eq(snoozedThreadsTable.userId, tenantId))
+      .orderBy(asc(snoozedThreadsTable.snoozedUntil))
+      .limit(100);
+    return rows.map(mapSnoozedRow);
+  }
+
+  async archiveBySender(tenantId: string, senderEmail: string): Promise<{ archivedThreads: number }> {
+    const parsedEmail = singleRecipientSchema.safeParse(senderEmail.trim());
+    if (!parsedEmail.success) {
+      throw serviceError("BAD_REQUEST", "Invalid sender email address");
+    }
+    const status = await this.getConnectionStatus(tenantId);
+    if (status.gmail !== "connected") {
+      throw serviceError("PRECONDITION_FAILED", "Connect Gmail in Settings to archive emails.");
+    }
+    const sanitized = parseEmailAddress(parsedEmail.data).replace(/[\r\n"\\]/g, "");
+    const listed = await this.listThreads(tenantId, {
+      query: `in:inbox from:${sanitized}`,
+      maxResults: 50,
+    });
+    const threadIds = listed.threads.map((t) => t.id).filter(Boolean);
+    if (threadIds.length === 0) {
+      return { archivedThreads: 0 };
+    }
+    await this.batchModifyThreads(tenantId, {
+      threadIds,
+      removeLabelIds: ["INBOX"],
+    });
+    await Promise.all(threadIds.map((id) => mailCache.remove(tenantId, id)));
+    publishSyncEvent({ type: "inbox_updated", tenantId });
+    return { archivedThreads: threadIds.length };
+  }
+
   async disconnect(tenantId: string): Promise<void> {
     const { disconnectCorsairConnection } = await import("./corsair-disconnect");
     await disconnectCorsairConnection(tenantId, "gmail");
@@ -1371,4 +1577,33 @@ export class CorsairInboxService implements InboxService {
     if (status.gmail === "connected") return threads;
     return filterDemoFixtureThreads(threads, true);
   }
+}
+
+/** Background worker helper: restore any snoozed threads whose snoozedUntil has passed. */
+export async function unsnoozeDueThreads(limit = 25): Promise<number> {
+  const now = new Date();
+  const due = await db
+    .select()
+    .from(snoozedThreadsTable)
+    .where(lte(snoozedThreadsTable.snoozedUntil, now))
+    .orderBy(asc(snoozedThreadsTable.snoozedUntil))
+    .limit(limit);
+
+  if (due.length === 0) return 0;
+
+  const inbox = new CorsairInboxService();
+  let restored = 0;
+  for (const row of due) {
+    try {
+      await inbox.unsnoozeThread(row.userId, row.threadId);
+      restored += 1;
+    } catch (error) {
+      logger.warn("unsnoozeDueThreads item failed", {
+        userId: row.userId,
+        threadId: row.threadId,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  return restored;
 }

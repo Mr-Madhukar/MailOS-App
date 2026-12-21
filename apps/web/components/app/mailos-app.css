@@ -1,6 +1,6 @@
 /* ============================================================
    MailOS App Shell — authenticated workspace
-   Inherits theme tokens from .mailos-page (see thread.css)
+   Inherits theme tokens from .mailos-page (see mailos.css)
    ============================================================ */
 
 :root,
@@ -3463,7 +3463,10 @@ dialog.mailos-cmdk-overlay::backdrop {
   background: transparent;
   color: var(--mailos-dim);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -5637,3 +5640,1034 @@ dialog.mailos-demo-expired-overlay::backdrop {
 }
 
 
+
+/* ── Tier 1: Shared Popovers (Time Presets & Snippets), Bundles & Tone Chips ── */
+.mailos-popover-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.mailos-time-popover,
+.mailos-snippet-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  width: 260px;
+  border: 1px solid var(--mailos-line);
+  border-radius: 10px;
+  background: rgba(14, 15, 20, 0.98);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  padding: 6px;
+}
+
+.mailos-time-popover[data-align="left"] {
+  right: auto;
+  left: 0;
+}
+
+.mailos-inbox-action-btn + .mailos-time-popover,
+.mailos-popover-wrap .mailos-inbox-action-btn ~ .mailos-time-popover {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+
+.mailos-time-popover-head {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mailos-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mailos-time-popover-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mailos-fg, #fff);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mailos-time-popover-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mailos-time-popover-hint {
+  font-size: 11px;
+  color: var(--mailos-dim);
+}
+
+.mailos-time-popover-custom {
+  border-top: 1px solid var(--mailos-line);
+  margin-top: 6px;
+  padding: 8px 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mailos-time-popover-custom-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mailos-time-popover-custom-row input {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  padding: 5px 6px;
+}
+
+.mailos-snippet-popover {
+  left: 0;
+  right: auto;
+  width: 300px;
+}
+
+.mailos-snippet-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--mailos-line);
+}
+
+.mailos-snippet-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: inherit;
+  font-size: 12px;
+}
+
+.mailos-snippet-list {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.mailos-snippet-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mailos-snippet-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mailos-snippet-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mailos-snippet-item-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.mailos-snippet-item-preview {
+  font-size: 11px;
+  color: var(--mailos-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mailos-snippet-empty {
+  margin: 0;
+  padding: 12px 10px;
+  font-size: 12px;
+  color: var(--mailos-dim);
+}
+
+.mailos-bundle-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--mailos-line);
+}
+
+.mailos-bundle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--mailos-line);
+  background: transparent;
+  color: var(--mailos-dim);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mailos-bundle-chip:hover {
+  color: #fff;
+  background: #14161b;
+}
+
+.mailos-bundle-chip[data-active="true"] {
+  color: #fff;
+  background: #1f222a;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.mailos-bundle-count {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.mailos-tone-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mailos-tone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mailos-tone-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--mailos-line);
+  background: transparent;
+  color: var(--mailos-dim);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.mailos-tone-chip:hover {
+  color: #fff;
+}
+
+.mailos-tone-chip[data-active="true"] {
+  color: #fff;
+  background: #25264f;
+  border-color: rgba(99, 102, 241, 0.55);
+}
+
+.mailos-queue-status[data-status="scheduled"] {
+  color: #93c5fd;
+}
+
+/* ── Tier 2: Settings Enhancements, Rules Pills, Attachment AI, Follow-ups & Public Booking ── */
+.mailos-kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  margin-left: 2px;
+  border-radius: 4px;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--mailos-mono);
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: var(--mailos-dim);
+}
+
+.mailos-set-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mailos-set-head-copy {
+  min-width: 0;
+}
+
+.mailos-set-head-copy h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+.mailos-set-head-copy p {
+  font-size: 12.5px;
+  color: var(--mailos-dim);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.mailos-set-card-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.mailos-set-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mailos-set-field-hint {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--mailos-dim);
+}
+
+.mailos-set-slug-group {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.mailos-set-slug-group:focus-within {
+  border-color: rgba(96, 165, 250, 0.55);
+}
+
+.mailos-set-slug-prefix {
+  padding: 0 10px 0 12px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--mailos-mono);
+  font-size: 12px;
+  color: var(--mailos-dim);
+  background: rgba(255, 255, 255, 0.03);
+  border-right: 1px solid var(--mailos-line-soft);
+  white-space: nowrap;
+}
+
+.mailos-set-slug-group .mailos-set-input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 10px;
+}
+
+.mailos-set-select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mailos-muted) 50%),
+    linear-gradient(135deg, var(--mailos-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.mailos-set-select option {
+  background: #0d0e12;
+  color: var(--mailos-text);
+}
+
+.mailos-set-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mailos-line-soft);
+}
+
+.mailos-set-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--mailos-mono);
+  font-size: 11.5px;
+  color: var(--mailos-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mailos-set-link-pill:hover {
+  border-color: var(--mailos-line-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mailos-set-copy-btn {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  gap: 5px;
+}
+
+/* Auto-Triage Rules */
+.mailos-rule-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.mailos-rule-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding-left: 12px;
+  border-radius: 9px;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--mailos-muted);
+  transition: border-color 0.15s ease;
+}
+
+.mailos-rule-input-wrap:focus-within {
+  border-color: rgba(96, 165, 250, 0.55);
+  color: var(--mailos-accent-bright);
+}
+
+.mailos-rule-input-wrap .mailos-set-input {
+  border: none;
+  background: transparent;
+  padding-left: 0;
+}
+
+.mailos-rule-examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mailos-rule-examples-label {
+  font-family: var(--mailos-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mailos-dim);
+  margin-right: 2px;
+}
+
+.mailos-rule-example-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px dashed var(--mailos-line);
+  background: transparent;
+  color: var(--mailos-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.mailos-rule-example-chip:hover {
+  color: var(--mailos-text);
+  border-style: solid;
+  border-color: var(--mailos-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mailos-rule-row[data-enabled="false"] {
+  opacity: 0.62;
+}
+
+.mailos-rule-switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mailos-rule-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--mailos-muted);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.mailos-rule-switch[data-on="true"] {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.18);
+}
+
+.mailos-rule-switch[data-on="true"]::after {
+  transform: translateX(14px);
+  background: var(--mailos-status-emerald);
+}
+
+.mailos-rule-switch:focus-visible {
+  outline: 2px solid var(--mailos-accent-bright);
+  outline-offset: 2px;
+}
+
+.mailos-rule-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mailos-text);
+  line-height: 1.4;
+}
+
+.mailos-rule-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.mailos-rule-arrow {
+  font-size: 11px;
+  color: var(--mailos-dim);
+  padding-inline: 2px;
+}
+
+.mailos-rule-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--mailos-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--mailos-muted);
+}
+
+.mailos-rule-pill[data-kind="condition"] {
+  border-color: rgba(96, 165, 250, 0.28);
+  background: rgba(59, 130, 246, 0.09);
+  color: var(--mailos-status-blue);
+}
+
+.mailos-rule-pill[data-kind="action"] {
+  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--mailos-status-emerald-mint);
+}
+
+.mailos-rule-count {
+  font-family: var(--mailos-mono);
+  font-size: 11px;
+  color: var(--mailos-dim);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--mailos-line-soft);
+  white-space: nowrap;
+}
+
+/* Attachment AI Panel */
+.mailos-att-ai-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mailos-att-ai-wrap[data-open="true"] {
+  width: 100%;
+  flex-basis: 100%;
+}
+
+.mailos-att-ai-trigger {
+  align-self: flex-start;
+  padding: 3px 8px;
+  font-size: 11px;
+  gap: 5px;
+  border-radius: 6px;
+}
+
+.mailos-att-ai-trigger[data-active="true"] {
+  color: var(--mailos-accent-bright);
+  border-color: rgba(96, 165, 250, 0.4);
+  background: var(--mailos-accent-soft);
+}
+
+.mailos-att-ai-panel {
+  margin-top: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--mailos-line);
+  background: var(--mailos-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mailos-att-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mailos-att-ai-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mailos-text);
+}
+
+.mailos-att-ai-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mailos-att-ai-badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+  color: var(--mailos-status-amber);
+  font-family: var(--mailos-mono);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.mailos-att-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mailos-att-ai-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--mailos-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.mailos-att-ai-chip:hover:not(:disabled) {
+  color: var(--mailos-text);
+  border-color: rgba(96, 165, 250, 0.4);
+  background: var(--mailos-accent-soft);
+}
+
+.mailos-att-ai-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mailos-att-ai-input {
+  height: 32px;
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+.mailos-att-ai-submit {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 11.5px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.mailos-att-ai-loading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--mailos-muted);
+}
+
+.mailos-att-ai-answer {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--mailos-line-soft);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--mailos-text);
+  white-space: pre-wrap;
+}
+
+.mailos-att-ai-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: var(--mailos-status-red-soft);
+  font-size: 12px;
+  color: var(--mailos-status-rose-light);
+}
+
+/* Calendar follow-up time-block strip */
+.mailos-followup-strip {
+  margin-top: 20px;
+}
+
+.mailos-followup-row {
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.mailos-followup-urgency {
+  font-family: var(--mailos-mono);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+  color: var(--mailos-status-amber);
+  white-space: nowrap;
+}
+
+.mailos-followup-urgency[data-urgent="true"] {
+  border-color: rgba(248, 113, 113, 0.38);
+  background: var(--mailos-status-red-soft);
+  color: var(--mailos-status-red);
+}
+
+/* Public Booking Page (/book/[slug]) */
+.mailos-book-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(59, 130, 246, 0.14), transparent 46%),
+    var(--mailos-bg);
+}
+
+.mailos-book-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+  color: var(--mailos-text);
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.mailos-book-brand:hover {
+  opacity: 1;
+}
+
+.mailos-book-card {
+  width: 100%;
+  max-width: 820px;
+  border: 1px solid var(--mailos-line-strong);
+  border-radius: 14px;
+  background: var(--mailos-surface);
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  overflow: hidden;
+}
+
+.mailos-book-card-single {
+  max-width: 460px;
+  grid-template-columns: 1fr;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.mailos-book-aside {
+  padding: 28px 24px;
+  border-right: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.015);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mailos-book-host {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mailos-muted);
+  margin: 0;
+}
+
+.mailos-book-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--mailos-text);
+  margin: 0;
+}
+
+.mailos-book-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.mailos-book-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--mailos-muted);
+}
+
+.mailos-book-trust {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--mailos-line-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--mailos-dim);
+}
+
+.mailos-book-main {
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mailos-book-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mailos-book-section-head h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mailos-text);
+  margin: 0;
+}
+
+.mailos-book-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mailos-book-day-label {
+  font-family: var(--mailos-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mailos-dim);
+  margin: 0;
+}
+
+.mailos-book-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.mailos-book-slot {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--mailos-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.mailos-book-slot:hover {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.mailos-book-slot[data-selected="true"] {
+  border-color: var(--mailos-accent-bright);
+  background: var(--mailos-accent-soft);
+  color: #fff;
+}
+
+.mailos-book-slot:focus-visible {
+  outline: 2px solid var(--mailos-accent-bright);
+  outline-offset: 2px;
+}
+
+.mailos-book-selected-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: var(--mailos-accent-soft);
+  font-size: 12.5px;
+  color: var(--mailos-text);
+}
+
+.mailos-book-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mailos-book-textarea {
+  height: auto;
+  padding: 10px 14px;
+  resize: vertical;
+  min-height: 76px;
+}
+
+@keyframes mailos-book-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.mailos-book-skeleton {
+  height: 40px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  animation: mailos-book-pulse 1.5s ease-in-out infinite;
+}
+
+.mailos-book-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--mailos-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--mailos-muted);
+}
+
+.mailos-book-icon-badge[data-tone="success"] {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.1);
+  color: var(--mailos-status-emerald);
+}
+
+.mailos-book-footer {
+  margin-top: 16px;
+  font-size: 11.5px;
+  color: var(--mailos-dim);
+}
+
+@media (max-width: 720px) {
+  .mailos-book-card {
+    grid-template-columns: 1fr;
+  }
+
+  .mailos-book-aside {
+    border-right: none;
+    border-bottom: 1px solid var(--mailos-line);
+    padding: 22px 20px;
+  }
+
+  .mailos-book-main {
+    padding: 22px 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mailos-set-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .mailos-rule-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mailos-att-ai-form {
+    flex-wrap: wrap;
+  }
+
+  .mailos-att-ai-input {
+    flex: 1 1 100%;
+  }
+
+  .mailos-att-ai-submit {
+    width: 100%;
+  }
+
+  .mailos-set-head {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mailos-book-skeleton,
+  .mailos-cmdk,
+  .mailos-demo-banner,
+  .mailos-demo-expired-card {
+    animation: none;
+  }
+
+  .mailos-demo-cta,
+  .mailos-demo-expired-btn {
+    transition: none;
+  }
+
+  .mailos-demo-cta:active,
+  .mailos-demo-expired-btn:active {
+    transform: none;
+  }
+}

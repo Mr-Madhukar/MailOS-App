@@ -32,6 +32,8 @@ test("compose → queue → approve email workflow", async ({ page }) => {
   await expect(card).toBeVisible({ timeout: 20_000 });
   await card.getByRole("button", { name: /Approve/i }).click();
 
+  await expect(page.getByText(/Sending in \d+s/i)).toBeVisible({ timeout: 10_000 });
+  await card.getByRole("button", { name: /Send now/i }).click();
   await expect(page.getByText("Approved and sent")).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("button", { name: "History" }).click();
@@ -48,5 +50,7 @@ test("seeded pending item can be approved with mock Gmail", async ({ page }) => 
   await expect(seeded).toBeVisible({ timeout: 10_000 });
 
   await seeded.getByRole("button", { name: /Approve/i }).click();
-  await expect(page.getByText(/Approved/i).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/Sending in \d+s/i)).toBeVisible({ timeout: 10_000 });
+  await seeded.getByRole("button", { name: /Send now/i }).click();
+  await expect(page.getByText(/Approved/i).first()).toBeVisible({ timeout: 20_000 });
 });

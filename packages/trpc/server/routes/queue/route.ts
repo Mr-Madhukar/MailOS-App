@@ -36,7 +36,9 @@ export const queueRouter = router({
     .meta({ openapi: { method: "GET", path: getPath("/items"), tags: TAGS } })
     .input(
       z.object({
-        status: z.enum(["pending", "processing", "approved", "dismissed", "failed", "all"]).optional(),
+        status: z
+          .enum(["pending", "scheduled", "processing", "approved", "dismissed", "failed", "all"])
+          .optional(),
       }),
     )
     .output(z.object({ items: z.array(queueItemSchema) }))
@@ -230,17 +232,56 @@ export const queueRouter = router({
             timeZone: z.string().max(64).optional(),
           })
           .optional(),
+        delaySeconds: z.number().int().min(0).max(60).optional(),
       }),
     )
     .output(queueItemSchema)
     .mutation(async ({ ctx, input }) => {
       try {
         const queue = getQueueService();
-        const result = await queue.approve(ctx.user.id, input.id, { archive: input.archive });
+        const result = await queue.approve(ctx.user.id, input.id, {
+          archive: input.archive,
+          delaySeconds: input.delaySeconds,
+        });
         // Sending or creating events invalidates the cached brief so the user
         // sees accurate "Needs attention" items when they return to /brief.
         await invalidateBriefCache(ctx.user.id);
         return result;
+      } catch (error) {
+        mapServiceError(error);
+      }
+    }),
+
+  schedule: protectedProcedure
+    .meta({ openapi: { method: "POST", path: getPath("/schedule"), tags: TAGS } })
+    .input(
+      z.object({
+        id: z.uuid(),
+        scheduledAt: z.string().refine((v) => !Number.isNaN(Date.parse(v)), {
+          message: "Invalid scheduledAt timestamp",
+        }),
+      }),
+    )
+    .output(queueItemSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const queue = getQueueService();
+        const result = await queue.schedule(ctx.user.id, input.id, new Date(input.scheduledAt));
+        await invalidateBriefCache(ctx.user.id);
+        return result;
+      } catch (error) {
+        mapServiceError(error);
+      }
+    }),
+
+  cancelScheduled: protectedProcedure
+    .meta({ openapi: { method: "POST", path: getPath("/cancel-scheduled"), tags: TAGS } })
+    .input(z.object({ id: z.uuid() }))
+    .output(queueItemSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const queue = getQueueService();
+        return await queue.cancelScheduled(ctx.user.id, input.id);
       } catch (error) {
         mapServiceError(error);
       }

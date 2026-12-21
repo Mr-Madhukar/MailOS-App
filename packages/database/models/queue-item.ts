@@ -1,4 +1,4 @@
-import { jsonb, pgTable, text, timestamp, uuid, varchar, check } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uuid, varchar, check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 import { usersTable } from "./user";
@@ -15,7 +15,14 @@ export const queueItemKindEnum = [
 ] as const;
 export type QueueItemKind = (typeof queueItemKindEnum)[number];
 
-export const queueItemStatusEnum = ["pending", "processing", "approved", "dismissed", "failed"] as const;
+export const queueItemStatusEnum = [
+  "pending",
+  "scheduled",
+  "processing",
+  "approved",
+  "dismissed",
+  "failed",
+] as const;
 export type QueueItemStatus = (typeof queueItemStatusEnum)[number];
 
 export const threadQueueItemsTable = pgTable(
@@ -32,6 +39,7 @@ export const threadQueueItemsTable = pgTable(
     sourceThreadId: varchar("source_thread_id", { length: 128 }),
     status: varchar("status", { length: 20 }).$type<QueueItemStatus>().notNull().default("pending"),
     errorMessage: text("error_message"),
+    scheduledAt: timestamp("scheduled_at"),
     processingAt: timestamp("processing_at"),
     createdAt: timestamp("created_at").defaultNow(),
     resolvedAt: timestamp("resolved_at"),
@@ -43,8 +51,9 @@ export const threadQueueItemsTable = pgTable(
     ),
     check(
       "thread_queue_items_status_check",
-      sql`${table.status} in ('pending', 'processing', 'approved', 'dismissed', 'failed')`,
+      sql`${table.status} in ('pending', 'scheduled', 'processing', 'approved', 'dismissed', 'failed')`,
     ),
+    index("thread_queue_items_due_scheduled_idx").on(table.status, table.scheduledAt),
   ],
 );
 

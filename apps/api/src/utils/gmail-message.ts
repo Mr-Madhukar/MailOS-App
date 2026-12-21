@@ -1,4 +1,8 @@
 import { sanitizeEmailHeader } from "@repo/services/validation/email";
+import {
+  parseListUnsubscribeHeaders,
+  type ThreadUnsubscribeInfo,
+} from "@repo/services/inbox/unsubscribe";
 
 type MessagePart = {
   mimeType?: string;
@@ -187,6 +191,7 @@ export type ParsedGmailMessage = {
   bodyHtml?: string;
   snippet: string;
   attachments?: Array<{ filename: string; mimeType: string; size: number; attachmentId?: string }>;
+  unsubscribe?: ThreadUnsubscribeInfo;
 };
 
 export function getHeader(headers: GmailHeader[], name: string) {
@@ -242,6 +247,10 @@ export function parseGmailMessage(message: {
   const bodyHtml = extractHtmlBody(message.payload) || undefined;
   const body = extractPlainBody(message.payload) || message.snippet || "";
   const attachments = collectAttachments(message.payload);
+  const unsubscribe = parseListUnsubscribeHeaders(
+    getHeader(headers, "List-Unsubscribe"),
+    getHeader(headers, "List-Unsubscribe-Post"),
+  );
 
   return {
     id: message.id,
@@ -252,6 +261,7 @@ export function parseGmailMessage(message: {
     bodyHtml,
     snippet: message.snippet ?? body.slice(0, 140),
     attachments: attachments.length > 0 ? attachments : undefined,
+    unsubscribe,
   };
 }
 

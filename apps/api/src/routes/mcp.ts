@@ -903,9 +903,9 @@ async function callTool(
 
 mcpRouter.get("/", (_req: Request, res: Response) => {
   return res.json({
-    name: "thread-mcp",
+    name: "mailos-mcp",
     version: MCP_SERVER_VERSION,
-    description: "Thread MCP server — Gmail inbox + approval queue tools for AI assistants",
+    description: "MailOS MCP server — Gmail inbox + approval queue tools for AI assistants",
     protocol: "MCP 2024-11 / JSON-RPC 2.0",
     endpoint: "/mcp",
     corsairOfficialMcp: {
@@ -923,7 +923,7 @@ function handleMcpDiscovery(method: string, id: JsonRpcId, res: Response): Respo
       ok(id, {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {}, resources: {}, prompts: {} },
-        serverInfo: { name: "thread-mcp", version: MCP_SERVER_VERSION },
+        serverInfo: { name: "mailos-mcp", version: MCP_SERVER_VERSION },
       }),
     );
   }
