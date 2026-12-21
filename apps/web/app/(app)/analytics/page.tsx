@@ -43,7 +43,7 @@ function StatCard({
 }>) {
   return (
     <div
-      className="thread-rotator-bubble"
+      className="mailos-rotator-bubble"
       style={{
         flexDirection: "column",
         alignItems: "flex-start",
@@ -53,13 +53,13 @@ function StatCard({
         flex: "1 1 130px",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 7, color: accent ?? "var(--thread-muted)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 7, color: accent ?? "var(--mailos-muted)" }}>
         <Icon size={13} />
-        <span style={{ fontSize: 11, fontFamily: "var(--thread-mono)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+        <span style={{ fontSize: 11, fontFamily: "var(--mailos-mono)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
           {label}
         </span>
       </div>
-      <span style={{ fontSize: 28, fontWeight: 700, color: "var(--thread-text)", lineHeight: 1 }}>
+      <span style={{ fontSize: 28, fontWeight: 700, color: "var(--mailos-text)", lineHeight: 1 }}>
         {value}
         {suffix ? <span style={{ fontSize: 16, fontWeight: 600, marginLeft: 2 }}>{suffix}</span> : null}
       </span>
@@ -85,14 +85,14 @@ export default function AnalyticsPage() {
     : [];
 
   return (
-    <div className="thread-app-page">
+    <div className="mailos-app-page">
       <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 24px", display: "flex", flexDirection: "column", gap: 28 }}>
 
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <BarChart2 size={18} style={{ opacity: 0.7 }} />
-          <h1 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: "var(--thread-text)" }}>Analytics</h1>
-          <span className="thread-mono-tag" style={{ marginLeft: "auto", fontSize: 11 }}>Queue activity</span>
+          <h1 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: "var(--mailos-text)" }}>Analytics</h1>
+          <span className="mailos-mono-tag" style={{ marginLeft: "auto", fontSize: 11 }}>Queue activity</span>
         </div>
 
         {/* Stat cards */}
@@ -103,7 +103,7 @@ export default function AnalyticsPage() {
             <StatCard label="Total" value={data?.total ?? 0} icon={BarChart2} />
             <StatCard label="Pending" value={data?.pending ?? 0} icon={Clock} accent="#f59e0b" />
             <StatCard label="Approved" value={data?.approved ?? 0} icon={CheckCircle2} accent="#34d399" />
-            <StatCard label="Dismissed" value={data?.dismissed ?? 0} icon={XCircle} accent="var(--thread-muted)" />
+            <StatCard label="Dismissed" value={data?.dismissed ?? 0} icon={XCircle} accent="var(--mailos-muted)" />
             {approvalRate !== null ? (
               <StatCard label="Approval rate" value={approvalRate} icon={CheckCircle2} accent="#60a5fa" suffix="%" />
             ) : null}
@@ -115,33 +115,33 @@ export default function AnalyticsPage() {
 
         {/* Integrations */}
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <div className="thread-rotator-bubble" style={{ flex: "1 1 180px", padding: "12px 16px", gap: 6, flexDirection: "column", alignItems: "flex-start" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--thread-muted)" }}>
+          <div className="mailos-rotator-bubble" style={{ flex: "1 1 180px", padding: "12px 16px", gap: 6, flexDirection: "column", alignItems: "flex-start" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--mailos-muted)" }}>
               <InboxIcon size={12} />
-              <span style={{ fontSize: 11, fontFamily: "var(--thread-mono)", textTransform: "uppercase" }}>Gmail</span>
+              <span style={{ fontSize: 11, fontFamily: "var(--mailos-mono)", textTransform: "uppercase" }}>Gmail</span>
             </div>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--thread-text)" }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--mailos-text)" }}>
               {inboxStatus.data?.gmail === "connected" ? "Connected" : "Not connected"}
             </span>
           </div>
-          <div className="thread-rotator-bubble" style={{ flex: "1 1 180px", padding: "12px 16px", gap: 6, flexDirection: "column", alignItems: "flex-start" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--thread-muted)" }}>
+          <div className="mailos-rotator-bubble" style={{ flex: "1 1 180px", padding: "12px 16px", gap: 6, flexDirection: "column", alignItems: "flex-start" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--mailos-muted)" }}>
               <Calendar size={12} />
-              <span style={{ fontSize: 11, fontFamily: "var(--thread-mono)", textTransform: "uppercase" }}>Calendar</span>
+              <span style={{ fontSize: 11, fontFamily: "var(--mailos-mono)", textTransform: "uppercase" }}>Calendar</span>
             </div>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--thread-text)" }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--mailos-text)" }}>
               {calendarStatus.data?.googlecalendar === "connected" ? "Connected" : "Not connected"}
             </span>
           </div>
         </div>
 
         <div
-          className="thread-rotator-bubble"
+          className="mailos-rotator-bubble"
           style={{ flexDirection: "column", alignItems: "stretch", gap: 10, padding: "16px 20px" }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
             <InboxIcon size={13} style={{ opacity: 0.6 }} />
-            <span style={{ fontSize: 13, fontWeight: 500, color: "var(--thread-text)" }}>Inbox performance</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: "var(--mailos-text)" }}>Inbox performance</span>
           </div>
           {observability.isLoading ? (
             <SkeletonList count={2} />
@@ -164,16 +164,16 @@ export default function AnalyticsPage() {
 
         {/* Timeline chart */}
         <div
-          className="thread-rotator-bubble"
+          className="mailos-rotator-bubble"
           style={{ flexDirection: "column", alignItems: "stretch", gap: 14, padding: "20px 20px 12px" }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
             <Mail size={13} style={{ opacity: 0.6 }} />
-            <span style={{ fontSize: 13, fontWeight: 500, color: "var(--thread-text)" }}>14-day activity</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: "var(--mailos-text)" }}>14-day activity</span>
           </div>
 
           {stats.isLoading ? (
-            <div style={{ height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--thread-muted)", fontSize: 13 }}>
+            <div style={{ height: 180, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--mailos-muted)", fontSize: 13 }}>
               Loading…
             </div>
           ) : (
@@ -192,14 +192,14 @@ export default function AnalyticsPage() {
                 <CartesianGrid stroke="rgba(255,255,255,0.04)" vertical={false} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10, fill: "var(--thread-dim)" }}
+                  tick={{ fontSize: 10, fill: "var(--mailos-dim)" }}
                   axisLine={false}
                   tickLine={false}
                   interval={2}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 10, fill: "var(--thread-dim)" }}
+                  tick={{ fontSize: 10, fill: "var(--mailos-dim)" }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -209,9 +209,9 @@ export default function AnalyticsPage() {
                     border: "1px solid rgba(255,255,255,0.08)",
                     borderRadius: 8,
                     fontSize: 12,
-                    color: "var(--thread-text)",
+                    color: "var(--mailos-text)",
                   }}
-                  itemStyle={{ color: "var(--thread-muted)" }}
+                  itemStyle={{ color: "var(--mailos-muted)" }}
                 />
                 <Area
                   type="monotone"
@@ -242,7 +242,7 @@ export default function AnalyticsPage() {
             ].map((item) => (
               <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 5 }}>
                 <span style={{ width: 10, height: 2, background: item.color, borderRadius: 2, display: "inline-block" }} />
-                <span style={{ fontSize: 11, color: "var(--thread-dim)" }}>{item.label}</span>
+                <span style={{ fontSize: 11, color: "var(--mailos-dim)" }}>{item.label}</span>
               </div>
             ))}
           </div>
@@ -251,12 +251,12 @@ export default function AnalyticsPage() {
         {/* Action type distribution */}
         {pieData.length > 0 && (
           <div
-            className="thread-rotator-bubble"
+            className="mailos-rotator-bubble"
             style={{ flexDirection: "column", alignItems: "stretch", gap: 14, padding: "20px 20px 16px" }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <Calendar size={13} style={{ opacity: 0.6 }} />
-              <span style={{ fontSize: 13, fontWeight: 500, color: "var(--thread-text)" }}>Action breakdown</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: "var(--mailos-text)" }}>Action breakdown</span>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
@@ -281,7 +281,7 @@ export default function AnalyticsPage() {
                       border: "1px solid rgba(255,255,255,0.08)",
                       borderRadius: 8,
                       fontSize: 12,
-                      color: "var(--thread-text)",
+                      color: "var(--mailos-text)",
                     }}
                   />
                 </PieChart>
@@ -299,8 +299,8 @@ export default function AnalyticsPage() {
                         flexShrink: 0,
                       }}
                     />
-                    <span style={{ fontSize: 12, color: "var(--thread-muted)" }}>{entry.name}</span>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--thread-text)", marginLeft: "auto", paddingLeft: 16 }}>
+                    <span style={{ fontSize: 12, color: "var(--mailos-muted)" }}>{entry.name}</span>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--mailos-text)", marginLeft: "auto", paddingLeft: 16 }}>
                       {entry.value}
                     </span>
                   </div>
@@ -313,11 +313,11 @@ export default function AnalyticsPage() {
         {/* Empty state */}
         {!stats.isLoading && data?.total === 0 && (
           <div
-            className="thread-rotator-bubble"
+            className="mailos-rotator-bubble"
             style={{ justifyContent: "center", padding: "40px 24px", flexDirection: "column", alignItems: "center", gap: 8 }}
           >
             <BarChart2 size={20} style={{ opacity: 0.3 }} />
-            <p style={{ margin: 0, fontSize: 13, color: "var(--thread-muted)", textAlign: "center" }}>
+            <p style={{ margin: 0, fontSize: 13, color: "var(--mailos-muted)", textAlign: "center" }}>
               No queue activity yet. Use the Agent or compose an email to get started.
             </p>
           </div>

@@ -17,11 +17,12 @@ const QUEUE_OPENAPI_PATHS = [
 
 const AI_OPENAPI_PATHS = ["/ai/status", "/ai/inbox/rank"] as const;
 
-describe("Thread API integration", () => {
+describe("MailOS API integration", () => {
   it("returns healthy status", async () => {
     const response = await request(app).get("/health");
     expect(response.status).toBe(200);
     expect(response.body.healthy).toBe(true);
+    expect(response.body.message).toBe("MailOS API is healthy");
   });
 
   it("returns readiness report with named checks", async () => {
@@ -35,7 +36,7 @@ describe("Thread API integration", () => {
   it("serves generated OpenAPI documentation", async () => {
     const response = await request(app).get("/openapi.json");
     expect(response.status).toBe(200);
-    expect(response.body.info?.title).toBe("Thread API — Corsair Gmail & Calendar");
+    expect(response.body.info?.title).toBe("MailOS API — Corsair Gmail & Calendar");
     expect(response.body.paths?.["/health"]).toBeTruthy();
   });
 

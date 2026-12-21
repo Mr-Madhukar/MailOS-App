@@ -68,7 +68,7 @@ function setOAuthCookie(
     sameSite: "lax",
     secure: env.NODE_ENV === "production" || env.NODE_ENV === "prod",
     path: "/",
-    maxAge: 15 * 60,
+    maxAge: 15 * 60 * 1000,
   });
 }
 
@@ -90,7 +90,7 @@ corsairAuthRouter.get("/gmail", async (req, res) => {
 
   try {
     const { url } = await inboxService.getGmailConnectUrl(user.id, returnTo);
-    setOAuthCookie(res, "thread_gmail_oauth", returnTo);
+    setOAuthCookie(res, "mailos_gmail_oauth", returnTo);
     return res.redirect(url);
   } catch (error) {
     logger.error("Gmail connect start failed", {
@@ -124,8 +124,8 @@ corsairAuthRouter.get("/gmail/callback", async (req, res) => {
     );
   }
 
-  const returnTo = readReturnTo(req, "thread_gmail_oauth", "/inbox");
-  clearOAuthCookie(res, "thread_gmail_oauth");
+  const returnTo = readReturnTo(req, "mailos_gmail_oauth", "/inbox");
+  clearOAuthCookie(res, "mailos_gmail_oauth");
 
   try {
     await inboxService.completeGmailOAuth({ code, state });
@@ -170,7 +170,7 @@ corsairAuthRouter.get("/calendar", async (req, res) => {
 
   try {
     const { url } = await calendarService.getCalendarConnectUrl(user.id);
-    setOAuthCookie(res, "thread_calendar_oauth", returnTo);
+    setOAuthCookie(res, "mailos_calendar_oauth", returnTo);
     return res.redirect(url);
   } catch (error) {
     logger.error("Calendar connect start failed", {
@@ -204,8 +204,8 @@ corsairAuthRouter.get("/calendar/callback", async (req, res) => {
     );
   }
 
-  const returnTo = readReturnTo(req, "thread_calendar_oauth", "/calendar");
-  clearOAuthCookie(res, "thread_calendar_oauth");
+  const returnTo = readReturnTo(req, "mailos_calendar_oauth", "/calendar");
+  clearOAuthCookie(res, "mailos_calendar_oauth");
 
   try {
     await calendarService.completeCalendarOAuth({ code, state });

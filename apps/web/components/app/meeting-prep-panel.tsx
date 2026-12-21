@@ -34,7 +34,7 @@ export function MeetingPrepPanel({ eventId, timeZone, onOpenThread }: Readonly<P
           <span>Meeting Prep</span>
         </div>
         <div className="mpp-loading">
-          <Loader2 size={14} className="thread-spin" />
+          <Loader2 size={14} className="mailos-spin" />
           <span>Preparing briefing…</span>
         </div>
       </div>
@@ -45,9 +45,9 @@ export function MeetingPrepPanel({ eventId, timeZone, onOpenThread }: Readonly<P
     return (
       <div className="mpp-root">
         <div className="mpp-header"><Sparkles size={13} /><span>Meeting Prep</span></div>
-        <p className="mpp-text" style={{ color: "var(--thread-dim)", fontSize: 12 }}>
+        <p className="mpp-text" style={{ color: "var(--mailos-dim)", fontSize: 12 }}>
           Couldn&apos;t load prep.{" "}
-          <button type="button" style={{ color: "var(--thread-accent)", background: "none", border: "none", cursor: "pointer", fontSize: 12 }} onClick={() => prep.refetch()}>
+          <button type="button" style={{ color: "var(--mailos-accent)", background: "none", border: "none", cursor: "pointer", fontSize: 12 }} onClick={() => prep.refetch()}>
             Retry
           </button>
         </p>
@@ -69,7 +69,7 @@ export function MeetingPrepPanel({ eventId, timeZone, onOpenThread }: Readonly<P
 
       {/* Prep note */}
       <div className="mpp-prep-note">
-        <CheckCircle2 size={13} style={{ flexShrink: 0, marginTop: 1, color: "var(--thread-accent)" }} />
+        <CheckCircle2 size={13} style={{ flexShrink: 0, marginTop: 1, color: "var(--mailos-accent)" }} />
         <p>{d.prepNote}</p>
       </div>
 

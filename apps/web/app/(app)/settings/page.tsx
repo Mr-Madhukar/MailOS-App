@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Mail, Calendar, ShieldCheck, User, CheckCircle2, LogOut, ListChecks, Unlink } from "lucide-react";
 
 import { trpc } from "~/trpc/client";
-import { useThreadUser, initials } from "~/components/app/use-thread-user";
+import { useMailosUser, initials } from "~/components/app/use-mailos-user";
 import { useDemoMode } from "~/hooks/use-demo-mode";
 
 interface ConnectionRowProps {
@@ -29,13 +29,13 @@ function ConnectionRow({
 }: Readonly<ConnectionRowProps>) {
   if (connected) {
     return (
-      <div className="thread-set-row-actions">
-        <span className="thread-set-status" data-on={true}>
+      <div className="mailos-set-row-actions">
+        <span className="mailos-set-status" data-on={true}>
           {connectedLabel}
         </span>
         <button
           type="button"
-          className="thread-btn-ghost thread-set-disconnect"
+          className="mailos-btn-ghost mailos-set-disconnect"
           disabled={disconnecting}
           onClick={onDisconnect}
         >
@@ -48,12 +48,12 @@ function ConnectionRow({
 
   if (demoBlocked) {
     return (
-      <div className="thread-set-row-actions" style={{ flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-        <a href="/sign-in" className="thread-btn-accent" style={{ fontSize: 12, padding: "7px 12px" }}>
+      <div className="mailos-set-row-actions" style={{ flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+        <a href="/sign-in" className="mailos-btn-accent" style={{ fontSize: 12, padding: "7px 12px" }}>
           Sign in to connect
         </a>
         {demoBlockedHint ? (
-          <p style={{ margin: 0, fontSize: 11, lineHeight: 1.45, color: "var(--thread-dim)", maxWidth: 220, textAlign: "right" }}>
+          <p style={{ margin: 0, fontSize: 11, lineHeight: 1.45, color: "var(--mailos-dim)", maxWidth: 220, textAlign: "right" }}>
             {demoBlockedHint}
           </p>
         ) : null}
@@ -62,7 +62,7 @@ function ConnectionRow({
   }
 
   return (
-    <a href={connectHref} className="thread-btn-accent">
+    <a href={connectHref} className="mailos-btn-accent">
       Connect
     </a>
   );
@@ -84,17 +84,17 @@ function ApprovalToggle({
   disabled,
 }: Readonly<ApprovalToggleProps>) {
   return (
-    <div className="thread-set-row">
-      <span className="thread-set-row-icon">
+    <div className="mailos-set-row">
+      <span className="mailos-set-row-icon">
         <ListChecks size={17} />
       </span>
-      <div className="thread-set-row-meta">
+      <div className="mailos-set-row-meta">
         <h4>{title}</h4>
         <p>{description}</p>
       </div>
       <button
         type="button"
-        className="thread-set-toggle"
+        className="mailos-set-toggle"
         data-on={enabled ? "true" : "false"}
         disabled={disabled}
         onClick={() => onToggle(!enabled)}
@@ -117,7 +117,7 @@ function getTwoFactorButtonLabel(isPending: boolean, isEnabled?: boolean | null)
 }
 
 export default function SettingsPage() {
-  const { user } = useThreadUser();
+  const { user } = useMailosUser();
   const { isDemo: isDemoUser } = useDemoMode(user?.email);
   const utils = trpc.useUtils();
   const inboxStatus = trpc.inbox.connectionStatus.useQuery({});
@@ -190,15 +190,15 @@ export default function SettingsPage() {
   const nameChanged = name.trim().length > 0 && name.trim() !== (user.displayName || user.fullName || "");
 
   return (
-    <div className="thread-app-content-narrow">
+    <div className="mailos-app-content-narrow">
       {/* Account */}
-      <section className="thread-set-section">
+      <section className="mailos-set-section">
         <h2>Account</h2>
         <p>Your MailOS identity. Display name is what teammates and the agent use.</p>
 
-        <div className="thread-set-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 16 }}>
+        <div className="mailos-set-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, width: "100%" }}>
-            <span className="thread-app-avatar" style={{ width: 44, height: 44, borderRadius: 10, fontSize: 16 }}>
+            <span className="mailos-app-avatar" style={{ width: 44, height: 44, borderRadius: 10, fontSize: 16 }}>
               {user.profileImageUrl ? (
                 // Remote Google avatar; next/image remote config is overkill for a 44px chip.
                 // eslint-disable-next-line @next/next/no-img-element
@@ -209,28 +209,28 @@ export default function SettingsPage() {
             </span>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 600 }}>{user.fullName || "MailOS user"}</div>
-              <div style={{ fontSize: 12.5, color: "var(--thread-dim)" }}>{user.email}</div>
+              <div style={{ fontSize: 12.5, color: "var(--mailos-dim)" }}>{user.email}</div>
             </div>
-            <span className="thread-set-status" data-on={user.emailVerified} style={{ marginLeft: "auto" }}>
+            <span className="mailos-set-status" data-on={user.emailVerified} style={{ marginLeft: "auto" }}>
               {user.emailVerified ? "Verified" : "Unverified"}
             </span>
           </div>
 
           <div style={{ width: "100%" }}>
-            <label className="thread-set-label" htmlFor="displayName">
+            <label className="mailos-set-label" htmlFor="displayName">
               Display name
             </label>
-            <div className="thread-set-name-row">
+            <div className="mailos-set-name-row">
               <input
                 id="displayName"
-                className="thread-set-input"
+                className="mailos-set-input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="How should we address you?"
               />
               <button
                 type="button"
-                className="thread-btn-accent"
+                className="mailos-btn-accent"
                 disabled={!nameChanged || saveProfile.isPending}
                 onClick={() => saveProfile.mutate({ displayName: name.trim() })}
                 style={{ opacity: nameChanged ? 1 : 0.5 }}
@@ -243,12 +243,12 @@ export default function SettingsPage() {
       </section>
 
       {/* Connections */}
-      <section className="thread-set-section">
+      <section className="mailos-set-section">
         <h2>Connections</h2>
         <p>MailOS reads Gmail and Calendar through Corsair. Connect once — disconnect anytime.</p>
 
         {isDemoUser ? (
-          <div className="thread-demo-inbox-strip" style={{ marginBottom: 14 }}>
+          <div className="mailos-demo-inbox-strip" style={{ marginBottom: 14 }}>
             <ShieldCheck size={13} />
             <span>
               Demo account uses sample inbox data only. Sign in with your own account to connect Gmail or Calendar.
@@ -256,11 +256,11 @@ export default function SettingsPage() {
           </div>
         ) : null}
 
-        <div className="thread-set-row">
-          <span className="thread-set-row-icon">
+        <div className="mailos-set-row">
+          <span className="mailos-set-row-icon">
             <Mail size={17} />
           </span>
-          <div className="thread-set-row-meta">
+          <div className="mailos-set-row-meta">
             <h4>Gmail</h4>
             <p>Sync threads, rank urgency, and draft replies.</p>
           </div>
@@ -275,11 +275,11 @@ export default function SettingsPage() {
           />
         </div>
 
-        <div className="thread-set-row">
-          <span className="thread-set-row-icon">
+        <div className="mailos-set-row">
+          <span className="mailos-set-row-icon">
             <Calendar size={17} />
           </span>
-          <div className="thread-set-row-meta">
+          <div className="mailos-set-row-meta">
             <h4>Google Calendar</h4>
             <p>Find slots and send invites through Corsair.</p>
           </div>
@@ -296,7 +296,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Approval defaults */}
-      <section className="thread-set-section">
+      <section className="mailos-set-section">
         <h2>Approval defaults</h2>
         <p>
           Safe by default — everything goes to Queue. Turn on auto-approve when you trust an action type
@@ -329,21 +329,21 @@ export default function SettingsPage() {
       </section>
 
       {/* Security */}
-      <section className="thread-set-section">
+      <section className="mailos-set-section">
         <h2>Security</h2>
         <p>Add a second factor for email sign-in. Google sign-in already uses Google&apos;s security.</p>
 
-        <div className="thread-set-row">
-          <span className="thread-set-row-icon">
+        <div className="mailos-set-row">
+          <span className="mailos-set-row-icon">
             <ShieldCheck size={17} />
           </span>
-          <div className="thread-set-row-meta">
+          <div className="mailos-set-row-meta">
             <h4>Two-factor authentication</h4>
             <p>{user.twoFactorEnabled ? "Enabled — a code is required at sign-in." : "Off — enable for an extra layer."}</p>
           </div>
           <button
             type="button"
-            className={user.twoFactorEnabled ? "thread-btn-ghost" : "thread-btn-accent"}
+            className={user.twoFactorEnabled ? "mailos-btn-ghost" : "mailos-btn-accent"}
             disabled={toggle2FA.isPending}
             onClick={() => toggle2FA.mutate({ enabled: !user.twoFactorEnabled })}
             style={{ fontSize: 13, padding: "8px 16px" }}
@@ -354,20 +354,20 @@ export default function SettingsPage() {
       </section>
 
       {/* Session */}
-      <section className="thread-set-section">
+      <section className="mailos-set-section">
         <h2>Session</h2>
         <p>Signed in as {user.email}.</p>
-        <div className="thread-set-row">
-          <span className="thread-set-row-icon">
+        <div className="mailos-set-row">
+          <span className="mailos-set-row-icon">
             <User size={17} />
           </span>
-          <div className="thread-set-row-meta">
+          <div className="mailos-set-row-meta">
             <h4>Sign out</h4>
             <p>End your session on this device.</p>
           </div>
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             onClick={() => logout.mutate({})}
             disabled={logout.isPending}
             style={{ fontSize: 13, padding: "8px 16px" }}
@@ -377,7 +377,7 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        <p style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, color: "var(--thread-dim)", marginTop: 14 }}>
+        <p style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, color: "var(--mailos-dim)", marginTop: 14 }}>
           <CheckCircle2 size={13} color="#34d399" />
           Your mail stays in your Postgres + Google account.
         </p>

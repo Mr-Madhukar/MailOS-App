@@ -67,29 +67,29 @@ export function ConnectRequiredModal({
       open
       aria-modal="true"
       aria-label={copy.title}
-      className="thread-demo-expired-overlay"
+      className="mailos-demo-expired-overlay"
       onCancel={(e) => {
         e.preventDefault();
         onClose();
       }}
     >
-      <div className="thread-demo-expired-card thread-connect-gate-card">
-        <div className="thread-connect-gate-icon" data-service={requirement}>
+      <div className="mailos-demo-expired-card mailos-connect-gate-card">
+        <div className="mailos-connect-gate-icon" data-service={requirement}>
           <Icon size={22} />
         </div>
-        <h2 className="thread-demo-expired-title">{copy.title}</h2>
-        <p className="thread-demo-expired-body">{copy.body}</p>
-        <p className="thread-connect-gate-note">
+        <h2 className="mailos-demo-expired-title">{copy.title}</h2>
+        <p className="mailos-demo-expired-body">{copy.body}</p>
+        <p className="mailos-connect-gate-note">
           {isDemoUser
             ? "Nothing was sent. Don't connect Gmail on demo@mailos.dev — it replaces sample inbox data."
             : "Nothing was sent. Your queued item is unchanged."}
         </p>
-        <div className="thread-demo-expired-ctas">
+        <div className="mailos-demo-expired-ctas">
           {isDemoUser ? (
             <>
               <Link
                 href="/sign-in"
-                className="thread-demo-expired-btn thread-demo-expired-btn--primary"
+                className="mailos-demo-expired-btn mailos-demo-expired-btn--primary"
                 onClick={onClose}
               >
                 <LogIn size={14} />
@@ -98,7 +98,7 @@ export function ConnectRequiredModal({
               </Link>
               <Link
                 href="/sign-in"
-                className="thread-demo-expired-btn thread-demo-expired-btn--ghost"
+                className="mailos-demo-expired-btn mailos-demo-expired-btn--ghost"
                 onClick={onClose}
               >
                 <UserPlus size={14} />
@@ -108,7 +108,7 @@ export function ConnectRequiredModal({
           ) : (
             <Link
               href="/settings"
-              className="thread-demo-expired-btn thread-demo-expired-btn--primary"
+              className="mailos-demo-expired-btn mailos-demo-expired-btn--primary"
               onClick={onClose}
             >
               {requirement === "gmail" ? <Mail size={14} /> : <Calendar size={14} />}
@@ -118,13 +118,13 @@ export function ConnectRequiredModal({
           )}
           <button
             type="button"
-            className="thread-demo-expired-btn thread-demo-expired-btn--ghost"
+            className="mailos-demo-expired-btn mailos-demo-expired-btn--ghost"
             onClick={onClose}
           >
             Stay in Queue
           </button>
         </div>
-        <button type="button" className="thread-demo-expired-close" aria-label="Close" onClick={onClose}>
+        <button type="button" className="mailos-demo-expired-close" aria-label="Close" onClick={onClose}>
           <X size={14} />
         </button>
       </div>

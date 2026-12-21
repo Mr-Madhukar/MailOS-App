@@ -49,7 +49,7 @@ function urgencyColor(urgency?: BriefItem["urgency"]) {
   switch (urgency) {
     case "high": return "#f87171";
     case "medium": return "#fbbf24";
-    default: return "var(--thread-dim)";
+    default: return "var(--mailos-dim)";
   }
 }
 
@@ -64,15 +64,15 @@ function BriefSection({
 }>) {
   if (empty) return null;
   return (
-    <section className="thread-brief-section">
-      <div className="thread-brief-section-head">
+    <section className="mailos-brief-section">
+      <div className="mailos-brief-section-head">
         <Icon size={14} />
         <h2>{title}</h2>
         {badge != null && badge > 0 ? (
-          <span className="thread-brief-badge">{badge}</span>
+          <span className="mailos-brief-badge">{badge}</span>
         ) : null}
       </div>
-      <div className="thread-brief-section-body">{children}</div>
+      <div className="mailos-brief-section-body">{children}</div>
     </section>
   );
 }
@@ -119,34 +119,34 @@ function BriefItemRow({
   };
 
   return (
-    <div className="thread-brief-item-wrap" data-expanded={isExpanded}>
+    <div className="mailos-brief-item-wrap" data-expanded={isExpanded}>
       <button
         type="button"
-        className="thread-brief-item thread-brief-item-btn"
+        className="mailos-brief-item mailos-brief-item-btn"
         data-urgency={item.urgency}
         onClick={handleClick}
       >
-        <span className="thread-brief-item-dot" style={{ background: urgencyColor(item.urgency) }} />
-        <div className="thread-brief-item-copy">
+        <span className="mailos-brief-item-dot" style={{ background: urgencyColor(item.urgency) }} />
+        <div className="mailos-brief-item-copy">
           <strong>{item.headline}</strong>
           {item.detail ? <p>{item.detail}</p> : null}
         </div>
-        <span className="thread-brief-item-expand-icon">
+        <span className="mailos-brief-item-expand-icon">
           {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </span>
       </button>
 
       {/* Inline thread context */}
       {isThreadExpanded && item.threadId ? (
-        <div className="thread-brief-inline-context">
+        <div className="mailos-brief-inline-context">
           <SmartContextPanel
             threadId={item.threadId}
             onOpenThread={(id) => router.push(`/inbox?thread=${encodeURIComponent(id)}`)}
           />
-          <div className="thread-brief-inline-actions">
+          <div className="mailos-brief-inline-actions">
             <Link
               href={`/inbox?thread=${encodeURIComponent(item.threadId)}`}
-              className="thread-btn-accent"
+              className="mailos-btn-accent"
               style={{ fontSize: 12, padding: "7px 14px" }}
               onClick={() => onDismissThread?.(item.threadId!)}
             >
@@ -158,7 +158,7 @@ function BriefItemRow({
                 `Reply to this email: "${item.headline}". ${item.detail ?? ""} Draft or queue a reply.`,
                 item.threadId,
               )}
-              className="thread-btn-ghost"
+              className="mailos-btn-ghost"
               style={{ fontSize: 12, padding: "7px 14px" }}
               onClick={() => onDismissThread?.(item.threadId!)}
             >
@@ -171,16 +171,16 @@ function BriefItemRow({
 
       {/* Inline meeting prep */}
       {isEventExpanded && item.eventId ? (
-        <div className="thread-brief-inline-context">
+        <div className="mailos-brief-inline-context">
           <MeetingPrepPanel
             eventId={item.eventId}
             timeZone={timeZone}
             onOpenThread={(id) => router.push(`/inbox?thread=${encodeURIComponent(id)}`)}
           />
-          <div className="thread-brief-inline-actions">
+          <div className="mailos-brief-inline-actions">
             <Link
               href={`/calendar?event=${encodeURIComponent(item.eventId)}`}
-              className="thread-btn-accent"
+              className="mailos-btn-accent"
               style={{ fontSize: 12, padding: "7px 14px" }}
             >
               <Calendar size={12} />
@@ -209,12 +209,12 @@ function FollowUpRow({
     : "";
 
   return (
-    <div className="thread-brief-followup-row">
-      <div className="thread-brief-followup-meta">
+    <div className="mailos-brief-followup-row">
+      <div className="mailos-brief-followup-meta">
         <MessageSquare size={13} style={{ flexShrink: 0, color: "#a78bfa" }} />
         <div>
-          <p className="thread-brief-followup-title">{item.eventSummary}</p>
-          <p className="thread-brief-followup-sub">
+          <p className="mailos-brief-followup-title">{item.eventSummary}</p>
+          <p className="mailos-brief-followup-sub">
             {eventDate}
             {item.attendeeNames.length > 0 ? ` · with ${item.attendeeNames.slice(0, 2).join(", ")}` : ""}
             {" · "}
@@ -226,7 +226,7 @@ function FollowUpRow({
       </div>
       <button
         type="button"
-        className="thread-brief-followup-btn"
+        className="mailos-brief-followup-btn"
         onClick={() => onDraft(item.agentPrompt)}
         title={item.suggestedSubject}
       >
@@ -365,10 +365,10 @@ function BriefActionButton({
   onRun: () => void;
 }>) {
   return (
-    <div className="thread-brief-action-wrap">
+    <div className="mailos-brief-action-wrap">
       <button
         type="button"
-        className="thread-brief-action-btn"
+        className="mailos-brief-action-btn"
         onClick={onRun}
         aria-describedby={preview ? `brief-action-preview-${action.id}` : undefined}
       >
@@ -379,10 +379,10 @@ function BriefActionButton({
       {preview ? (
         <div
           id={`brief-action-preview-${action.id}`}
-          className="thread-brief-action-preview"
+          className="mailos-brief-action-preview"
           role="tooltip"
         >
-          <div className="thread-brief-action-preview-head">
+          <div className="mailos-brief-action-preview-head">
             <Sparkles size={11} />
             {preview.label}
           </div>
@@ -479,7 +479,7 @@ function useAwayHours() {
 
   useEffect(() => {
     try {
-      const key = "thread_last_active";
+      const key = "mailos_last_active";
       const last = localStorage.getItem(key);
       const now = Date.now();
       localStorage.setItem(key, String(now));
@@ -583,8 +583,8 @@ function BriefHeader({
 }>) {
   const isBusy = isFetching || isRefreshing;
   return (
-    <header className="thread-brief-header">
-      <div className="thread-brief-header-main">
+    <header className="mailos-brief-header">
+      <div className="mailos-brief-header-main">
         <Sun size={18} style={{ opacity: 0.75 }} />
         <div>
           <h1>Daily Brief</h1>
@@ -593,13 +593,13 @@ function BriefHeader({
       </div>
       <button
         type="button"
-        className="thread-btn-ghost"
+        className="mailos-btn-ghost"
         disabled={isBusy}
         title="Force-refresh from Gmail + Calendar (bypasses 5-min cache)"
         onClick={onRefresh}
       >
         {isBusy ? (
-          <Loader2 size={13} className="thread-spin" />
+          <Loader2 size={13} className="mailos-spin" />
         ) : (
           <RefreshCw size={13} />
         )}
@@ -611,11 +611,11 @@ function BriefHeader({
 
 function ConnectWorkspaceEmptyState() {
   return (
-    <div className="thread-app-empty thread-brief-empty">
+    <div className="mailos-app-empty mailos-brief-empty">
       <Mail size={22} style={{ opacity: 0.35 }} />
       <h2>Connect your workspace</h2>
       <p>Link Gmail or Google Calendar to generate your personal daily brief.</p>
-      <Link href="/settings" className="thread-btn-accent">Open Settings</Link>
+      <Link href="/settings" className="mailos-btn-accent">Open Settings</Link>
     </div>
   );
 }
@@ -628,11 +628,11 @@ function BriefErrorState({
   onRetry: () => void;
 }>) {
   return (
-    <div className="thread-app-empty thread-brief-empty">
+    <div className="mailos-app-empty mailos-brief-empty">
       <AlertTriangle size={22} style={{ opacity: 0.45, color: "#f87171" }} />
       <h2>Couldn&apos;t load your brief</h2>
       <p>{message}</p>
-      <button type="button" className="thread-btn-accent" onClick={onRetry}>
+      <button type="button" className="mailos-btn-accent" onClick={onRetry}>
         Try again
       </button>
     </div>
@@ -660,21 +660,21 @@ function TodaysFocusCard({
     : "";
 
   return (
-    <div className="thread-brief-focus-card">
-      <div className="thread-brief-focus-label">
+    <div className="mailos-brief-focus-card">
+      <div className="mailos-brief-focus-label">
         <Target size={14} />
         Today&apos;s focus
       </div>
       <h3>{brief.todaysFocus.headline}</h3>
       {brief.todaysFocus.detail ? <p>{brief.todaysFocus.detail}</p> : null}
       {brief.todaysFocus.byTime ? (
-        <span className="thread-mono-tag">{brief.todaysFocus.byTime}</span>
+        <span className="mailos-mono-tag">{brief.todaysFocus.byTime}</span>
       ) : null}
-      <div className="thread-brief-focus-actions">
+      <div className="mailos-brief-focus-actions">
         {canReply ? (
           <Link
             href={briefAgentUrl(focusPrompt, focusTarget.threadId)}
-            className="thread-btn-accent"
+            className="mailos-btn-accent"
             onClick={() => {
               if (focusTarget.threadId) onDismissThread(focusTarget.threadId);
             }}
@@ -683,7 +683,7 @@ function TodaysFocusCard({
           </Link>
         ) : null}
         {brief.todaysFocus.eventId ? (
-          <Link href={`/calendar?event=${encodeURIComponent(brief.todaysFocus.eventId)}`} className="thread-btn-ghost">
+          <Link href={`/calendar?event=${encodeURIComponent(brief.todaysFocus.eventId)}`} className="mailos-btn-ghost">
             View meeting
           </Link>
         ) : null}
@@ -707,13 +707,13 @@ function BriefFollowUpsSection({
 }>) {
   if (followUps.length > 0) {
     return (
-      <section className="thread-brief-section thread-brief-followups-section">
-        <div className="thread-brief-section-head">
+      <section className="mailos-brief-section mailos-brief-followups-section">
+        <div className="mailos-brief-section-head">
           <MessageSquare size={14} />
           <h2>Missed follow-ups</h2>
-          <span className="thread-brief-badge thread-brief-badge--amber">{followUps.length}</span>
+          <span className="mailos-brief-badge mailos-brief-badge--amber">{followUps.length}</span>
         </div>
-        <div className="thread-brief-section-body">
+        <div className="mailos-brief-section-body">
           {followUps.map((fu) => (
             <FollowUpRow
               key={fu.eventId}
@@ -728,8 +728,8 @@ function BriefFollowUpsSection({
 
   if (isLoading) {
     return (
-      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--thread-dim)", margin: "4px 0 12px" }}>
-        <Loader2 size={12} className="thread-spin" />
+      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--mailos-dim)", margin: "4px 0 12px" }}>
+        <Loader2 size={12} className="mailos-spin" />
         Checking for missed follow-ups…
       </div>
     );
@@ -737,9 +737,9 @@ function BriefFollowUpsSection({
 
   if (isError) {
     return (
-      <div style={{ fontSize: 12, color: "var(--thread-dim)", margin: "4px 0 12px" }}>
+      <div style={{ fontSize: 12, color: "var(--mailos-dim)", margin: "4px 0 12px" }}>
         Couldn&apos;t check follow-ups.{" "}
-        <button type="button" style={{ color: "var(--thread-accent)", background: "none", border: "none", cursor: "pointer", fontSize: 12 }} onClick={onRetry}>
+        <button type="button" style={{ color: "var(--mailos-accent)", background: "none", border: "none", cursor: "pointer", fontSize: 12 }} onClick={onRetry}>
           Retry
         </button>
       </div>
@@ -795,7 +795,7 @@ function DailyBriefView({
   return (
     <>
       {awayHours != null ? (
-        <div className="thread-brief-away-banner">
+        <div className="mailos-brief-away-banner">
           <Timer size={14} />
           <span>
             You were away for <strong>{awayHours} hour{awayHours === 1 ? "" : "s"}</strong>
@@ -804,9 +804,9 @@ function DailyBriefView({
         </div>
       ) : null}
 
-      <div className="thread-brief-hero">
-        <p className="thread-brief-greeting">{brief.greeting}</p>
-        <p className="thread-brief-summary">{brief.summary}</p>
+      <div className="mailos-brief-hero">
+        <p className="mailos-brief-greeting">{brief.greeting}</p>
+        <p className="mailos-brief-summary">{brief.summary}</p>
       </div>
 
       <TodaysFocusCard
@@ -816,7 +816,7 @@ function DailyBriefView({
       />
 
       {brief.focusWindow ? (
-        <div className="thread-brief-banner">
+        <div className="mailos-brief-banner">
           <Clock size={14} />
           <span>{brief.focusWindow.label}</span>
         </div>
@@ -830,7 +830,7 @@ function DailyBriefView({
         onDraft={onDraftFollowUp}
       />
 
-      <div className="thread-brief-grid">
+      <div className="mailos-brief-grid">
         <BriefSection
           title="Needs attention"
           icon={Mail}
@@ -886,12 +886,12 @@ function DailyBriefView({
       </div>
 
       {visibleRecommendedActions.length > 0 ? (
-        <section className="thread-brief-actions">
-          <div className="thread-brief-section-head">
+        <section className="mailos-brief-actions">
+          <div className="mailos-brief-section-head">
             <Sparkles size={14} />
             <h2>Recommended</h2>
           </div>
-          <div className="thread-brief-action-row">
+          <div className="mailos-brief-action-row">
             {visibleRecommendedActions.map((action) => (
               <BriefActionButton
                 key={action.id}
@@ -1018,9 +1018,9 @@ export default function BriefPage() {
   };
 
   return (
-    <div className="thread-app-page">
+    <div className="mailos-app-page">
       {demoModal}
-      <div className="thread-brief-page">
+      <div className="mailos-brief-page">
         <BriefHeader
           isFetching={briefQuery.isFetching}
           isRefreshing={isForceRefreshing}
@@ -1030,11 +1030,11 @@ export default function BriefPage() {
         />
 
         {showDemoStrip ? (
-          <div className="thread-demo-inbox-strip" style={{ marginBottom: 16 }}>
+          <div className="mailos-demo-inbox-strip" style={{ marginBottom: 16 }}>
             <Sparkles size={13} />
             <span>Demo Daily Brief — AI synthesis from sample inbox + calendar data</span>
-            <span className="thread-demo-inbox-strip-sep">·</span>
-            <Link href="/agent" className="thread-demo-inbox-strip-link">Open Agent</Link>
+            <span className="mailos-demo-inbox-strip-sep">·</span>
+            <Link href="/agent" className="mailos-demo-inbox-strip-link">Open Agent</Link>
           </div>
         ) : null}
 

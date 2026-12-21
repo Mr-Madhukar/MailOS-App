@@ -25,14 +25,14 @@ export function AgentFocusChip({ focus, onClearAction, disabled }: Readonly<Agen
     : focus.eventLabel?.trim() || "Calendar event";
 
   return (
-    <output className="thread-agent-focus-chip" aria-label={`Focused on ${label}`}>
+    <output className="mailos-agent-focus-chip" aria-label={`Focused on ${label}`}>
       <Icon size={13} aria-hidden />
-      <span className="thread-agent-focus-chip-label" title={label}>
+      <span className="mailos-agent-focus-chip-label" title={label}>
         {label}
       </span>
       <button
         type="button"
-        className="thread-agent-focus-chip-clear"
+        className="mailos-agent-focus-chip-clear"
         onClick={onClearAction}
         disabled={disabled}
         aria-label="Remove focus"

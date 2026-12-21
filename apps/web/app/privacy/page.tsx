@@ -8,13 +8,13 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="thread-privacy">
-      <Link href="/" className="thread-privacy-back">
+    <main className="mailos-privacy">
+      <Link href="/" className="mailos-privacy-back">
         ← Back to MailOS
       </Link>
 
-      <h1 className="thread-privacy-title">Privacy Policy</h1>
-      <p className="thread-privacy-updated">Last updated: June 2026</p>
+      <h1 className="mailos-privacy-title">Privacy Policy</h1>
+      <p className="mailos-privacy-updated">Last updated: June 2026</p>
 
       <Section title="Overview">
         MailOS (&quot;the app&quot;) is an AI-powered email and calendar management tool. We are
@@ -115,9 +115,9 @@ export default function PrivacyPage() {
 
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>) {
   return (
-    <section className="thread-privacy-section">
+    <section className="mailos-privacy-section">
       <h2>{title}</h2>
-      <div className="thread-privacy-body">{children}</div>
+      <div className="mailos-privacy-body">{children}</div>
     </section>
   );
 }

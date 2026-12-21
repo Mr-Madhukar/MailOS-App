@@ -74,7 +74,7 @@ test("MCP GET / returns server descriptor", async ({ request }) => {
   const res = await request.get(`${API_URL}/mcp`);
   expect(res.status()).toBe(200);
   const json = await res.json();
-  expect(json).toMatchObject({ name: "thread-mcp" });
+  expect(json).toMatchObject({ name: "mailos-mcp" });
   expect(Array.isArray(json.tools)).toBe(true);
   expect(json.tools.length).toBeGreaterThan(0);
 });

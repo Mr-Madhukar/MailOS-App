@@ -28,12 +28,12 @@ corsairMcpGate.use((_req, res, next) => {
   next();
 });
 
-/** Same auth model as /mcp — session cookies or bound THREAD_MCP_API_KEY + THREAD_MCP_USER_ID. */
+/** Same auth model as /mcp — session cookies or bound MAILOS_MCP_API_KEY + MAILOS_MCP_USER_ID (with THREAD_* fallback). */
 corsairMcpGate.use(async (req: Request, res: Response, next: NextFunction) => {
   const userId = await resolveMcpUserId(req);
   if (!userId) {
     return res.status(401).json({
-      error: "Authentication required. Sign in via Thread or use Authorization: Bearer <THREAD_MCP_API_KEY>.",
+      error: "Authentication required. Sign in via MailOS or use Authorization: Bearer <MAILOS_MCP_API_KEY>.",
     });
   }
   // Run the remainder of the request inside the AsyncLocalStorage scope

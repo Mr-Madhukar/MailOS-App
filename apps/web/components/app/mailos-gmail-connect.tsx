@@ -7,7 +7,7 @@ import { ChevronDown, Loader2, Mail, Plus, Settings2 } from "lucide-react";
 
 import { trpc } from "~/trpc/client";
 
-export function ThreadGmailConnect() {
+export function MailosGmailConnect() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -30,49 +30,49 @@ export function ThreadGmailConnect() {
 
   if (isLoading) {
     return (
-      <span className="thread-gmail-connect thread-gmail-connect--loading" aria-label="Checking Gmail">
-        <Loader2 size={14} className="thread-spin" />
+      <span className="mailos-gmail-connect mailos-gmail-connect--loading" aria-label="Checking Gmail">
+        <Loader2 size={14} className="mailos-spin" />
       </span>
     );
   }
 
   if (!isConnected) {
     return (
-      <a href={connectHref} className="thread-btn-accent">
+      <a href={connectHref} className="mailos-btn-accent">
         Connect Gmail
       </a>
     );
   }
 
   return (
-    <div className="thread-gmail-connect" ref={rootRef}>
+    <div className="mailos-gmail-connect" ref={rootRef}>
       <button
         type="button"
-        className="thread-gmail-connect-btn"
+        className="mailos-gmail-connect-btn"
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="thread-gmail-connect-dot" aria-hidden />
+        <span className="mailos-gmail-connect-dot" aria-hidden />
         <Mail size={14} />
         <span>Gmail</span>
-        <span className="thread-gmail-connect-label">Connected</span>
-        <ChevronDown size={14} className="thread-gmail-connect-chevron" data-open={open} />
+        <span className="mailos-gmail-connect-label">Connected</span>
+        <ChevronDown size={14} className="mailos-gmail-connect-chevron" data-open={open} />
       </button>
 
       {open ? (
-        <div className="thread-gmail-connect-menu" role="menu">
-          <div className="thread-gmail-connect-menu-head">
-            <span className="thread-gmail-connect-menu-title">Inbox account</span>
-            <span className="thread-gmail-connect-menu-badge">Active</span>
+        <div className="mailos-gmail-connect-menu" role="menu">
+          <div className="mailos-gmail-connect-menu-head">
+            <span className="mailos-gmail-connect-menu-title">Inbox account</span>
+            <span className="mailos-gmail-connect-menu-badge">Active</span>
           </div>
-          <p className="thread-gmail-connect-menu-copy">
+          <p className="mailos-gmail-connect-menu-copy">
             Syncing through Corsair. Tokens stay encrypted in your database.
           </p>
-          <div className="thread-gmail-connect-menu-sep" />
+          <div className="mailos-gmail-connect-menu-sep" />
           <a
             href={connectHref}
-            className="thread-app-menu-item"
+            className="mailos-app-menu-item"
             role="menuitem"
             onClick={() => setOpen(false)}
           >
@@ -81,7 +81,7 @@ export function ThreadGmailConnect() {
           </a>
           <Link
             href="/settings"
-            className="thread-app-menu-item"
+            className="mailos-app-menu-item"
             role="menuitem"
             onClick={() => setOpen(false)}
           >
@@ -94,14 +94,14 @@ export function ThreadGmailConnect() {
   );
 }
 
-export function ThreadGmailConnectMenuItem({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
+export function MailosGmailConnectMenuItem({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
   const pathname = usePathname();
   const statusQuery = trpc.inbox.connectionStatus.useQuery({});
   const connectHref = `/api-connect/gmail?state=${encodeURIComponent(pathname || "/inbox")}`;
   const isConnected = statusQuery.data?.gmail === "connected";
 
   return (
-    <a href={connectHref} className="thread-app-menu-item" onClick={onNavigate}>
+    <a href={connectHref} className="mailos-app-menu-item" onClick={onNavigate}>
       <Mail size={14} />
       {isConnected ? "Add another Gmail" : "Connect Gmail"}
     </a>

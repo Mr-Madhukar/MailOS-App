@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Inbox, Mail, Calendar, ListChecks, Command, Send, Search, PenLine } from "lucide-react";
-import { ThreadWordmark } from "./thread-logo";
-import { InViewAnnotation } from "./thread-reveal";
+import { MailosWordmark } from "./mailos-logo";
+import { InViewAnnotation } from "./mailos-reveal";
 
 type DockTab = {
   id: string;
@@ -23,18 +23,18 @@ const DOCK: DockTab[] = [
 function InboxState() {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", minHeight: 380 }}>
-      <div className="thread-hero-pane-side" style={{ borderRight: "1px solid var(--thread-line)", padding: 18 }}>
+      <div className="mailos-hero-pane-side" style={{ borderRight: "1px solid var(--mailos-line)", padding: 18 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
-          <Image src="/thread-logo.svg" alt="" width={20} height={20} />
-          <ThreadWordmark size="sm" />
+          <Image src="/mailos-logo.svg" alt="" width={20} height={20} />
+          <MailosWordmark size="sm" />
         </div>
 
-        <div className="thread-empty-inbox">
+        <div className="mailos-empty-inbox">
           <Inbox size={20} style={{ opacity: 0.35 }} />
-          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--thread-muted)" }}>
+          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--mailos-muted)" }}>
             No threads yet
           </p>
-          <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--thread-dim)" }}>
+          <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--mailos-dim)" }}>
             Connect Gmail to sync your inbox here.
           </p>
         </div>
@@ -56,21 +56,21 @@ function InboxState() {
             width: 48,
             height: 48,
             borderRadius: 12,
-            border: "1px solid var(--thread-line)",
+            border: "1px solid var(--mailos-line)",
             display: "grid",
             placeItems: "center",
-            color: "var(--thread-dim)",
+            color: "var(--mailos-dim)",
           }}
         >
           <Mail size={20} />
         </div>
         <div>
           <h3 style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.02em" }}>Inbox not connected</h3>
-          <p style={{ marginTop: 8, fontSize: 13, lineHeight: 1.6, color: "var(--thread-muted)", maxWidth: 280 }}>
-            Sign in with Google to pull Gmail and Calendar into Thread.
+          <p style={{ marginTop: 8, fontSize: 13, lineHeight: 1.6, color: "var(--mailos-muted)", maxWidth: 280 }}>
+            Sign in with Google to pull Gmail and Calendar into MailOS.
           </p>
         </div>
-        <a href="#get-started" className="thread-btn-accent" style={{ fontSize: 12, padding: "8px 14px" }}>
+        <a href="#get-started" className="mailos-btn-accent" style={{ fontSize: 12, padding: "8px 14px" }}>
           Connect Gmail
         </a>
       </div>
@@ -88,28 +88,28 @@ const COMMANDS = [
 function CommandState() {
   return (
     <div style={{ minHeight: 380, padding: "26px 28px", display: "flex", flexDirection: "column", gap: 4 }}>
-      <div className="thread-hero-cmd-input">
+      <div className="mailos-hero-cmd-input">
         <Search size={13} style={{ opacity: 0.45 }} />
-        <span style={{ color: "var(--thread-dim)" }}>Search for commands…</span>
-        <span className="thread-hero-kbd-group">
-          <kbd className="thread-hero-kbd">⌘</kbd>
-          <kbd className="thread-hero-kbd">K</kbd>
+        <span style={{ color: "var(--mailos-dim)" }}>Search for commands…</span>
+        <span className="mailos-hero-kbd-group">
+          <kbd className="mailos-hero-kbd">⌘</kbd>
+          <kbd className="mailos-hero-kbd">K</kbd>
         </span>
       </div>
 
-      <div className="thread-mono-tag" style={{ padding: "16px 4px 8px" }}>Suggestions</div>
+      <div className="mailos-mono-tag" style={{ padding: "16px 4px 8px" }}>Suggestions</div>
       {COMMANDS.map((cmd, i) => (
-        <div key={cmd.label} className="thread-hero-cmd-row" data-first={i === 0}>
-          <span className="thread-hero-cmd-icon">
+        <div key={cmd.label} className="mailos-hero-cmd-row" data-first={i === 0}>
+          <span className="mailos-hero-cmd-icon">
             <cmd.icon size={14} />
           </span>
           <span style={{ fontSize: 13, fontWeight: 500 }}>{cmd.label}</span>
-          <span style={{ fontSize: 12, color: "var(--thread-dim)" }}>{cmd.hint}</span>
-          <span className="thread-rotator-chip" style={{ marginLeft: "auto" }}>Command</span>
+          <span style={{ fontSize: 12, color: "var(--mailos-dim)" }}>{cmd.hint}</span>
+          <span className="mailos-rotator-chip" style={{ marginLeft: "auto" }}>Command</span>
         </div>
       ))}
 
-      <p style={{ marginTop: "auto", fontSize: 11, color: "var(--thread-dim)", textAlign: "center" }}>
+      <p style={{ marginTop: "auto", fontSize: 11, color: "var(--mailos-dim)", textAlign: "center" }}>
         Keyboard-first — every action reachable without the mouse
       </p>
     </div>
@@ -122,24 +122,24 @@ function CalendarState() {
     <div style={{ minHeight: 380, padding: "26px 28px", display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }}>
         {days.map((d, i) => (
-          <div key={d} className="thread-hero-day" data-active={i === 1}>
-            <span style={{ fontFamily: "var(--thread-mono)", fontSize: 10, letterSpacing: "0.08em" }}>{d}</span>
-            <div className="thread-hero-day-slot" data-active={i === 1} />
+          <div key={d} className="mailos-hero-day" data-active={i === 1}>
+            <span style={{ fontFamily: "var(--mailos-mono)", fontSize: 10, letterSpacing: "0.08em" }}>{d}</span>
+            <div className="mailos-hero-day-slot" data-active={i === 1} />
           </div>
         ))}
       </div>
 
-      <div className="thread-rotator-invite" style={{ maxWidth: 360, marginInline: "auto", width: "100%" }}>
+      <div className="mailos-rotator-invite" style={{ maxWidth: 360, marginInline: "auto", width: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Calendar size={14} color="var(--thread-accent-bright)" />
+          <Calendar size={14} color="var(--mailos-accent-bright)" />
           <span style={{ fontSize: 12, fontWeight: 600 }}>Invite queue</span>
         </div>
-        <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--thread-muted)" }}>
+        <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--mailos-muted)" }}>
           Nothing queued yet. Once connected, replies and invites wait here for one-tap approval.
         </p>
       </div>
 
-      <p style={{ marginTop: "auto", fontSize: 11, color: "var(--thread-dim)", textAlign: "center" }}>
+      <p style={{ marginTop: "auto", fontSize: 11, color: "var(--mailos-dim)", textAlign: "center" }}>
         Google Calendar via Corsair — schedule without switching tabs
       </p>
     </div>
@@ -153,22 +153,22 @@ const STATES: Record<string, () => React.ReactNode> = {
   queue: CommandState,
 };
 
-export function ThreadHero() {
+export function MailosHero() {
   const [tab, setTab] = useState("inbox");
   const activeTab = DOCK.find((d) => d.id === tab) ?? DOCK[0]!;
   const StateView = STATES[tab] ?? InboxState;
 
   return (
-    <section className="thread-hero">
-      <div className="thread-grid-bg" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
+    <section className="mailos-hero">
+      <div className="mailos-grid-bg" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
 
-      <div className="thread-shell thread-section">
-        <div className="thread-frame">
-          <div className="thread-hero-body thread-fade-up">
-            <h1 className="thread-headline" data-hero-font="minecraft">
+      <div className="mailos-shell mailos-section">
+        <div className="mailos-frame">
+          <div className="mailos-hero-body mailos-fade-up">
+            <h1 className="mailos-headline" data-hero-font="minecraft">
               Work at the
               <br />
-              <span className="thread-headline-accent">speed of thought.</span>
+              <span className="mailos-headline-accent">speed of thought.</span>
             </h1>
 
             <p
@@ -178,11 +178,11 @@ export function ThreadHero() {
                 marginInline: "auto",
                 fontSize: "1.05rem",
                 lineHeight: 1.75,
-                color: "var(--thread-muted)",
+                color: "var(--mailos-muted)",
               }}
             >
-              Thread is your command center for email and calendar — rank what matters, draft in seconds, and send only when{" "}
-              <strong style={{ color: "var(--thread-text)", fontWeight: 600 }}>
+              MailOS is your command center for email and calendar — rank what matters, draft in seconds, and send only when{" "}
+              <strong style={{ color: "var(--mailos-text)", fontWeight: 600 }}>
                 <InViewAnnotation type="underline" delay={600} strokeWidth={2}>
                   you
                 </InViewAnnotation>
@@ -191,9 +191,9 @@ export function ThreadHero() {
             </p>
 
             <div style={{ marginTop: 40, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-              <div className="thread-cta-wrap">
+              <div className="mailos-cta-wrap">
                 <video
-                  className="thread-mascot"
+                  className="mailos-mascot"
                   src="/mascot.webm"
                   autoPlay
                   loop
@@ -202,22 +202,22 @@ export function ThreadHero() {
                   aria-hidden
                   tabIndex={-1}
                 />
-                <a href="#get-started" className="thread-btn-primary">
+                <a href="#get-started" className="mailos-btn-primary">
                   Connect Gmail
                 </a>
               </div>
-              <a href="#how" className="thread-btn-ghost">
+              <a href="#how" className="mailos-btn-ghost">
                 How it works
               </a>
             </div>
 
-            <p style={{ marginTop: 28, fontSize: 12, color: "var(--thread-dim)" }}>
+            <p style={{ marginTop: 28, fontSize: 12, color: "var(--mailos-dim)" }}>
               Gmail · Google Calendar · Corsair · Postgres
             </p>
           </div>
 
-          <div id="preview" className="thread-preview-window">
-            <div className="thread-preview-chrome">
+          <div id="preview" className="mailos-preview-window">
+            <div className="mailos-preview-chrome">
               <div style={{ display: "flex", gap: 6 }}>
                 {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
                   <div key={c} style={{ width: 10, height: 10, borderRadius: "50%", background: c, opacity: 0.8 }} />
@@ -230,39 +230,39 @@ export function ThreadHero() {
                   marginInline: "auto",
                   height: 24,
                   borderRadius: 5,
-                  border: "1px solid var(--thread-line)",
+                  border: "1px solid var(--mailos-line)",
                   background: "rgba(255,255,255,0.03)",
                   display: "flex",
                   alignItems: "center",
                   gap: 8,
                   padding: "0 10px",
-                  fontFamily: "var(--thread-mono)",
+                  fontFamily: "var(--mailos-mono)",
                   fontSize: 11,
-                  color: "var(--thread-dim)",
+                  color: "var(--mailos-dim)",
                 }}
               >
-                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--thread-dim)" }} />
+                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--mailos-dim)" }} />
                 {activeTab.path}
               </div>
             </div>
 
-            <div key={tab} className="thread-hero-state">
+            <div key={tab} className="mailos-hero-state">
               <StateView />
             </div>
           </div>
 
-          <div className="thread-hero-dock" role="tablist" aria-label="Preview tabs">
+          <div className="mailos-hero-dock" role="tablist" aria-label="Preview tabs">
             {DOCK.map((d) => (
               <button
                 key={d.id}
                 type="button"
                 role="tab"
                 aria-selected={tab === d.id}
-                className="thread-hero-dock-btn"
+                className="mailos-hero-dock-btn"
                 data-active={tab === d.id}
                 onClick={() => setTab(d.id)}
               >
-                {tab === d.id && <span className="thread-hero-dock-tip">{d.label}</span>}
+                {tab === d.id && <span className="mailos-hero-dock-tip">{d.label}</span>}
                 <d.icon size={17} />
               </button>
             ))}

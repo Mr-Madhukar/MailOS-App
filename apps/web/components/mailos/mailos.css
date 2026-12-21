@@ -1,26 +1,26 @@
-.thread-page {
-  --thread-bg: #000000;
-  --thread-surface: #050505;
-  --thread-surface-2: rgba(255, 255, 255, 0.06);
-  --thread-surface-raised: #0f0f10;
-  --thread-line: rgba(168, 174, 186, 0.32);
-  --thread-border: rgba(168, 174, 186, 0.32);
-  --thread-line-strong: rgba(192, 198, 210, 0.45);
-  --thread-line-soft: rgba(148, 156, 170, 0.16);
-  --thread-text: #f5f5f7;
-  --thread-muted: #9ca3af;
-  --thread-dim: #6b7280;
-  --thread-accent: #3b82f6;
-  --thread-accent-bright: #60a5fa;
-  --thread-accent-soft: rgba(59, 130, 246, 0.12);
-  --thread-accent-glow: rgba(59, 130, 246, 0.35);
-  --thread-frame: min(1160px, calc(100% - 48px));
-  --thread-font:
+.mailos-page {
+  --mailos-bg: #000000;
+  --mailos-surface: #050505;
+  --mailos-surface-2: rgba(255, 255, 255, 0.06);
+  --mailos-surface-raised: #0f0f10;
+  --mailos-line: rgba(168, 174, 186, 0.32);
+  --mailos-border: rgba(168, 174, 186, 0.32);
+  --mailos-line-strong: rgba(192, 198, 210, 0.45);
+  --mailos-line-soft: rgba(148, 156, 170, 0.16);
+  --mailos-text: #f5f5f7;
+  --mailos-muted: #9ca3af;
+  --mailos-dim: #6b7280;
+  --mailos-accent: #3b82f6;
+  --mailos-accent-bright: #60a5fa;
+  --mailos-accent-soft: rgba(59, 130, 246, 0.12);
+  --mailos-accent-glow: rgba(59, 130, 246, 0.35);
+  --mailos-frame: min(1160px, calc(100% - 48px));
+  --mailos-font:
     var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --thread-mono: var(--font-geist-mono), "SF Mono", ui-monospace, monospace;
-  background: var(--thread-bg);
-  color: var(--thread-text);
-  font-family: var(--thread-font);
+  --mailos-mono: var(--font-geist-mono), "SF Mono", ui-monospace, monospace;
+  background: var(--mailos-bg);
+  color: var(--mailos-text);
+  font-family: var(--mailos-font);
   font-feature-settings: "cv11", "ss01";
   min-height: 100vh;
   letter-spacing: -0.011em;
@@ -28,98 +28,98 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.thread-page * {
+.mailos-page * {
   box-sizing: border-box;
 }
 
 /* ── Professional type scale (Linear / Raycast grade) ── */
-.thread-eyebrow {
+.mailos-eyebrow {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--thread-dim);
-  font-family: var(--thread-mono);
+  color: var(--mailos-dim);
+  font-family: var(--mailos-mono);
 }
 
-.thread-h2 {
+.mailos-h2 {
   font-size: clamp(1.7rem, 3.4vw, 2.5rem);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.035em;
-  color: var(--thread-text);
+  color: var(--mailos-text);
 }
 
-.thread-lede {
+.mailos-lede {
   margin-top: 14px;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   font-size: 1rem;
   line-height: 1.7;
   letter-spacing: -0.01em;
   font-weight: 400;
 }
 
-.thread-mono-tag {
-  font-family: var(--thread-mono);
+.mailos-mono-tag {
+  font-family: var(--mailos-mono);
   font-size: 11px;
   letter-spacing: 0.02em;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
 }
 
-.thread-empty-inbox {
+.mailos-empty-inbox {
   padding: 28px 16px;
-  border: 1px dashed var(--thread-line);
+  border: 1px dashed var(--mailos-line);
   border-radius: 10px;
   text-align: center;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
 }
 
-.thread-empty-panel {
+.mailos-empty-panel {
   padding: 32px 24px;
-  border: 1px dashed var(--thread-line);
+  border: 1px dashed var(--mailos-line);
   border-radius: 12px;
   text-align: center;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
 }
 
-.thread-example-label {
-  font-family: var(--thread-mono);
+.mailos-example-label {
+  font-family: var(--mailos-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
 }
 
-.thread-annotate {
+.mailos-annotate {
   font-family: var(--font-annotate, "Caveat"), cursive;
   letter-spacing: 0;
 }
 
 /* InsForge-style side borders + centered frame */
-.thread-shell {
+.mailos-shell {
   width: 100%;
 }
 
-.thread-frame {
-  width: var(--thread-frame);
+.mailos-frame {
+  width: var(--mailos-frame);
   margin-inline: auto;
-  border-left: 1px solid var(--thread-line-strong);
-  border-right: 1px solid var(--thread-line-strong);
+  border-left: 1px solid var(--mailos-line-strong);
+  border-right: 1px solid var(--mailos-line-strong);
 }
 
-.thread-section {
-  border-bottom: 1px solid var(--thread-line-strong);
+.mailos-section {
+  border-bottom: 1px solid var(--mailos-line-strong);
 }
 
-.thread-grid-bg {
+.mailos-grid-bg {
   background-image:
-    linear-gradient(var(--thread-line-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--thread-line-soft) 1px, transparent 1px);
+    linear-gradient(var(--mailos-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mailos-line-soft) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 88%);
 }
 
-.thread-btn-primary {
+.mailos-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -136,12 +136,12 @@
   cursor: pointer;
 }
 
-.thread-btn-primary:hover {
+.mailos-btn-primary:hover {
   transform: translateY(-1px);
   background: #e4e4e7;
 }
 
-.thread-btn-ghost {
+.mailos-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -150,21 +150,21 @@
   border-radius: 9px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--thread-muted);
-  border: 1px solid var(--thread-line);
+  color: var(--mailos-muted);
+  border: 1px solid var(--mailos-line);
   background: transparent;
   transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
   text-decoration: none;
   cursor: pointer;
 }
 
-.thread-btn-ghost:hover {
-  color: var(--thread-text);
-  border-color: var(--thread-line-strong);
+.mailos-btn-ghost:hover {
+  color: var(--mailos-text);
+  border-color: var(--mailos-line-strong);
   transform: translateY(-1px);
 }
 
-.thread-btn-accent {
+.mailos-btn-accent {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -172,30 +172,30 @@
   border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
-  background: var(--thread-accent);
+  background: var(--mailos-accent);
   color: #031633;
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.thread-btn-accent:hover {
+.mailos-btn-accent:hover {
   background: #2563eb;
   transform: translateY(-1px);
 }
 
-.thread-badge {
+.mailos-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 5px 12px 5px 6px;
   border-radius: 999px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   background: rgba(255, 255, 255, 0.03);
   font-size: 12px;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
 }
 
-.thread-badge-pill {
+.mailos-badge-pill {
   padding: 3px 8px;
   border-radius: 999px;
   background: #c2410c;
@@ -204,43 +204,43 @@
   font-weight: 700;
 }
 
-.thread-nav {
+.mailos-nav {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
   height: 56px;
   background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--thread-line-strong);
+  border-bottom: 1px solid var(--mailos-line-strong);
 }
 
-.thread-nav-inner {
-  width: var(--thread-frame);
+.mailos-nav-inner {
+  width: var(--mailos-frame);
   margin-inline: auto;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-inline: 20px;
-  border-left: 1px solid var(--thread-line-strong);
-  border-right: 1px solid var(--thread-line-strong);
+  border-left: 1px solid var(--mailos-line-strong);
+  border-right: 1px solid var(--mailos-line-strong);
 }
 
-.thread-nav-link {
+.mailos-nav-link {
   padding: 6px 11px;
   border-radius: 6px;
   font-size: 13.5px;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   text-decoration: none;
   transition: color 0.12s ease, background 0.12s ease;
 }
 
-.thread-nav-link:hover {
-  color: var(--thread-text);
+.mailos-nav-link:hover {
+  color: var(--mailos-text);
   background: rgba(255, 255, 255, 0.05);
 }
 
-.thread-nav-brand {
+.mailos-nav-brand {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -248,45 +248,45 @@
   flex-shrink: 0;
 }
 
-.thread-nav-actions {
+.mailos-nav-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
 
-.thread-nav-icon-btn {
+.mailos-nav-icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   display: grid;
   place-items: center;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   text-decoration: none;
   flex-shrink: 0;
 }
 
-.thread-nav-cta {
+.mailos-nav-cta {
   gap: 7px;
   white-space: nowrap;
 }
 
-.thread-nav-menu-btn {
+.mailos-nav-menu-btn {
   display: none;
   align-items: center;
   justify-content: center;
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   background: transparent;
-  color: var(--thread-text);
+  color: var(--mailos-text);
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.thread-nav-mobile-backdrop {
+.mailos-nav-mobile-backdrop {
   display: none;
   position: fixed;
   inset: 56px 0 0;
@@ -296,7 +296,7 @@
   cursor: pointer;
 }
 
-.thread-nav-mobile-panel {
+.mailos-nav-mobile-panel {
   display: none;
   position: fixed;
   top: 56px;
@@ -305,133 +305,133 @@
   z-index: 46;
   padding: 16px 20px 24px;
   background: rgba(8, 8, 8, 0.98);
-  border-bottom: 1px solid var(--thread-line-strong);
+  border-bottom: 1px solid var(--mailos-line-strong);
   flex-direction: column;
   gap: 4px;
   max-height: calc(100dvh - 56px);
   overflow-y: auto;
 }
 
-.thread-nav-mobile-link {
+.mailos-nav-mobile-link {
   display: block;
   padding: 12px 14px;
   border-radius: 8px;
   font-size: 15px;
-  color: var(--thread-text);
+  color: var(--mailos-text);
   text-decoration: none;
 }
 
-.thread-nav-mobile-link:hover {
+.mailos-nav-mobile-link:hover {
   background: rgba(255, 255, 255, 0.05);
 }
 
-.thread-nav-mobile-panel .thread-btn-accent {
+.mailos-nav-mobile-panel .mailos-btn-accent {
   margin-top: 12px;
   width: 100%;
   justify-content: center;
 }
 
-.thread-footer-links {
+.mailos-footer-links {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 20px;
   align-items: center;
 }
 
-.thread-footer-links a {
+.mailos-footer-links a {
   color: inherit;
   text-decoration: none;
 }
 
-.thread-footer-links a:hover {
-  color: var(--thread-text);
+.mailos-footer-links a:hover {
+  color: var(--mailos-text);
 }
 
 /* Privacy policy (Google OAuth verification) */
-.thread-privacy-shell {
+.mailos-privacy-shell {
   min-height: 100dvh;
-  background: var(--thread-bg, #020202);
+  background: var(--mailos-bg, #020202);
 }
 
-.thread-privacy {
+.mailos-privacy {
   max-width: 720px;
   margin: 0 auto;
   padding: 72px 20px 48px;
   line-height: 1.7;
-  color: var(--thread-muted, #d1d5db);
+  color: var(--mailos-muted, #d1d5db);
   overflow-wrap: anywhere;
 }
 
-.thread-privacy-back {
+.mailos-privacy-back {
   font-size: 13px;
-  color: var(--thread-dim, #6b7280);
+  color: var(--mailos-dim, #6b7280);
   text-decoration: none;
   display: inline-block;
   margin-bottom: 28px;
 }
 
-.thread-privacy-title {
+.mailos-privacy-title {
   font-size: clamp(1.75rem, 5vw, 2rem);
   font-weight: 700;
   margin: 0 0 8px;
-  color: var(--thread-text, #f9fafb);
+  color: var(--mailos-text, #f9fafb);
 }
 
-.thread-privacy-updated {
+.mailos-privacy-updated {
   font-size: 13px;
-  color: var(--thread-dim, #6b7280);
+  color: var(--mailos-dim, #6b7280);
   margin: 0 0 36px;
 }
 
-.thread-privacy-section {
+.mailos-privacy-section {
   margin-bottom: 32px;
 }
 
-.thread-privacy-section h2 {
+.mailos-privacy-section h2 {
   font-size: 18px;
   font-weight: 600;
-  color: var(--thread-text, #f3f4f6);
+  color: var(--mailos-text, #f3f4f6);
   margin: 0 0 10px;
 }
 
-.thread-privacy-body {
+.mailos-privacy-body {
   font-size: 14.5px;
 }
 
-.thread-privacy-body p {
+.mailos-privacy-body p {
   margin: 0 0 12px;
 }
 
-.thread-privacy-body ul {
+.mailos-privacy-body ul {
   padding-left: 20px;
   margin: 8px 0 12px;
 }
 
-.thread-privacy-body a {
+.mailos-privacy-body a {
   color: #60a5fa;
 }
 
 @media (max-width: 640px) {
-  .thread-privacy {
+  .mailos-privacy {
     padding-top: 64px;
     padding-inline: 16px;
   }
 }
 
-.thread-hero {
+.mailos-hero {
   position: relative;
   padding-top: 56px;
   overflow: hidden;
 }
 
-.thread-hero-body {
+.mailos-hero-body {
   padding: 88px 32px 72px;
   text-align: center;
   position: relative;
 }
 
-.thread-headline {
-  font-family: var(--font-thread-hero), var(--font-geist-sans), system-ui, sans-serif;
+.mailos-headline {
+  font-family: var(--font-mailos-hero), var(--font-geist-sans), system-ui, sans-serif;
   font-size: clamp(2.75rem, 6.5vw, 4.6rem);
   font-weight: 400;
   line-height: 1.08;
@@ -441,23 +441,23 @@
 }
 
 /* Landing hero — local hero.ttf in public/fonts/ (gitignored) */
-.thread-headline[data-hero-font="minecraft"] {
+.mailos-headline[data-hero-font="minecraft"] {
   font-weight: 400;
   font-size: clamp(2.2rem, 5.5vw, 3.75rem);
   letter-spacing: 0.04em;
   line-height: 1.15;
 }
 
-.thread-headline-accent {
-  color: var(--thread-accent-bright);
+.mailos-headline-accent {
+  color: var(--mailos-accent-bright);
 }
 
-.thread-cta-wrap {
+.mailos-cta-wrap {
   position: relative;
   display: inline-block;
 }
 
-.thread-mascot {
+.mailos-mascot {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 4px);
@@ -469,131 +469,131 @@
   filter: drop-shadow(0 8px 24px rgba(59, 130, 246, 0.2));
 }
 
-.thread-marquee {
+.mailos-marquee {
   overflow: hidden;
   padding: 16px 0;
-  border-bottom: 1px solid var(--thread-line-strong);
+  border-bottom: 1px solid var(--mailos-line-strong);
 }
 
-.thread-marquee-track {
+.mailos-marquee-track {
   display: flex;
   width: max-content;
-  animation: thread-marquee 36s linear infinite;
+  animation: mailos-marquee 36s linear infinite;
 }
 
-.thread-marquee-item {
+.mailos-marquee-item {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 28px;
   white-space: nowrap;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
   font-size: 14px;
   font-weight: 500;
 }
 
-.thread-hub {
+.mailos-hub {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   min-height: 360px;
 }
 
-.thread-hub-side {
+.mailos-hub-side {
   padding: 48px 40px;
   display: flex;
   justify-content: center;
 }
 
-.thread-hub-center {
+.mailos-hub-center {
   padding: 32px 0;
   display: grid;
   place-items: center;
-  border-left: 1px solid var(--thread-line-strong);
-  border-right: 1px solid var(--thread-line-strong);
+  border-left: 1px solid var(--mailos-line-strong);
+  border-right: 1px solid var(--mailos-line-strong);
 }
 
-.thread-hub-logo {
+.mailos-hub-logo {
   width: 148px;
   height: 148px;
   border-radius: 28px;
-  border: 1px solid var(--thread-line-strong);
+  border: 1px solid var(--mailos-line-strong);
   background: rgba(255, 255, 255, 0.02);
   display: grid;
   place-items: center;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
 }
 
-.thread-bento {
+.mailos-bento {
   display: grid;
   grid-template-columns: 1.1fr 1fr 1fr;
   grid-template-rows: auto auto auto auto;
 }
 
-.thread-bento-title {
+.mailos-bento-title {
   grid-column: 1;
   grid-row: 1 / span 2;
   padding: 40px 32px;
-  border-right: 1px solid var(--thread-line-strong);
-  border-bottom: 1px solid var(--thread-line-strong);
+  border-right: 1px solid var(--mailos-line-strong);
+  border-bottom: 1px solid var(--mailos-line-strong);
   background-image:
-    linear-gradient(var(--thread-line-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--thread-line-soft) 1px, transparent 1px);
+    linear-gradient(var(--mailos-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mailos-line-soft) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
-.thread-bento-cell {
+.mailos-bento-cell {
   padding: 28px 24px;
-  border-right: 1px solid var(--thread-line-strong);
-  border-bottom: 1px solid var(--thread-line-strong);
+  border-right: 1px solid var(--mailos-line-strong);
+  border-bottom: 1px solid var(--mailos-line-strong);
   transition: background 0.2s ease;
 }
 
-.thread-bento-cell:hover {
+.mailos-bento-cell:hover {
   background: rgba(255, 255, 255, 0.015);
 }
 
-.thread-preview-window {
+.mailos-preview-window {
   border-radius: 0;
   border: none;
-  border-top: 1px solid var(--thread-line-strong);
+  border-top: 1px solid var(--mailos-line-strong);
   background: #050507;
   overflow: hidden;
 }
 
-.thread-preview-chrome {
+.mailos-preview-chrome {
   height: 40px;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--thread-line-strong);
+  border-bottom: 1px solid var(--mailos-line-strong);
   background: rgba(255, 255, 255, 0.02);
 }
 
-.thread-stats {
+.mailos-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
 }
 
-.thread-stat {
+.mailos-stat {
   padding: 28px 24px;
-  border-right: 1px solid var(--thread-line-strong);
+  border-right: 1px solid var(--mailos-line-strong);
   text-align: center;
 }
 
-.thread-stat:last-child {
+.mailos-stat:last-child {
   border-right: none;
 }
 
-.thread-faq-grid {
+.mailos-faq-grid {
   display: grid;
   grid-template-columns: 1fr 1.7fr;
   gap: 64px;
   padding: 80px 32px;
 }
 
-.thread-footer {
+.mailos-footer {
   padding: 28px 32px;
   display: flex;
   justify-content: space-between;
@@ -601,10 +601,10 @@
   flex-wrap: wrap;
   gap: 16px;
   font-size: 12px;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
 }
 
-@keyframes thread-marquee {
+@keyframes mailos-marquee {
   from {
     transform: translateX(0);
   }
@@ -613,7 +613,7 @@
   }
 }
 
-@keyframes thread-fade-up {
+@keyframes mailos-fade-up {
   from {
     opacity: 0;
     transform: translateY(18px);
@@ -624,117 +624,117 @@
   }
 }
 
-.thread-fade-up {
-  animation: thread-fade-up 0.55s ease both;
+.mailos-fade-up {
+  animation: mailos-fade-up 0.55s ease both;
 }
 
 @media (max-width: 960px) {
-  .thread-frame,
-  .thread-nav-inner {
+  .mailos-frame,
+  .mailos-nav-inner {
     width: calc(100% - 24px);
     padding-inline: 12px;
   }
 
-  .thread-nav-links {
+  .mailos-nav-links {
     display: none !important;
   }
 
-  .thread-nav-menu-btn {
+  .mailos-nav-menu-btn {
     display: inline-flex;
   }
 
-  .thread-nav-mobile-backdrop,
-  .thread-nav-mobile-panel {
+  .mailos-nav-mobile-backdrop,
+  .mailos-nav-mobile-panel {
     display: flex;
   }
 
-  .thread-nav-login {
+  .mailos-nav-login {
     display: none;
   }
 
-  .thread-nav-cta-text {
+  .mailos-nav-cta-text {
     display: none;
   }
 
-  .thread-nav-cta {
+  .mailos-nav-cta {
     padding-inline: 12px;
   }
 
-  .thread-footer {
+  .mailos-footer {
     flex-direction: column;
     align-items: flex-start;
     padding-inline: 20px;
   }
 
-  .thread-hub {
+  .mailos-hub {
     grid-template-columns: 1fr;
   }
 
-  .thread-hub-center {
+  .mailos-hub-center {
     border-left: none;
     border-right: none;
-    border-top: 1px solid var(--thread-line-strong);
-    border-bottom: 1px solid var(--thread-line-strong);
+    border-top: 1px solid var(--mailos-line-strong);
+    border-bottom: 1px solid var(--mailos-line-strong);
   }
 
-  .thread-bento {
+  .mailos-bento {
     grid-template-columns: 1fr;
   }
 
-  .thread-bento-title {
+  .mailos-bento-title {
     grid-row: auto;
     border-right: none;
   }
 
-  .thread-bento-cell {
+  .mailos-bento-cell {
     border-right: none !important;
   }
 
-  .thread-stats {
+  .mailos-stats {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .thread-stat:nth-child(2) {
+  .mailos-stat:nth-child(2) {
     border-right: none;
   }
 
-  .thread-faq-grid {
+  .mailos-faq-grid {
     grid-template-columns: 1fr;
     gap: 32px;
     padding: 56px 20px;
   }
 
-  .thread-hero-body {
+  .mailos-hero-body {
     padding-inline: 20px;
   }
 
-  .thread-flow-scroll {
+  .mailos-flow-scroll {
     padding-inline: 20px;
   }
 
-  .thread-flow-edge-stage {
+  .mailos-flow-edge-stage {
     height: 56px;
   }
 
-  .thread-flow-reveal {
+  .mailos-flow-reveal {
     filter: none;
   }
 
-  .thread-flow-connector--ltr {
+  .mailos-flow-connector--ltr {
     padding-left: 12%;
   }
 
-  .thread-flow-connector--rtl {
+  .mailos-flow-connector--rtl {
     padding-right: 12%;
   }
 
-  .thread-process-head {
+  .mailos-process-head {
     padding-inline: 20px;
   }
 }
 
 /* ── Scroll reveal ── */
-.thread-reveal {
+.mailos-reveal {
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
@@ -742,33 +742,33 @@
   will-change: opacity, transform;
 }
 
-.thread-reveal[data-shown="true"] {
+.mailos-reveal[data-shown="true"] {
   opacity: 1;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .thread-reveal,
-  .thread-flow-reveal {
+  .mailos-reveal,
+  .mailos-flow-reveal {
     opacity: 1;
     transform: none;
     filter: none;
     transition: none;
   }
 
-  .thread-flow-rough-arrow {
+  .mailos-flow-rough-arrow {
     opacity: 0.88;
     transform: none;
   }
 }
 
 /* ── Process flow — vertical scroll zigzag ── */
-.thread-process-head {
+.mailos-process-head {
   padding: 80px 32px 8px;
   max-width: 720px;
 }
 
-.thread-flow-scroll {
+.mailos-flow-scroll {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -778,13 +778,13 @@
   margin-inline: auto;
 }
 
-.thread-flow-edge-stage {
+.mailos-flow-edge-stage {
   height: 48px;
   width: 100%;
   flex-shrink: 0;
 }
 
-.thread-flow-dotted-svg {
+.mailos-flow-dotted-svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -794,7 +794,7 @@
   z-index: 0;
 }
 
-.thread-flow-row {
+.mailos-flow-row {
   position: relative;
   z-index: 1;
   display: flex;
@@ -802,19 +802,19 @@
   margin-bottom: 8px;
 }
 
-.thread-flow-row--left {
+.mailos-flow-row--left {
   justify-content: flex-start;
 }
 
-.thread-flow-row--right {
+.mailos-flow-row--right {
   justify-content: flex-end;
 }
 
-.thread-flow-row .thread-flow-step {
+.mailos-flow-row .mailos-flow-step {
   width: min(360px, 92vw);
 }
 
-.thread-flow-reveal {
+.mailos-flow-reveal {
   opacity: 0;
   transform: translateY(32px) scale(0.96);
   filter: blur(6px);
@@ -825,26 +825,26 @@
   will-change: opacity, transform, filter;
 }
 
-.thread-flow-reveal[data-visible="true"] {
+.mailos-flow-reveal[data-visible="true"] {
   opacity: 1;
   transform: none;
   filter: none;
 }
 
-.thread-flow {
+.mailos-flow {
   display: grid;
   grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
   align-items: stretch;
   padding: 36px 32px 80px;
 }
 
-.thread-flow-step {
+.mailos-flow-step {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 22px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   border-radius: 14px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0));
@@ -852,7 +852,7 @@
 }
 
 /* Invisible anchors — path math only, no visible dots */
-.thread-flow-anchor {
+.mailos-flow-anchor {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -860,91 +860,91 @@
   pointer-events: none;
 }
 
-.thread-flow-step--left .thread-flow-anchor--out {
+.mailos-flow-step--left .mailos-flow-anchor--out {
   right: 0;
   top: 58%;
   transform: translateY(-50%);
 }
 
-.thread-flow-step--left .thread-flow-anchor--in {
+.mailos-flow-step--left .mailos-flow-anchor--in {
   top: 0;
   left: 14%;
 }
 
-.thread-flow-step--right .thread-flow-anchor--out {
+.mailos-flow-step--right .mailos-flow-anchor--out {
   left: 0;
   top: 58%;
   transform: translateY(-50%);
 }
 
-.thread-flow-step--right .thread-flow-anchor--in {
+.mailos-flow-step--right .mailos-flow-anchor--in {
   top: 0;
   right: 14%;
 }
 
-.thread-flow-step:hover {
-  border-color: var(--thread-accent-glow);
+.mailos-flow-step:hover {
+  border-color: var(--mailos-accent-glow);
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px -24px var(--thread-accent-glow);
+  box-shadow: 0 18px 40px -24px var(--mailos-accent-glow);
 }
 
-.thread-flow-num {
-  font-family: var(--thread-mono);
+.mailos-flow-num {
+  font-family: var(--mailos-mono);
   font-size: 11px;
   letter-spacing: 0.1em;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
 }
 
-.thread-flow-icon {
+.mailos-flow-icon {
   width: 38px;
   height: 38px;
   border-radius: 10px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--thread-line);
-  background: var(--thread-accent-soft);
-  color: var(--thread-accent-bright);
+  border: 1px solid var(--mailos-line);
+  background: var(--mailos-accent-soft);
+  color: var(--mailos-accent-bright);
 }
 
-.thread-flow-title {
+.mailos-flow-title {
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--thread-text);
+  color: var(--mailos-text);
 }
 
-.thread-flow-desc {
+.mailos-flow-desc {
   font-size: 13px;
   line-height: 1.6;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
 }
 
-.thread-flow-arrow {
+.mailos-flow-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 6px;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
 }
 
-.thread-flow-arrow svg {
+.mailos-flow-arrow svg {
   width: 22px;
   height: 22px;
   opacity: 0.55;
 }
 
-.thread-process-foot {
+.mailos-process-foot {
   padding: 0 32px 88px;
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   font-size: 14px;
 }
 
-/* ── Rotator — "What else can Thread do?" (phrase highlight + preview) ── */
-.thread-rotator {
+/* ── Rotator — "What else can MailOS do?" (phrase highlight + preview) ── */
+.mailos-rotator {
   display: grid;
   grid-template-columns: minmax(300px, 0.9fr) 1.1fr;
   gap: 56px;
@@ -952,7 +952,7 @@
   padding: 80px 40px;
 }
 
-.thread-rotator-phrases {
+.mailos-rotator-phrases {
   max-width: 360px;
   font-size: clamp(1.15rem, 2vw, 1.45rem);
   font-weight: 600;
@@ -960,7 +960,7 @@
   line-height: 1.5;
 }
 
-.thread-rotator-phrase {
+.mailos-rotator-phrase {
   display: inline;
   background: none;
   border: none;
@@ -968,68 +968,68 @@
   margin-right: 0.32em;
   font: inherit;
   letter-spacing: inherit;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
   cursor: pointer;
   transition: color 0.28s ease, text-shadow 0.28s ease;
 }
 
-.thread-rotator-phrase[data-active="true"] {
-  color: var(--thread-text);
+.mailos-rotator-phrase[data-active="true"] {
+  color: var(--mailos-text);
   text-shadow: 0 0 24px rgba(96, 165, 250, 0.35);
 }
 
-.thread-rotator-meta {
+.mailos-rotator-meta {
   margin-top: 30px;
   min-height: 86px;
 }
 
-.thread-rotator-badge {
+.mailos-rotator-badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 5px 11px;
   border-radius: 8px;
-  border: 1px solid var(--thread-line);
-  background: var(--thread-accent-soft);
-  color: var(--thread-accent-bright);
+  border: 1px solid var(--mailos-line);
+  background: var(--mailos-accent-soft);
+  color: var(--mailos-accent-bright);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.thread-rotator-window {
-  border: 1px solid var(--thread-line);
+.mailos-rotator-window {
+  border: 1px solid var(--mailos-line);
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
   overflow: hidden;
   box-shadow: 0 30px 80px -40px rgba(59, 130, 246, 0.25);
 }
 
-.thread-rotator-window-chrome {
+.mailos-rotator-window-chrome {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--thread-line-soft);
+  border-bottom: 1px solid var(--mailos-line-soft);
 }
 
-.thread-rotator-dot {
+.mailos-rotator-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
 }
 
-.thread-rotator-panel {
+.mailos-rotator-panel {
   padding: 22px;
   min-height: 220px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  animation: thread-rotator-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mailos-rotator-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes thread-rotator-in {
+@keyframes mailos-rotator-in {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -1042,23 +1042,23 @@
   }
 }
 
-.thread-rotator-stack {
+.mailos-rotator-stack {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.thread-rotator-row {
+.mailos-rotator-row {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  border: 1px solid var(--thread-line-soft);
+  border: 1px solid var(--mailos-line-soft);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.015);
 }
 
-.thread-skel-bar {
+.mailos-skel-bar {
   display: block;
   height: 7px;
   border-radius: 4px;
@@ -1066,101 +1066,101 @@
   opacity: 0.5;
 }
 
-.thread-rotator-chip {
+.mailos-rotator-chip {
   flex-shrink: 0;
   padding: 3px 9px;
   border-radius: 6px;
-  font-family: var(--thread-mono);
+  font-family: var(--mailos-mono);
   font-size: 10px;
   letter-spacing: 0.04em;
-  border: 1px solid var(--thread-line);
-  color: var(--thread-muted);
+  border: 1px solid var(--mailos-line);
+  color: var(--mailos-muted);
 }
 
-.thread-rotator-chip--hot {
+.mailos-rotator-chip--hot {
   border-color: rgba(96, 165, 250, 0.5);
-  color: var(--thread-accent-bright);
-  background: var(--thread-accent-soft);
+  color: var(--mailos-accent-bright);
+  background: var(--mailos-accent-soft);
 }
 
-.thread-rotator-compose {
+.mailos-rotator-compose {
   display: flex;
   flex-direction: column;
   gap: 9px;
   padding: 16px;
-  border: 1px solid var(--thread-line-soft);
+  border: 1px solid var(--mailos-line-soft);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.015);
 }
 
-.thread-rotator-footrow {
+.mailos-rotator-footrow {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.thread-rotator-invite {
+.mailos-rotator-invite {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 16px;
   border: 1px solid rgba(96, 165, 250, 0.25);
   border-radius: 10px;
-  background: var(--thread-accent-soft);
+  background: var(--mailos-accent-soft);
 }
 
-.thread-rotator-search {
+.mailos-rotator-search {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 9px 12px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.02);
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
 }
 
-.thread-rotator-bubble {
+.mailos-rotator-bubble {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 11px 14px;
-  border: 1px solid var(--thread-line-soft);
+  border: 1px solid var(--mailos-line-soft);
   border-radius: 10px;
   font-size: 12.5px;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   background: rgba(255, 255, 255, 0.015);
   width: fit-content;
 }
 
-.thread-rotator-bubble--user {
+.mailos-rotator-bubble--user {
   margin-left: auto;
   border-color: rgba(96, 165, 250, 0.3);
-  background: var(--thread-accent-soft);
-  color: var(--thread-text);
+  background: var(--mailos-accent-soft);
+  color: var(--mailos-text);
   font-style: italic;
 }
 
-.thread-rotator-stack--log {
-  font-family: var(--thread-mono);
+.mailos-rotator-stack--log {
+  font-family: var(--mailos-mono);
   font-size: 11px;
 }
 
-.thread-rotator-log {
+.mailos-rotator-log {
   display: flex;
   justify-content: space-between;
   padding: 9px 12px;
-  border: 1px solid var(--thread-line-soft);
+  border: 1px solid var(--mailos-line-soft);
   border-radius: 8px;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
 }
 
-.thread-rotator-log-ok {
-  color: var(--thread-accent-bright);
+.mailos-rotator-log-ok {
+  color: var(--mailos-accent-bright);
 }
 
 @media (max-width: 900px) {
-  .thread-rotator {
+  .mailos-rotator {
     grid-template-columns: 1fr;
     gap: 36px;
     padding: 56px 24px;
@@ -1168,63 +1168,63 @@
 }
 
 /* ── Hero dock — tap to switch preview (Raycast-style) ── */
-.thread-hero-state {
-  animation: thread-rotator-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+.mailos-hero-state {
+  animation: mailos-rotator-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.thread-hero-dock {
+.mailos-hero-dock {
   display: flex;
   justify-content: center;
   gap: 8px;
   padding: 18px 0 34px;
 }
 
-.thread-hero-dock-btn {
+.mailos-hero-dock-btn {
   position: relative;
   width: 46px;
   height: 46px;
   border-radius: 13px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   background: rgba(255, 255, 255, 0.025);
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   display: grid;
   place-items: center;
   cursor: pointer;
   transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.thread-hero-dock-btn:hover {
+.mailos-hero-dock-btn:hover {
   transform: translateY(-3px);
-  color: var(--thread-text);
-  border-color: var(--thread-line-strong);
+  color: var(--mailos-text);
+  border-color: var(--mailos-line-strong);
 }
 
-.thread-hero-dock-btn[data-active="true"] {
-  color: var(--thread-accent-bright);
+.mailos-hero-dock-btn[data-active="true"] {
+  color: var(--mailos-accent-bright);
   border-color: rgba(96, 165, 250, 0.5);
-  background: var(--thread-accent-soft);
-  box-shadow: 0 0 24px -6px var(--thread-accent-glow);
+  background: var(--mailos-accent-soft);
+  box-shadow: 0 0 24px -6px var(--mailos-accent-glow);
   transform: translateY(-3px);
 }
 
-.thread-hero-dock-tip {
+.mailos-hero-dock-tip {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
   padding: 4px 10px;
   border-radius: 6px;
-  border: 1px solid var(--thread-line);
-  background: var(--thread-surface);
-  color: var(--thread-text);
+  border: 1px solid var(--mailos-line);
+  background: var(--mailos-surface);
+  color: var(--mailos-text);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
   letter-spacing: -0.01em;
-  animation: thread-tip-in 0.18s ease;
+  animation: mailos-tip-in 0.18s ease;
 }
 
-@keyframes thread-tip-in {
+@keyframes mailos-tip-in {
   from {
     opacity: 0;
     transform: translateX(-50%) translateY(3px);
@@ -1236,33 +1236,33 @@
 }
 
 /* Command palette state */
-.thread-hero-cmd-input {
+.mailos-hero-cmd-input {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 11px 14px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.02);
   font-size: 13px;
 }
 
-.thread-hero-kbd-group {
+.mailos-hero-kbd-group {
   margin-left: auto;
   display: flex;
   gap: 4px;
 }
 
-.thread-hero-kbd {
+.mailos-hero-kbd {
   padding: 2px 7px;
   border-radius: 5px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   font-size: 10px;
-  font-family: var(--thread-mono);
-  color: var(--thread-dim);
+  font-family: var(--mailos-mono);
+  color: var(--mailos-dim);
 }
 
-.thread-hero-cmd-row {
+.mailos-hero-cmd-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1271,85 +1271,85 @@
   transition: background 0.15s ease;
 }
 
-.thread-hero-cmd-row[data-first="true"] {
+.mailos-hero-cmd-row[data-first="true"] {
   background: rgba(255, 255, 255, 0.035);
 }
 
-.thread-hero-cmd-row:hover {
+.mailos-hero-cmd-row:hover {
   background: rgba(255, 255, 255, 0.045);
 }
 
-.thread-hero-cmd-icon {
+.mailos-hero-cmd-icon {
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  border: 1px solid var(--thread-line);
-  background: var(--thread-accent-soft);
-  color: var(--thread-accent-bright);
+  border: 1px solid var(--mailos-line);
+  background: var(--mailos-accent-soft);
+  color: var(--mailos-accent-bright);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
 /* Calendar state */
-.thread-hero-day {
+.mailos-hero-day {
   display: flex;
   flex-direction: column;
   gap: 8px;
   align-items: center;
   padding: 12px 8px;
-  border: 1px solid var(--thread-line-soft);
+  border: 1px solid var(--mailos-line-soft);
   border-radius: 10px;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
 }
 
-.thread-hero-day[data-active="true"] {
+.mailos-hero-day[data-active="true"] {
   border-color: rgba(96, 165, 250, 0.4);
-  color: var(--thread-accent-bright);
-  background: var(--thread-accent-soft);
+  color: var(--mailos-accent-bright);
+  background: var(--mailos-accent-soft);
 }
 
-.thread-hero-day-slot {
+.mailos-hero-day-slot {
   width: 100%;
   height: 26px;
   border-radius: 6px;
-  border: 1px dashed var(--thread-line);
+  border: 1px dashed var(--mailos-line);
 }
 
-.thread-hero-day-slot[data-active="true"] {
+.mailos-hero-day-slot[data-active="true"] {
   border-style: solid;
   border-color: rgba(96, 165, 250, 0.5);
   background: rgba(59, 130, 246, 0.18);
 }
 
 @media (max-width: 760px) {
-  .thread-hero-pane-side {
+  .mailos-hero-pane-side {
     display: none;
   }
 }
 
 /* ── Agent demo — scenario chips + chat → effect (Linear-style) ── */
-.thread-agent-demo {
+.mailos-agent-demo {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.thread-agent-chips {
+.mailos-agent-chips {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.thread-agent-chip {
+.mailos-agent-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 7px 13px;
   border-radius: 9px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   background: rgba(255, 255, 255, 0.02);
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -1357,45 +1357,45 @@
   transition: all 0.2s ease;
 }
 
-.thread-agent-chip:hover {
-  color: var(--thread-text);
-  border-color: var(--thread-line-strong);
+.mailos-agent-chip:hover {
+  color: var(--mailos-text);
+  border-color: var(--mailos-line-strong);
 }
 
-.thread-agent-chip[data-active="true"] {
-  color: var(--thread-accent-bright);
+.mailos-agent-chip[data-active="true"] {
+  color: var(--mailos-accent-bright);
   border-color: rgba(96, 165, 250, 0.5);
-  background: var(--thread-accent-soft);
+  background: var(--mailos-accent-soft);
 }
 
-.thread-agent-grid {
+.mailos-agent-grid {
   display: grid;
   grid-template-columns: minmax(300px, 0.95fr) 1.05fr;
   gap: 16px;
   align-items: stretch;
 }
 
-.thread-agent-chat {
+.mailos-agent-chat {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.005));
   overflow: hidden;
 }
 
-.thread-agent-chat-head {
+.mailos-agent-chat-head {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--thread-line-soft);
+  border-bottom: 1px solid var(--mailos-line-soft);
   font-size: 12px;
   font-weight: 600;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
 }
 
-.thread-agent-chat-body {
+.mailos-agent-chat-body {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1404,33 +1404,33 @@
   min-height: 200px;
 }
 
-.thread-agent-msg {
-  animation: thread-rotator-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+.mailos-agent-msg {
+  animation: mailos-rotator-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.thread-agent-typing {
+.mailos-agent-typing {
   display: inline-flex;
   gap: 4px;
   align-items: center;
 }
 
-.thread-agent-typing i {
+.mailos-agent-typing i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--thread-muted);
-  animation: thread-typing 1s ease-in-out infinite;
+  background: var(--mailos-muted);
+  animation: mailos-typing 1s ease-in-out infinite;
 }
 
-.thread-agent-typing i:nth-child(2) {
+.mailos-agent-typing i:nth-child(2) {
   animation-delay: 0.15s;
 }
 
-.thread-agent-typing i:nth-child(3) {
+.mailos-agent-typing i:nth-child(3) {
   animation-delay: 0.3s;
 }
 
-@keyframes thread-typing {
+@keyframes mailos-typing {
   0%, 60%, 100% {
     opacity: 0.3;
     transform: translateY(0);
@@ -1441,59 +1441,59 @@
   }
 }
 
-.thread-agent-input {
+.mailos-agent-input {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 0 14px 14px;
   padding: 10px 14px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
   font-size: 13px;
 }
 
-.thread-agent-effect {
+.mailos-agent-effect {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.004));
   overflow: hidden;
   transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
-.thread-agent-effect[data-live="true"] {
+.mailos-agent-effect[data-live="true"] {
   border-color: rgba(96, 165, 250, 0.35);
-  box-shadow: 0 24px 60px -38px var(--thread-accent-glow);
+  box-shadow: 0 24px 60px -38px var(--mailos-accent-glow);
 }
 
-.thread-agent-effect-head {
+.mailos-agent-effect-head {
   display: flex;
   align-items: center;
   gap: 9px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--thread-line-soft);
-  font-family: var(--thread-mono);
+  border-bottom: 1px solid var(--mailos-line-soft);
+  font-family: var(--mailos-mono);
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
 }
 
-.thread-agent-effect-dot {
+.mailos-agent-effect-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--thread-dim);
+  background: var(--mailos-dim);
   transition: all 0.3s ease;
 }
 
-.thread-agent-effect-dot[data-live="true"] {
-  background: var(--thread-accent-bright);
-  box-shadow: 0 0 10px var(--thread-accent-glow);
+.mailos-agent-effect-dot[data-live="true"] {
+  background: var(--mailos-accent-bright);
+  box-shadow: 0 0 10px var(--mailos-accent-glow);
 }
 
-.thread-agent-effect-body {
+.mailos-agent-effect-body {
   flex: 1;
   padding: 18px 16px;
   display: flex;
@@ -1501,44 +1501,44 @@
   justify-content: center;
 }
 
-.thread-agent-effect-body--in {
-  animation: thread-rotator-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+.mailos-agent-effect-body--in {
+  animation: mailos-rotator-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.thread-agent-effect-wait {
+.mailos-agent-effect-wait {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   font-size: 12px;
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
   min-height: 160px;
 }
 
-.thread-agent-effect-note {
+.mailos-agent-effect-note {
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: 11.5px;
-  color: var(--thread-accent-bright);
+  color: var(--mailos-accent-bright);
   padding-top: 4px;
 }
 
 @media (max-width: 900px) {
-  .thread-agent-grid {
+  .mailos-agent-grid {
     grid-template-columns: 1fr;
   }
 }
 
 /* ── Showcase — overlapping windows carousel ── */
-.thread-show-stage {
+.mailos-show-stage {
   position: relative;
   max-width: 760px;
   margin: 0 auto;
   height: 300px;
 }
 
-.thread-show-back {
+.mailos-show-back {
   position: absolute;
   top: 0;
   left: 0;
@@ -1547,20 +1547,20 @@
   filter: saturate(0.8);
   transform: scale(0.96);
   transform-origin: top left;
-  animation: thread-show-back-in 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mailos-show-back-in 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 1;
 }
 
-.thread-show-front {
+.mailos-show-front {
   position: absolute;
   right: 0;
   bottom: 0;
   width: 56%;
   z-index: 2;
-  animation: thread-show-front-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards;
+  animation: mailos-show-front-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards;
 }
 
-@keyframes thread-show-back-in {
+@keyframes mailos-show-back-in {
   from {
     opacity: 0;
     transform: scale(0.96) translateX(-16px);
@@ -1571,7 +1571,7 @@
   }
 }
 
-@keyframes thread-show-front-in {
+@keyframes mailos-show-front-in {
   from {
     opacity: 0;
     transform: translateY(18px);
@@ -1582,60 +1582,60 @@
   }
 }
 
-.thread-show-window {
-  border: 1px solid var(--thread-line);
+.mailos-show-window {
+  border: 1px solid var(--mailos-line);
   border-radius: 13px;
   background: #070708;
   overflow: hidden;
   box-shadow: 0 24px 64px -28px rgba(0, 0, 0, 0.9);
 }
 
-.thread-show-window[data-accent="true"] {
+.mailos-show-window[data-accent="true"] {
   border-color: rgba(96, 165, 250, 0.35);
   box-shadow:
     0 24px 64px -28px rgba(0, 0, 0, 0.9),
-    0 0 50px -18px var(--thread-accent-glow);
+    0 0 50px -18px var(--mailos-accent-glow);
 }
 
-.thread-show-window-head {
+.mailos-show-window-head {
   display: flex;
   align-items: center;
   gap: 5px;
   padding: 9px 13px;
-  border-bottom: 1px solid var(--thread-line-soft);
+  border-bottom: 1px solid var(--mailos-line-soft);
 }
 
-.thread-show-window-body {
+.mailos-show-window-body {
   padding: 16px;
 }
 
-.thread-show-done {
+.mailos-show-done {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 11px 14px;
   border: 1px solid rgba(96, 165, 250, 0.25);
   border-radius: 10px;
-  background: var(--thread-accent-soft);
+  background: var(--mailos-accent-soft);
   font-size: 13px;
   font-weight: 500;
 }
 
-.thread-show-caption {
+.mailos-show-caption {
   text-align: center;
   margin-top: 32px;
   min-height: 88px;
-  animation: thread-rotator-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mailos-rotator-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.thread-show-segments {
+.mailos-show-segments {
   display: flex;
   justify-content: center;
   gap: 10px;
   margin-top: 18px;
 }
 
-.thread-show-segment {
+.mailos-show-segment {
   position: relative;
   width: 52px;
   height: 4px;
@@ -1648,30 +1648,30 @@
   transition: background 0.2s ease;
 }
 
-.thread-show-segment:hover {
+.mailos-show-segment:hover {
   background: rgba(255, 255, 255, 0.18);
 }
 
-.thread-show-segment-fill {
+.mailos-show-segment-fill {
   position: absolute;
   inset: 0;
   border-radius: 3px;
-  background: var(--thread-accent-bright);
+  background: var(--mailos-accent-bright);
   transform: scaleX(0);
   transform-origin: left;
 }
 
-.thread-show-segment[data-active="true"] .thread-show-segment-fill {
+.mailos-show-segment[data-active="true"] .mailos-show-segment-fill {
   transform: scaleX(1);
 }
 
-.thread-show-segment-fill[data-active="true"] {
-  animation-name: thread-segment-progress;
+.mailos-show-segment-fill[data-active="true"] {
+  animation-name: mailos-segment-progress;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
 
-@keyframes thread-segment-progress {
+@keyframes mailos-segment-progress {
   from {
     transform: scaleX(0);
   }
@@ -1681,15 +1681,15 @@
 }
 
 @media (max-width: 760px) {
-  .thread-show-stage {
+  .mailos-show-stage {
     height: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
-  .thread-show-back,
-  .thread-show-front {
+  .mailos-show-back,
+  .mailos-show-front {
     position: static;
     width: 100%;
     transform: none;
@@ -1697,22 +1697,22 @@
 }
 
 /* ── Process rail — clickable step pills synced with scroll ── */
-.thread-process-rail {
+.mailos-process-rail {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 26px;
 }
 
-.thread-process-pill {
+.mailos-process-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 7px 13px;
   border-radius: 999px;
-  border: 1px solid var(--thread-line);
+  border: 1px solid var(--mailos-line);
   background: rgba(255, 255, 255, 0.015);
-  color: var(--thread-dim);
+  color: var(--mailos-dim);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -1720,51 +1720,51 @@
   transition: all 0.25s ease;
 }
 
-.thread-process-pill:hover {
-  color: var(--thread-text);
-  border-color: var(--thread-line-strong);
+.mailos-process-pill:hover {
+  color: var(--mailos-text);
+  border-color: var(--mailos-line-strong);
 }
 
-.thread-process-pill[data-active="true"] {
-  color: var(--thread-text);
+.mailos-process-pill[data-active="true"] {
+  color: var(--mailos-text);
   border-color: rgba(96, 165, 250, 0.45);
-  background: var(--thread-accent-soft);
+  background: var(--mailos-accent-soft);
 }
 
-.thread-process-pill-dot {
+.mailos-process-pill-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--thread-dim);
+  background: var(--mailos-dim);
   transition: all 0.25s ease;
 }
 
-.thread-process-pill-dot[data-active="true"] {
-  background: var(--thread-accent-bright);
-  box-shadow: 0 0 8px var(--thread-accent-glow);
+.mailos-process-pill-dot[data-active="true"] {
+  background: var(--mailos-accent-bright);
+  box-shadow: 0 0 8px var(--mailos-accent-glow);
 }
 
 /* ── Auth screen (Raycast-grade, full black) ── */
-.thread-nav-login {
+.mailos-nav-login {
   height: 34px;
   padding-inline: 14px;
   font-size: 13px;
 }
 
-.thread-auth-screen {
+.mailos-auth-screen {
   min-height: 100vh;
   background: #000;
   display: flex;
   flex-direction: column;
 }
 
-.thread-auth-screen-nav {
+.mailos-auth-screen-nav {
   height: 56px;
   flex-shrink: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.thread-auth-screen-nav-inner {
+.mailos-auth-screen-nav-inner {
   width: min(1120px, calc(100% - 48px));
   margin-inline: auto;
   height: 100%;
@@ -1774,7 +1774,7 @@
   gap: 16px;
 }
 
-.thread-auth-screen-brand {
+.mailos-auth-screen-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1787,13 +1787,13 @@
   justify-self: start;
 }
 
-.thread-auth-screen-links {
+.mailos-auth-screen-links {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
-.thread-auth-screen-link {
+.mailos-auth-screen-link {
   padding: 6px 10px;
   border-radius: 6px;
   font-size: 13px;
@@ -1802,17 +1802,17 @@
   transition: color 0.15s ease, background 0.15s ease;
 }
 
-.thread-auth-screen-link:hover {
+.mailos-auth-screen-link:hover {
   color: #f5f5f7;
   background: #141414;
 }
 
-.thread-auth-screen-nav-end {
+.mailos-auth-screen-nav-end {
   justify-self: end;
   width: 1px;
 }
 
-.thread-auth-screen-main {
+.mailos-auth-screen-main {
   flex: 1;
   display: flex;
   align-items: center;
@@ -1820,16 +1820,16 @@
   padding: 56px 24px 96px;
 }
 
-.thread-auth-card {
+.mailos-auth-card {
   width: min(360px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  animation: thread-auth-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mailos-auth-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes thread-auth-rise {
+@keyframes mailos-auth-rise {
   from {
     opacity: 0;
     transform: translateY(16px);
@@ -1840,11 +1840,11 @@
   }
 }
 
-.thread-auth-logo {
+.mailos-auth-logo {
   margin-bottom: 28px;
 }
 
-.thread-auth-title {
+.mailos-auth-title {
   margin: 0 0 32px;
   font-size: 1.5rem;
   font-weight: 600;
@@ -1853,7 +1853,7 @@
   color: #f5f5f7;
 }
 
-.thread-auth-social-row {
+.mailos-auth-social-row {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1861,7 +1861,7 @@
   width: 100%;
 }
 
-.thread-auth-social-btn {
+.mailos-auth-social-btn {
   width: 52px;
   height: 52px;
   border-radius: 10px;
@@ -1873,13 +1873,13 @@
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
-.thread-auth-social-btn:hover {
+.mailos-auth-social-btn:hover {
   background: #1a1a1a;
   border-color: rgba(255, 255, 255, 0.14);
   transform: translateY(-1px);
 }
 
-.thread-auth-google-wide {
+.mailos-auth-google-wide {
   width: 100%;
   height: 48px;
   display: flex;
@@ -1897,12 +1897,12 @@
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
-.thread-auth-google-wide:hover {
+.mailos-auth-google-wide:hover {
   background: #1a1a1a;
   border-color: rgba(255, 255, 255, 0.14);
 }
 
-.thread-auth-demo-wide {
+.mailos-auth-demo-wide {
   width: 100%;
   height: 44px;
   margin-top: 10px;
@@ -1919,26 +1919,26 @@
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
-.thread-auth-demo-wide:hover {
+.mailos-auth-demo-wide:hover {
   background: #0d1a30;
   border-color: rgba(96, 165, 250, 0.65);
 }
 
-.thread-auth-or {
+.mailos-auth-or {
   margin: 28px 0;
   font-size: 13px;
   color: #6b7280;
   line-height: 1;
 }
 
-.thread-auth-form {
+.mailos-auth-form {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.thread-auth-input {
+.mailos-auth-input {
   width: 100%;
   height: 48px;
   padding: 0 16px;
@@ -1953,23 +1953,23 @@
   transition: border-color 0.18s ease, background 0.18s ease;
 }
 
-.thread-auth-input::placeholder {
+.mailos-auth-input::placeholder {
   color: #6b7280;
 }
 
-.thread-auth-input:focus {
+.mailos-auth-input:focus {
   border-color: rgba(255, 255, 255, 0.18);
   background: #161616;
 }
 
-.thread-auth-hint {
+.mailos-auth-hint {
   margin: 0 0 4px;
   font-size: 13px;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   text-align: left;
 }
 
-.thread-auth-turnstile {
+.mailos-auth-turnstile {
   position: fixed;
   right: 16px;
   bottom: 16px;
@@ -1980,20 +1980,20 @@
 }
 
 @media (max-width: 480px) {
-  .thread-auth-turnstile {
+  .mailos-auth-turnstile {
     right: 12px;
     bottom: 12px;
   }
 }
 
-.thread-auth-error {
+.mailos-auth-error {
   margin: 2px 0 0;
   font-size: 13px;
   color: #f87171;
   text-align: left;
 }
 
-.thread-auth-submit {
+.mailos-auth-submit {
   margin-top: 4px;
   width: 100%;
   height: 48px;
@@ -2009,16 +2009,16 @@
   transition: background 0.18s ease;
 }
 
-.thread-auth-submit:hover:not(:disabled) {
+.mailos-auth-submit:hover:not(:disabled) {
   background: #dedee3;
 }
 
-.thread-auth-submit:disabled {
+.mailos-auth-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.thread-auth-footer {
+.mailos-auth-footer {
   margin-top: 16px;
   width: 100%;
   padding: 16px 18px;
@@ -2033,71 +2033,71 @@
   transition: border-color 0.18s ease, background 0.18s ease;
 }
 
-.thread-auth-footer span {
+.mailos-auth-footer span {
   color: #f5f5f7;
 }
 
-.thread-auth-footer:hover {
+.mailos-auth-footer:hover {
   border-color: rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.02);
 }
 
-.thread-auth-input-placeholder,
-.thread-auth-google-placeholder,
-.thread-auth-footer-placeholder,
-.thread-auth-submit-placeholder {
+.mailos-auth-input-placeholder,
+.mailos-auth-google-placeholder,
+.mailos-auth-footer-placeholder,
+.mailos-auth-submit-placeholder {
   pointer-events: none;
 }
 
-.thread-auth-input-placeholder {
+.mailos-auth-input-placeholder {
   border-style: dashed;
   opacity: 0.35;
 }
 
-.thread-auth-google-placeholder {
+.mailos-auth-google-placeholder {
   opacity: 0.35;
 }
 
-.thread-auth-footer-placeholder {
+.mailos-auth-footer-placeholder {
   height: 52px;
   opacity: 0.35;
 }
 
-.thread-auth-submit-placeholder {
+.mailos-auth-submit-placeholder {
   opacity: 0.35;
 }
 
 @media (max-width: 768px) {
-  .thread-auth-screen-links {
+  .mailos-auth-screen-links {
     display: none;
   }
 
-  .thread-auth-screen-nav-inner {
+  .mailos-auth-screen-nav-inner {
     width: calc(100% - 24px);
     grid-template-columns: 1fr;
   }
 }
 
-.thread-check-email {
+.mailos-check-email {
   width: min(420px, 100%);
   text-align: center;
 }
 
-.thread-check-email h1 {
+.mailos-check-email h1 {
   margin: 16px 0 10px;
   font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
 
-.thread-check-email p {
+.mailos-check-email p {
   margin: 0;
-  color: var(--thread-muted);
+  color: var(--mailos-muted);
   font-size: 15px;
   line-height: 1.6;
 }
 
-.thread-check-email strong {
-  color: var(--thread-text);
+.mailos-check-email strong {
+  color: var(--mailos-text);
   font-weight: 500;
 }

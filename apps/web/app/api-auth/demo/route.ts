@@ -5,6 +5,7 @@ import https from "node:https";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { sanitizeRedirectPath } from "@repo/services/auth/safe-redirect";
+import { applyProxiedCookies, isHttpsRequest } from "~/lib/proxied-set-cookie";
 
 function getApiBase() {
   const url = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
@@ -78,7 +79,7 @@ function handleDemoUpstreamError(
   if (upstreamRes.status === 403) {
     return demoErrorRedirect(
       request,
-      "Demo login disabled on API. Set DEMO_LOGIN_ENABLED=true on thread-api-smoky and redeploy.",
+      "Demo login disabled on API. Set DEMO_LOGIN_ENABLED=true on mailos-api and redeploy.",
     );
   }
   return demoErrorRedirect(
@@ -87,79 +88,26 @@ function handleDemoUpstreamError(
   );
 }
 
-function parseSingleCookieHeader(headerStr: string): {
-  name: string;
-  value: string;
-  options: { path: string; httpOnly: boolean; sameSite: "lax"; maxAge?: number };
-} | null {
-  const parts = headerStr.split(";").map((p) => p.trim());
-  const cookiePair = parts[0];
-  if (!cookiePair) return null;
-  const eqIdx = cookiePair.indexOf("=");
-  if (eqIdx === -1) return null;
-  const name = cookiePair.substring(0, eqIdx).trim();
-  const value = cookiePair.substring(eqIdx + 1).trim();
-  if (!name || !value) return null;
-
-  let httpOnly = false;
-  let maxAge: number | undefined;
-
-  for (let i = 1; i < parts.length; i++) {
-    const p = parts[i];
-    if (!p) continue;
-    if (/^httponly$/i.test(p)) httpOnly = true;
-    if (/^max-age=/i.test(p)) {
-      const parsed = Number.parseInt(p.substring(8).trim(), 10);
-      if (!Number.isNaN(parsed)) maxAge = parsed;
-    }
-  }
-
-  return {
-    name,
-    value,
-    options: {
-      path: "/",
-      httpOnly,
-      sameSite: "lax",
-      ...(maxAge !== undefined ? { maxAge } : {}),
-    },
-  };
-}
-
-function normalizeCookieHeaders(rawSetCookie: string | string[] | undefined): string[] {
-  if (Array.isArray(rawSetCookie)) return rawSetCookie;
-  if (rawSetCookie) return [rawSetCookie];
-  return [];
-}
-
-function applySetCookieHeaders(
-  response: NextResponse,
-  rawSetCookie: string | string[] | undefined,
-): void {
-  const setCookieHeaders = normalizeCookieHeaders(rawSetCookie);
-
-  console.log("[DEMO ROUTE] Parsed setCookieHeaders:", setCookieHeaders);
-
-  for (const headerStr of setCookieHeaders) {
-    const parsed = parseSingleCookieHeader(headerStr);
-    if (parsed) {
-      response.cookies.set(parsed.name, parsed.value, parsed.options);
-    }
-  }
+function escapeHtmlAttribute(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }
 
 export async function GET(request: NextRequest) {
-  if ((process.env.DEMO_LOGIN_ENABLED ?? "true") !== "true") {
+  if (process.env.DEMO_LOGIN_ENABLED !== "true") {
     return demoErrorRedirect(request, "Demo login is not enabled.");
   }
 
   const nextPath = sanitizeRedirectPath(request.nextUrl.searchParams.get("next"));
+  const safeAttrPath = escapeHtmlAttribute(nextPath);
 
   try {
     const apiBase = getApiBase();
-    console.log("[DEMO ROUTE] Fetching demo sign-in at:", `${apiBase}/trpc/auth.demoSignIn`);
     const upstreamRes = await postJson(`${apiBase}/trpc/auth.demoSignIn`, 30000);
-    console.log("[DEMO ROUTE] upstreamRes status:", upstreamRes.status, "body:", upstreamRes.body);
 
     const errorRedirect = handleDemoUpstreamError(upstreamRes, request);
     if (errorRedirect) {
@@ -169,7 +117,7 @@ export async function GET(request: NextRequest) {
     const html = `<!DOCTYPE html>
 <html>
   <head>
-    <meta http-equiv="refresh" content="0;url=${nextPath}" />
+    <meta http-equiv="refresh" content="0;url=${safeAttrPath}" />
   </head>
   <body>
     <script>window.location.href = ${JSON.stringify(nextPath)};</script>
@@ -181,15 +129,15 @@ export async function GET(request: NextRequest) {
       headers: { "Content-Type": "text/html" },
     });
 
-    applySetCookieHeaders(response, upstreamRes.headers["set-cookie"]);
+    applyProxiedCookies(response, upstreamRes.headers, { isHttps: isHttpsRequest(request) });
 
     return response;
   } catch (error) {
     const detail = error instanceof Error ? error.message : "Network error";
-    console.error("[DEMO ROUTE] Demo login fetch failed:", error);
+    console.error("[DEMO ROUTE] Demo login fetch failed:", detail);
     return demoErrorRedirect(
       request,
-      `Demo login unavailable — cannot reach API (${detail}). Check API_INTERNAL_URL on thread-web.`,
+      `Demo login unavailable — cannot reach API (${detail}). Check API_INTERNAL_URL on mailos-web.`,
     );
   }
 }

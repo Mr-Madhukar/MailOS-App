@@ -1,9 +1,9 @@
 import Image from "next/image";
 
-export function ThreadLogoMark({ size = 28 }: Readonly<{ size?: number }>) {
+export function MailosLogoMark({ size = 28 }: Readonly<{ size?: number }>) {
   return (
     <Image
-      src="/thread-logo.svg"
+      src="/mailos-logo.svg"
       alt="MailOS"
       width={size}
       height={size}
@@ -17,13 +17,13 @@ const WORDMARK_LETTERS = ["M", "A", "I", "L", "O", "S"] as const;
 const FONT_SIZES = { sm: 12, md: 14, lg: 17 } as const;
 const GAPS = { sm: "0.28em", md: "0.34em", lg: "0.38em" } as const;
 
-export function ThreadWordmark({ size = "md" }: Readonly<{ size?: "sm" | "md" | "lg" }>) {
+export function MailosWordmark({ size = "md" }: Readonly<{ size?: "sm" | "md" | "lg" }>) {
   const fontSize = FONT_SIZES[size];
   const gap = GAPS[size];
 
   return (
     <span
-      className="thread-wordmark"
+      className="mailos-wordmark"
       style={{
         fontSize,
         fontWeight: 400,

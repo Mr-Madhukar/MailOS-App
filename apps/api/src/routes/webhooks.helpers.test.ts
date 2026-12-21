@@ -17,7 +17,7 @@ describe("webhook helpers", () => {
     const tenantId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
     const req = {
       header: (name: string) =>
-        name === "x-goog-channel-id" ? `thread-calendar-${tenantId}-1710000000000` : undefined,
+        name === "x-goog-channel-id" ? `mailos-calendar-${tenantId}-1710000000000` : undefined,
     } as Parameters<typeof tenantFromCalendarChannel>[0];
 
     expect(tenantFromCalendarChannel(req)).toBe(tenantId);

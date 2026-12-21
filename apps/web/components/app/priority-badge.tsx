@@ -30,10 +30,10 @@ export function PriorityBadge({ urgency, score, reason, category, rank, compact 
   const tooltip = getPriorityTooltip(reason, score);
 
   return (
-    <span className="thread-priority-badge-wrap" title={tooltip}>
-      {rank != null ? <span className="thread-priority-rank">#{rank}</span> : null}
+    <span className="mailos-priority-badge-wrap" title={tooltip}>
+      {rank != null ? <span className="mailos-priority-rank">#{rank}</span> : null}
       <span
-        className="thread-priority-badge"
+        className="mailos-priority-badge"
         data-tone={display.tone}
         style={{
           color: display.color,
@@ -44,12 +44,12 @@ export function PriorityBadge({ urgency, score, reason, category, rank, compact 
         {display.shortLabel}
       </span>
       {!compact && category ? (
-        <span className="thread-priority-category">{categoryLabel(category)}</span>
+        <span className="mailos-priority-category">{categoryLabel(category)}</span>
       ) : null}
     </span>
   );
 }
 
 export function PriorityReason({ reason }: Readonly<{ reason: string }>) {
-  return <p className="thread-priority-reason">{reason}</p>;
+  return <p className="mailos-priority-reason">{reason}</p>;
 }

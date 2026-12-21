@@ -30,7 +30,7 @@ const TAGS = ["Authentication"];
 const getPath = generatePath("/authentication");
 
 function isDemoLoginEnabled() {
-  return (process.env.DEMO_LOGIN_ENABLED ?? "true") === "true";
+  return process.env.DEMO_LOGIN_ENABLED === "true";
 }
 
 function getDemoCredentials() {
@@ -90,7 +90,7 @@ async function ensureDemoUserSeeded(email: string, password: string) {
       await db
         .insert(usersTable)
         .values({
-          fullName: "Thread Demo",
+          fullName: "MailOS Demo",
           email: email.toLowerCase().trim(),
           passwordHash,
           authProvider: "local",
@@ -210,26 +210,17 @@ export const authRouter = router({
     .input(zodUndefinedModel)
     .output(signInOutputSchema)
     .mutation(async ({ ctx }) => {
-      console.log("[DEBUG demoSignIn] 1. Started demoSignIn mutation");
       try {
         if (!isDemoLoginEnabled()) {
-          console.log("[DEBUG demoSignIn] Demo login disabled");
           throw new TRPCError({ code: "FORBIDDEN", message: "Demo login is not enabled." });
         }
         const { email, password } = getDemoCredentials();
-        console.log("[DEBUG demoSignIn] 2. Got credentials:", email);
         const { cacheDelete } = await import("@repo/services/cache/kv-store");
-        console.log("[DEBUG demoSignIn] 3. Imported kv-store");
         await cacheDelete(`auth_lock:${email.toLowerCase().trim()}`);
-        console.log("[DEBUG demoSignIn] 4. Deleted auth_lock key");
 
         await ensureDemoUserSeeded(email, password);
-        console.log("[DEBUG demoSignIn] 5. ensureDemoUserSeeded completed");
-        const res = await authService.signIn({ email, password }, ctx.res);
-        console.log("[DEBUG demoSignIn] 6. authService.signIn completed successfully");
-        return res;
+        return await authService.signIn({ email, password }, ctx.res);
       } catch (error) {
-        console.error("[DEBUG demoSignIn] ERROR caught in demoSignIn:", error);
         mapAuthError(error);
       }
     }),

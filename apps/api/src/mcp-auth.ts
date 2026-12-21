@@ -6,11 +6,12 @@ import { logger } from "@repo/logger";
 import { authService } from "@repo/trpc/server/services";
 
 /**
- * Resolves the Thread user id for MCP tool calls.
+ * Resolves the MailOS user id for MCP tool calls.
  *
  * Session cookies (web sign-in) always win.
- * Headless access requires THREAD_MCP_API_KEY bound to THREAD_MCP_USER_ID —
- * arbitrary X-Thread-User-Id impersonation is not allowed.
+ * Headless access requires MAILOS_MCP_API_KEY bound to MAILOS_MCP_USER_ID
+ * (legacy THREAD_MCP_* env vars also supported as fallback) —
+ * arbitrary X-Thread-User-Id / X-MailOS-User-Id impersonation is not allowed.
  */
 export async function resolveMcpUserId(req: Request): Promise<string | null> {
   const sessionUser = await authService.resolveSession(req);
@@ -19,8 +20,8 @@ export async function resolveMcpUserId(req: Request): Promise<string | null> {
     return sessionUser.id;
   }
 
-  const apiKey = process.env.THREAD_MCP_API_KEY?.trim();
-  const boundUserId = process.env.THREAD_MCP_USER_ID?.trim();
+  const apiKey = process.env.MAILOS_MCP_API_KEY?.trim() || process.env.THREAD_MCP_API_KEY?.trim();
+  const boundUserId = process.env.MAILOS_MCP_USER_ID?.trim() || process.env.THREAD_MCP_USER_ID?.trim();
   const authHeader = req.header("authorization");
   const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
 

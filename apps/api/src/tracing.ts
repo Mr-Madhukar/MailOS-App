@@ -18,7 +18,7 @@ let sdk: NodeSDK | undefined;
 
 export function initTracing() {
   const endpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT;
-  const serviceName = process.env.OTEL_SERVICE_NAME ?? "thread-api";
+  const serviceName = process.env.OTEL_SERVICE_NAME ?? "mailos-api";
 
   sdk = new NodeSDK({
     serviceName,

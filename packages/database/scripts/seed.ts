@@ -137,7 +137,7 @@ async function main() {
 
   const email = process.env.SEED_USER_EMAIL ?? "demo@mailos.dev";
   const password = process.env.SEED_DEMO_PASSWORD ?? "DemoPass123!";
-  const fullName = "Thread Demo";
+  const fullName = "MailOS Demo";
 
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();

@@ -7,8 +7,8 @@ export default function healthHandler(_req, res) {
     JSON.stringify({
       healthy: true,
       ready: false,
-      service: "thread-api",
-      message: "Thread API edge health — use /ready after cold start for DB check",
+      "service": "mailos-api",
+  "message": "MailOS API edge health — use /ready after cold start for DB check",
     }),
   );
 }

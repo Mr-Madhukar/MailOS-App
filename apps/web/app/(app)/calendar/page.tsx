@@ -156,7 +156,7 @@ function makeDemoEvents(): CalendarEventItem[] {
       summary: "Daily Brief standup",
       start: ev1Start.toISOString(),
       end: ev1End.toISOString(),
-      location: "Virtual · meet.google.com/thread-demo",
+      location: "Virtual · meet.google.com/mailos-demo",
       attendees: [
         { email: "demo@mailos.dev", displayName: "You", responseStatus: "accepted", organizer: true },
       ],
@@ -169,7 +169,7 @@ function makeDemoEvents(): CalendarEventItem[] {
       location: "Virtual · meet.google.com/demo",
       attendees: [
         { email: "judge@corsair.dev", displayName: "Judge", responseStatus: "accepted" },
-        { email: "demo@mailos.dev", displayName: "Thread Demo", responseStatus: "accepted", organizer: true },
+        { email: "demo@mailos.dev", displayName: "MailOS Demo", responseStatus: "accepted", organizer: true },
       ],
     },
     {
@@ -469,15 +469,15 @@ function CalendarToolbar({
 }>) {
   if (!isConnected && !isDemoUser) {
     return (
-      <div className="thread-app-banner">
-        <div className="thread-app-banner-icon">
+      <div className="mailos-app-banner">
+        <div className="mailos-app-banner-icon">
           <CalIcon size={18} />
         </div>
-        <div className="thread-app-banner-text">
+        <div className="mailos-app-banner-text">
           <h4>Calendar not connected</h4>
           <p>Connect Google Calendar via Corsair to see events and send invites in one step.</p>
         </div>
-        <a href={connectHref} className="thread-btn-accent">
+        <a href={connectHref} className="mailos-btn-accent">
           Connect
         </a>
       </div>
@@ -488,7 +488,7 @@ function CalendarToolbar({
     <>
       {isDemoUser && !isConnected ? (
         <div
-          className="thread-app-banner"
+          className="mailos-app-banner"
           style={{
             margin: "0 0 16px 0",
             padding: "10px 14px",
@@ -501,7 +501,7 @@ function CalendarToolbar({
           }}
         >
           <div
-            className="thread-app-banner-icon"
+            className="mailos-app-banner-icon"
             style={{
               padding: 4,
               width: 26,
@@ -515,7 +515,7 @@ function CalendarToolbar({
           >
             <CalIcon size={14} />
           </div>
-          <div className="thread-app-banner-text" style={{ flex: 1 }}>
+          <div className="mailos-app-banner-text" style={{ flex: 1 }}>
             <h4 style={{ fontSize: 13, margin: 0 }}>Demo calendar — AI quick-add</h4>
             <p style={{ fontSize: 11.5, margin: "2px 0 0", opacity: 0.8 }}>
               5 sample events · 3 AI quick-adds in demo · connect for live sync
@@ -523,19 +523,19 @@ function CalendarToolbar({
           </div>
           <a
             href={connectHref}
-            className="thread-btn-accent"
+            className="mailos-btn-accent"
             style={{ fontSize: 11, padding: "4px 10px", height: "auto", display: "inline-flex", alignItems: "center" }}
           >
             Connect Calendar
           </a>
         </div>
       ) : null}
-      <div className="thread-cal-toolbar">
+      <div className="mailos-cal-toolbar">
         <div>
-          <h3 className="thread-cal-toolbar-title">
+          <h3 className="mailos-cal-toolbar-title">
             {isDemoUser && !isConnected ? "Demo calendar preview" : "Your schedule"}
           </h3>
-          <p className="thread-cal-toolbar-copy">
+          <p className="mailos-cal-toolbar-copy">
             {isDemoUser && !isConnected
               ? "5 sample events · 3 demo calendar AI actions · connect Calendar for live sync"
               : "Live events from Google Calendar. Dashed blocks are queued — approve in Queue to publish."}
@@ -551,11 +551,11 @@ function CalendarToolbar({
                 height: 34,
                 padding: "0 10px",
                 borderRadius: 8,
-                border: "1px solid var(--thread-line)",
+                border: "1px solid var(--mailos-line)",
                 background: "rgba(255,255,255,0.025)",
               }}
             >
-              <Sparkles size={12} style={{ color: "var(--thread-dim)", flexShrink: 0 }} />
+              <Sparkles size={12} style={{ color: "var(--mailos-dim)", flexShrink: 0 }} />
               <input
                 type="text"
                 value={quickAddText}
@@ -565,7 +565,7 @@ function CalendarToolbar({
                   border: "none",
                   outline: "none",
                   background: "transparent",
-                  color: "var(--thread-text)",
+                  color: "var(--mailos-text)",
                   fontSize: 12,
                   width: 240,
                 }}
@@ -574,15 +574,15 @@ function CalendarToolbar({
             </div>
             <button
               type="submit"
-              className="thread-btn-ghost"
+              className="mailos-btn-ghost"
               style={{ fontSize: 12, padding: "6px 10px" }}
               disabled={!quickAddText.trim() || isQuickAddPending}
             >
-              {isQuickAddPending ? <Loader2 size={13} className="thread-spin" /> : <Plus size={13} />}
+              {isQuickAddPending ? <Loader2 size={13} className="mailos-spin" /> : <Plus size={13} />}
               {isQuickAddPending ? "Adding…" : "Add"}
             </button>
           </form>
-          <button type="button" className="thread-btn-accent" onClick={onNewInviteClick}>
+          <button type="button" className="mailos-btn-accent" onClick={onNewInviteClick}>
             <Plus size={14} />
             New invite
           </button>
@@ -618,10 +618,10 @@ function CalendarHead({
   onToggleDbSearch: () => void;
 }>) {
   return (
-    <div className="thread-cal-head">
+    <div className="mailos-cal-head">
       <button
         type="button"
-        className="thread-app-iconbtn"
+        className="mailos-app-iconbtn"
         aria-label={prevNextAriaLabel(viewMode, -1)}
         onClick={() => onNavigate(-1)}
       >
@@ -629,15 +629,15 @@ function CalendarHead({
       </button>
       <button
         type="button"
-        className="thread-app-iconbtn"
+        className="mailos-app-iconbtn"
         aria-label={prevNextAriaLabel(viewMode, 1)}
         onClick={() => onNavigate(1)}
       >
         <ChevronRight size={14} />
       </button>
-      <span className="thread-cal-period-label">{periodLabel}</span>
+      <span className="mailos-cal-period-label">{periodLabel}</span>
 
-      <div className="thread-cal-view-switch" role="tablist" aria-label="Calendar view">
+      <div className="mailos-cal-view-switch" role="tablist" aria-label="Calendar view">
         {(["day", "week", "month"] as const).map((mode) => (
           <button
             key={mode}
@@ -654,7 +654,7 @@ function CalendarHead({
 
       <button
         type="button"
-        className="thread-btn-ghost thread-cal-head-action"
+        className="mailos-btn-ghost mailos-cal-head-action"
         disabled={isFetching}
         onClick={onRefresh}
       >
@@ -662,12 +662,12 @@ function CalendarHead({
       </button>
       <button
         type="button"
-        className="thread-btn-ghost thread-cal-head-action"
+        className="mailos-btn-ghost mailos-cal-head-action"
         onClick={onTodayClick}
       >
         Today
       </button>
-      <div className="thread-cal-search">
+      <div className="mailos-cal-search">
         <input
           type="search"
           value={eventSearchInput}
@@ -677,7 +677,7 @@ function CalendarHead({
         />
         <button
           type="button"
-          className={`thread-inbox-db-toggle${dbSearchMode ? " thread-inbox-db-toggle--active" : ""}`}
+          className={`mailos-inbox-db-toggle${dbSearchMode ? " mailos-inbox-db-toggle--active" : ""}`}
           onClick={onToggleDbSearch}
           title="Toggle Corsair DB search (fast local cache)"
         >
@@ -704,7 +704,7 @@ function CalendarEventRow({
     <button
       key={event.id}
       type="button"
-      className="thread-cal-event"
+      className="mailos-cal-event"
       data-compact={compact ? "true" : undefined}
       data-selected={isSelected}
       data-pending={event.pending ? "true" : undefined}
@@ -712,13 +712,13 @@ function CalendarEventRow({
       data-pending-delete={event.pendingDelete ? "true" : undefined}
       onClick={onOpen}
     >
-      <span className="thread-cal-event-time">
+      <span className="mailos-cal-event-time">
         {prefix}
         {formatEventTime(event.start)}
       </span>
-      <span className="thread-cal-event-title">
+      <span className="mailos-cal-event-title">
         {event.isRecurring ? (
-          <Repeat size={10} className="thread-cal-event-recur" aria-label="Recurring" />
+          <Repeat size={10} className="mailos-cal-event-recur" aria-label="Recurring" />
         ) : null}
         {event.summary}
       </span>
@@ -752,12 +752,12 @@ function DayColumnBody({
   date: Date;
 }>) {
   if (!isConnected && !isDemoUser) {
-    return <div className="thread-cal-empty-note">Connect Calendar to sync</div>;
+    return <div className="mailos-cal-empty-note">Connect Calendar to sync</div>;
   }
 
   if (dayEvents.length === 0) {
     return (
-      <div className="thread-cal-empty-note">
+      <div className="mailos-cal-empty-note">
         {viewMode === "day" ? "Nothing scheduled — enjoy the free time." : "No events"}
       </div>
     );
@@ -777,7 +777,7 @@ function DayColumnBody({
       {hiddenCount > 0 ? (
         <button
           type="button"
-          className="thread-cal-more-btn"
+          className="mailos-cal-more-btn"
           onClick={() => onFocusDay(date)}
         >
           +{hiddenCount} more
@@ -811,16 +811,16 @@ function CalendarGrid({
   return (
     <>
       {viewMode === "month" ? (
-        <div className="thread-cal-month-head" aria-hidden="true">
+        <div className="mailos-cal-month-head" aria-hidden="true">
           {DOW.map((label) => (
-            <div key={label} className="thread-cal-month-dow">
+            <div key={label} className="mailos-cal-month-dow">
               {label}
             </div>
           ))}
         </div>
       ) : null}
 
-      <div className="thread-cal-grid" data-view={viewMode}>
+      <div className="mailos-cal-grid" data-view={viewMode}>
         {visibleDays.map(({ date, inMonth }) => {
           const key = localDayKey(date);
           const isToday = key === todayKey;
@@ -831,24 +831,24 @@ function CalendarGrid({
           return (
             <div
               key={key}
-              className="thread-cal-col"
+              className="mailos-cal-col"
               data-outside={viewMode === "month" && !inMonth ? "true" : undefined}
             >
               <button
                 type="button"
-                className="thread-cal-colhead"
+                className="mailos-cal-colhead"
                 data-today={isToday}
                 onClick={() => onFocusDay(date)}
                 title={`Open ${date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}`}
               >
                 {viewMode !== "month" ? (
-                  <div className="thread-cal-dow">{DOW[(date.getDay() + 6) % 7]}</div>
+                  <div className="mailos-cal-dow">{DOW[(date.getDay() + 6) % 7]}</div>
                 ) : null}
-                <div className="thread-cal-dom" data-today={isToday}>
+                <div className="mailos-cal-dom" data-today={isToday}>
                   {date.getDate()}
                 </div>
               </button>
-              <div className="thread-cal-body">
+              <div className="mailos-cal-body">
                 <DayColumnBody
                   isConnected={isConnected}
                   isDemoUser={isDemoUser}
@@ -918,9 +918,9 @@ function CalendarBody({
 
   return (
     <>
-      <div className="thread-cal-mobile-list">
+      <div className="mailos-cal-mobile-list">
         {mobileListEvents.length === 0 ? (
-          <div className="thread-cal-empty-note">
+          <div className="mailos-cal-empty-note">
             {EMPTY_PERIOD_NOTES[viewMode]}
           </div>
         ) : (
@@ -928,13 +928,13 @@ function CalendarBody({
             <button
               key={`mobile-${event.id}`}
               type="button"
-              className="thread-cal-mobile-item"
+              className="mailos-cal-mobile-item"
               onClick={() => onOpenEvent(event)}
             >
-              <span className="thread-cal-mobile-item-when">
+              <span className="mailos-cal-mobile-item-when">
                 {formatEventWhen(event.start, event.end)}
               </span>
-              <span className="thread-cal-mobile-item-title">{event.summary}</span>
+              <span className="mailos-cal-mobile-item-title">{event.summary}</span>
             </button>
           ))
         )}
@@ -1014,34 +1014,34 @@ function CreateEventModal({
       ref={dialogRef}
       open
       aria-modal="true"
-      className="thread-modal-backdrop"
+      className="mailos-modal-backdrop"
     >
-      <div className="thread-modal">
-        <div className="thread-modal-head">
+      <div className="mailos-modal">
+        <div className="mailos-modal-head">
           <h3>Send calendar invite</h3>
-          <button type="button" className="thread-app-iconbtn" onClick={onClose}>
+          <button type="button" className="mailos-app-iconbtn" onClick={onClose}>
             <X size={14} />
           </button>
         </div>
-        <form className="thread-modal-form" onSubmit={onSubmit}>
-          <label className="thread-set-label" htmlFor="event-summary">
+        <form className="mailos-modal-form" onSubmit={onSubmit}>
+          <label className="mailos-set-label" htmlFor="event-summary">
             Title
           </label>
           <input
             id="event-summary"
-            className="thread-set-input"
+            className="mailos-set-input"
             value={summary}
             onChange={(event) => setSummary(event.target.value)}
             placeholder="Product sync"
             required
           />
 
-          <label className="thread-set-label" htmlFor="event-attendee">
+          <label className="mailos-set-label" htmlFor="event-attendee">
             Guest email
           </label>
           <input
             id="event-attendee"
-            className="thread-set-input"
+            className="mailos-set-input"
             type="email"
             value={attendee}
             onChange={(event) => setAttendee(event.target.value)}
@@ -1054,18 +1054,18 @@ function CreateEventModal({
               type="checkbox"
               checked={isAllDay}
               onChange={(e) => setIsAllDay(e.target.checked)}
-              style={{ width: 14, height: 14, accentColor: "var(--thread-accent-bright, #60a5fa)" }}
+              style={{ width: 14, height: 14, accentColor: "var(--mailos-accent-bright, #60a5fa)" }}
             />
-            <span className="thread-set-label" style={{ marginBottom: 0 }}>All-day event</span>
+            <span className="mailos-set-label" style={{ marginBottom: 0 }}>All-day event</span>
           </label>
 
           {isAllDay ? (
-            <div className="thread-modal-row">
+            <div className="mailos-modal-row">
               <div>
-                <label className="thread-set-label" htmlFor="event-allday-start">Start date</label>
+                <label className="mailos-set-label" htmlFor="event-allday-start">Start date</label>
                 <input
                   id="event-allday-start"
-                  className="thread-set-input"
+                  className="mailos-set-input"
                   type="date"
                   value={allDayStart}
                   onChange={(e) => setAllDayStart(e.target.value)}
@@ -1073,10 +1073,10 @@ function CreateEventModal({
                 />
               </div>
               <div>
-                <label className="thread-set-label" htmlFor="event-allday-end">End date</label>
+                <label className="mailos-set-label" htmlFor="event-allday-end">End date</label>
                 <input
                   id="event-allday-end"
-                  className="thread-set-input"
+                  className="mailos-set-input"
                   type="date"
                   value={allDayEnd}
                   min={allDayStart}
@@ -1086,14 +1086,14 @@ function CreateEventModal({
               </div>
             </div>
           ) : (
-            <div className="thread-modal-row">
+            <div className="mailos-modal-row">
               <div>
-                <label className="thread-set-label" htmlFor="event-start">
+                <label className="mailos-set-label" htmlFor="event-start">
                   Starts
                 </label>
                 <input
                   id="event-start"
-                  className="thread-set-input"
+                  className="mailos-set-input"
                   type="datetime-local"
                   value={startAt}
                   onChange={(event) => setStartAt(event.target.value)}
@@ -1101,12 +1101,12 @@ function CreateEventModal({
                 />
               </div>
               <div>
-                <label className="thread-set-label" htmlFor="event-end">
+                <label className="mailos-set-label" htmlFor="event-end">
                   Ends
                 </label>
                 <input
                   id="event-end"
-                  className="thread-set-input"
+                  className="mailos-set-input"
                   type="datetime-local"
                   value={endAt}
                   onChange={(event) => {
@@ -1119,12 +1119,12 @@ function CreateEventModal({
             </div>
           )}
 
-          <label className="thread-set-label" htmlFor="event-recurrence">
+          <label className="mailos-set-label" htmlFor="event-recurrence">
             Repeat
           </label>
           <select
             id="event-recurrence"
-            className="thread-set-input"
+            className="mailos-set-input"
             value={recurrenceRule}
             onChange={(event) => setRecurrenceRule(event.target.value)}
           >
@@ -1137,12 +1137,12 @@ function CreateEventModal({
 
           {recurrenceRule === "custom" ? (
             <>
-              <label className="thread-set-label" htmlFor="event-custom-rrule">
+              <label className="mailos-set-label" htmlFor="event-custom-rrule">
                 Custom RRULE
               </label>
               <input
                 id="event-custom-rrule"
-                className="thread-set-input"
+                className="mailos-set-input"
                 value={customRrule}
                 onChange={(event) => setCustomRrule(event.target.value)}
                 placeholder="FREQ=WEEKLY;BYDAY=MO,WE,FR"
@@ -1151,13 +1151,13 @@ function CreateEventModal({
           ) : null}
 
           {conflicts.length > 0 ? (
-            <div className="thread-cal-conflict-warning">
-              <p className="thread-cal-conflict-title">
+            <div className="mailos-cal-conflict-warning">
+              <p className="mailos-cal-conflict-title">
                 ⚠ {conflicts.length} conflict{conflicts.length > 1 ? "s" : ""} detected
               </p>
-              <ul className="thread-cal-conflict-list">
+              <ul className="mailos-cal-conflict-list">
                 {conflicts.map((c) => (
-                  <li key={c.id} className="thread-cal-conflict-item">
+                  <li key={c.id} className="mailos-cal-conflict-item">
                     {c.summary}
                     {c.start
                       ? ` · ${new Date(c.start).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`
@@ -1168,11 +1168,11 @@ function CreateEventModal({
             </div>
           ) : null}
 
-          <div className="thread-modal-actions">
-            <button type="button" className="thread-btn-ghost" onClick={onClose}>
+          <div className="mailos-modal-actions">
+            <button type="button" className="mailos-btn-ghost" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="thread-btn-accent" disabled={isPending}>
+            <button type="submit" className="mailos-btn-accent" disabled={isPending}>
               <ListChecks size={14} />
               {isPending ? "Queuing…" : "Queue invite"}
             </button>
@@ -1186,21 +1186,21 @@ function CreateEventModal({
 function EventTags({ event }: Readonly<{ event: CalendarEventItem }>) {
   const attendeeCount = event.attendees?.length ?? 0;
   return (
-    <div className="thread-cal-event-tags">
+    <div className="mailos-cal-event-tags">
       {event.isRecurring ? (
-        <span className="thread-cal-event-tag">
+        <span className="mailos-cal-event-tag">
           <Repeat size={12} />
           Recurring series
         </span>
       ) : null}
       {attendeeCount > 0 ? (
-        <span className="thread-cal-event-tag">
+        <span className="mailos-cal-event-tag">
           <Users size={12} />
           {attendeeCount} guest{attendeeCount === 1 ? "" : "s"}
         </span>
       ) : null}
       {event.location ? (
-        <span className="thread-cal-event-tag">{event.location}</span>
+        <span className="mailos-cal-event-tag">{event.location}</span>
       ) : null}
     </div>
   );
@@ -1217,9 +1217,9 @@ function RecurringScopeSelector({
 }>) {
   if (!isRecurring) return null;
   return (
-    <div className="thread-cal-recurring-scope" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <span className="thread-set-label">Apply changes to</span>
-      <label className="thread-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+    <div className="mailos-cal-recurring-scope" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <span className="mailos-set-label">Apply changes to</span>
+      <label className="mailos-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
         <input
           type="radio"
           name="recurring-edit-scope"
@@ -1228,7 +1228,7 @@ function RecurringScopeSelector({
         />
         <span>This event only</span>
       </label>
-      <label className="thread-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+      <label className="mailos-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
         <input
           type="radio"
           name="recurring-edit-scope"
@@ -1237,7 +1237,7 @@ function RecurringScopeSelector({
         />
         <span>All events in the series</span>
       </label>
-      <label className="thread-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+      <label className="mailos-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
         <input
           type="radio"
           name="recurring-edit-scope"
@@ -1246,7 +1246,7 @@ function RecurringScopeSelector({
         />
         <span>This and following events</span>
       </label>
-      <p className="thread-cal-event-detail-copy" style={{ margin: 0 }}>
+      <p className="mailos-cal-event-detail-copy" style={{ margin: 0 }}>
         {RECURRING_SCOPE_DESCRIPTIONS[recurringEditScope] ?? RECURRING_SCOPE_DESCRIPTIONS.instance}
       </p>
     </div>
@@ -1260,17 +1260,17 @@ function EventAttendeesList({
 }>) {
   if (!attendees || attendees.length === 0) return null;
   return (
-    <ul className="thread-cal-attendee-list">
+    <ul className="mailos-cal-attendee-list">
       {attendees.map((attendee) => (
-        <li key={attendee.email} className="thread-cal-attendee-item">
-          <span className="thread-cal-attendee-name">
+        <li key={attendee.email} className="mailos-cal-attendee-item">
+          <span className="mailos-cal-attendee-name">
             {attendee.displayName || attendee.email}
             {attendee.organizer ? (
-              <span style={{ fontSize: 10.5, color: "var(--thread-dim)", marginLeft: 4 }}>(organizer)</span>
+              <span style={{ fontSize: 10.5, color: "var(--mailos-dim)", marginLeft: 4 }}>(organizer)</span>
             ) : null}
           </span>
           {attendee.responseStatus ? (
-            <span className="thread-rsvp-badge" data-status={attendee.responseStatus}>
+            <span className="mailos-rsvp-badge" data-status={attendee.responseStatus}>
               {RSVP_STATUS_LABELS[attendee.responseStatus as RsvpResponseStatus] ?? "Pending"}
             </span>
           ) : null}
@@ -1295,7 +1295,7 @@ function EventRsvpButtons({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 8 }}>
-      <span style={{ fontSize: 11, color: "var(--thread-muted)", fontFamily: "var(--thread-mono)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+      <span style={{ fontSize: 11, color: "var(--mailos-muted)", fontFamily: "var(--mailos-mono)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
         Your RSVP
       </span>
       <div style={{ display: "flex", gap: 6 }}>
@@ -1309,14 +1309,14 @@ function EventRsvpButtons({
             <button
               key={resp}
               type="button"
-              className="thread-btn-ghost"
+              className="mailos-btn-ghost"
               disabled={isRespondPending}
               data-active={isCurrent ? "true" : undefined}
               style={{
                 fontSize: 12,
                 padding: "5px 10px",
                 opacity: isCurrent ? 1 : 0.7,
-                border: isCurrent ? "1px solid var(--thread-accent-bright, #60a5fa)" : undefined,
+                border: isCurrent ? "1px solid var(--mailos-accent-bright, #60a5fa)" : undefined,
               }}
               onClick={() => onRsvp(resp)}
             >
@@ -1345,26 +1345,26 @@ function RescheduleInputs({
 }>) {
   const inputType = allDay ? "date" : "datetime-local";
   return (
-    <div className="thread-modal-row" style={{ marginTop: 8 }}>
+    <div className="mailos-modal-row" style={{ marginTop: 8 }}>
       <div>
-        <label className="thread-set-label" htmlFor="reschedule-start">
+        <label className="mailos-set-label" htmlFor="reschedule-start">
           New start
         </label>
         <input
           id="reschedule-start"
-          className="thread-set-input"
+          className="mailos-set-input"
           type={inputType}
           value={start}
           onChange={(event) => onStartChange(event.target.value)}
         />
       </div>
       <div>
-        <label className="thread-set-label" htmlFor="reschedule-end">
+        <label className="mailos-set-label" htmlFor="reschedule-end">
           New end
         </label>
         <input
           id="reschedule-end"
-          className="thread-set-input"
+          className="mailos-set-input"
           type={inputType}
           value={end}
           onChange={(event) => onEndChange(event.target.value)}
@@ -1421,19 +1421,19 @@ function EventDetailModal({
       ref={dialogRef}
       open
       aria-modal="true"
-      className="thread-modal-backdrop"
+      className="mailos-modal-backdrop"
     >
-      <div className="thread-modal thread-cal-event-modal">
-        <div className="thread-modal-head">
+      <div className="mailos-modal mailos-cal-event-modal">
+        <div className="mailos-modal-head">
           <h3>{selectedEvent.summary}</h3>
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             style={{
               fontSize: 12,
               padding: "5px 10px",
               marginLeft: "auto",
-              color: showPrep ? "var(--thread-accent)" : undefined,
+              color: showPrep ? "var(--mailos-accent)" : undefined,
             }}
             onClick={onTogglePrep}
           >
@@ -1442,7 +1442,7 @@ function EventDetailModal({
           </button>
           <button
             type="button"
-            className="thread-app-iconbtn"
+            className="mailos-app-iconbtn"
             disabled={eventBusy}
             onClick={onClose}
           >
@@ -1459,8 +1459,8 @@ function EventDetailModal({
             }}
           />
         ) : null}
-        <div className="thread-cal-event-detail">
-          <p className="thread-cal-event-when">
+        <div className="mailos-cal-event-detail">
+          <p className="mailos-cal-event-when">
             {formatEventWhen(selectedEvent.start, selectedEvent.end)}
           </p>
           <EventTags event={selectedEvent} />
@@ -1477,7 +1477,7 @@ function EventDetailModal({
             onRsvp={onRsvp}
           />
 
-          <ul className="thread-cal-event-actions-legend">
+          <ul className="mailos-cal-event-actions-legend">
             <li>
               <strong>Reschedule</strong> — queue new dates; nothing changes until you approve.
             </li>
@@ -1498,17 +1498,17 @@ function EventDetailModal({
               href={selectedEvent.htmlLink}
               target="_blank"
               rel="noreferrer"
-              className="thread-cal-event-open"
+              className="mailos-cal-event-open"
             >
               <ExternalLink size={13} />
               Open in Google Calendar
             </a>
           ) : null}
         </div>
-        <div className="thread-modal-actions">
+        <div className="mailos-modal-actions">
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             disabled={eventBusy}
             onClick={onReschedule}
           >
@@ -1517,7 +1517,7 @@ function EventDetailModal({
           </button>
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             disabled={eventBusy}
             onClick={onOpenCancelConfirm}
           >
@@ -1526,7 +1526,7 @@ function EventDetailModal({
           </button>
           <button
             type="button"
-            className="thread-btn-ghost thread-cal-event-delete"
+            className="mailos-btn-ghost mailos-cal-event-delete"
             disabled={eventBusy}
             onClick={onOpenDeleteConfirm}
           >
@@ -1576,23 +1576,23 @@ function EventRemovalConfirmModal({
       ref={dialogRef}
       open
       aria-modal="true"
-      className="thread-modal-backdrop thread-modal-backdrop--confirm"
+      className="mailos-modal-backdrop mailos-modal-backdrop--confirm"
     >
-      <div className="thread-modal thread-cal-delete-modal thread-cal-confirm-modal">
-        <div className="thread-modal-head">
+      <div className="mailos-modal mailos-cal-delete-modal mailos-cal-confirm-modal">
+        <div className="mailos-modal-head">
           <h3>{title}</h3>
           <button
             type="button"
-            className="thread-app-iconbtn"
+            className="mailos-app-iconbtn"
             disabled={isPending}
             onClick={onClose}
           >
             <X size={14} />
           </button>
         </div>
-        <div className="thread-cal-event-detail">
-          <p className="thread-cal-confirm-title">{selectedEvent.summary}</p>
-          <p className="thread-cal-event-detail-copy">
+        <div className="mailos-cal-event-detail">
+          <p className="mailos-cal-confirm-title">{selectedEvent.summary}</p>
+          <p className="mailos-cal-event-detail-copy">
             {description}
             {selectedEvent.isRecurring ? (
               <>
@@ -1602,9 +1602,9 @@ function EventRemovalConfirmModal({
             ) : null}
           </p>
           {selectedEvent.isRecurring ? (
-            <div className="thread-cal-recurring-scope" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <span className="thread-set-label">{scopeLabel}</span>
-              <label className="thread-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+            <div className="mailos-cal-recurring-scope" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <span className="mailos-set-label">{scopeLabel}</span>
+              <label className="mailos-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
                 <input
                   type="radio"
                   name={radioName}
@@ -1613,7 +1613,7 @@ function EventRemovalConfirmModal({
                 />
                 <span>This event only</span>
               </label>
-              <label className="thread-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+              <label className="mailos-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
                 <input
                   type="radio"
                   name={radioName}
@@ -1622,7 +1622,7 @@ function EventRemovalConfirmModal({
                 />
                 <span>All events in the series</span>
               </label>
-              <label className="thread-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+              <label className="mailos-cal-scope-option" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
                 <input
                   type="radio"
                   name={radioName}
@@ -1634,10 +1634,10 @@ function EventRemovalConfirmModal({
             </div>
           ) : null}
         </div>
-        <div className="thread-modal-actions">
+        <div className="mailos-modal-actions">
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             disabled={isPending}
             onClick={onClose}
           >
@@ -1645,7 +1645,7 @@ function EventRemovalConfirmModal({
           </button>
           <button
             type="button"
-            className="thread-btn-ghost thread-cal-event-delete"
+            className="mailos-btn-ghost mailos-cal-event-delete"
             disabled={isPending}
             onClick={onConfirm}
           >
@@ -1694,28 +1694,28 @@ function QueueActionModal({
       ref={dialogRef}
       open
       aria-modal="true"
-      className="thread-modal-backdrop thread-modal-backdrop--confirm"
+      className="mailos-modal-backdrop mailos-modal-backdrop--confirm"
     >
-      <div className="thread-modal thread-cal-confirm-modal">
-        <div className="thread-modal-head">
+      <div className="mailos-modal mailos-cal-confirm-modal">
+        <div className="mailos-modal-head">
           <h3>{title}</h3>
           <button
             type="button"
-            className="thread-app-iconbtn"
+            className="mailos-app-iconbtn"
             disabled={isBusy}
             onClick={onClose}
           >
             <X size={14} />
           </button>
         </div>
-        <div className="thread-cal-event-detail">
-          <p className="thread-cal-confirm-title">{queueAction.event.summary}</p>
-          <p className="thread-cal-event-detail-copy">{description}</p>
+        <div className="mailos-cal-event-detail">
+          <p className="mailos-cal-confirm-title">{queueAction.event.summary}</p>
+          <p className="mailos-cal-event-detail-copy">{description}</p>
         </div>
-        <div className="thread-modal-actions">
+        <div className="mailos-modal-actions">
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             disabled={isBusy}
             onClick={() => onDismiss(queueAction.item.id)}
           >
@@ -1723,7 +1723,7 @@ function QueueActionModal({
           </button>
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             disabled={isBusy}
             onClick={onOpenQueue}
           >
@@ -1798,13 +1798,13 @@ export default function CalendarPage() {
 
   const [customDemoEvents, setCustomDemoEvents] = useState<CalendarEventItem[]>(() => {
     if (typeof window === "undefined") return [];
-    const saved = localStorage.getItem("thread_demo_custom_events");
+    const saved = localStorage.getItem("mailos_demo_custom_events");
     return saved ? JSON.parse(saved) : makeDemoEvents();
   });
 
   useEffect(() => {
     if (isDemoUser && typeof window !== "undefined") {
-      localStorage.setItem("thread_demo_custom_events", JSON.stringify(customDemoEvents));
+      localStorage.setItem("mailos_demo_custom_events", JSON.stringify(customDemoEvents));
     }
   }, [customDemoEvents, isDemoUser]);
 
@@ -2145,7 +2145,7 @@ export default function CalendarPage() {
       queueInvite.mutate({
         calendar: {
           summary,
-          description: "Scheduled from Thread calendar.",
+          description: "Scheduled from MailOS calendar.",
           startDateTime,
           endDateTime,
           timeZone,
@@ -2286,7 +2286,7 @@ export default function CalendarPage() {
 
       {banner ? (
         <div
-          className="thread-inbox-banner"
+          className="mailos-inbox-banner"
           data-variant={banner.type}
           style={{ margin: "12px 0 0" }}
         >

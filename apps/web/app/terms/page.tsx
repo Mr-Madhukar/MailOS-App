@@ -8,13 +8,13 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="thread-privacy">
-      <Link href="/" className="thread-privacy-back">
+    <main className="mailos-privacy">
+      <Link href="/" className="mailos-privacy-back">
         ← Back to MailOS
       </Link>
 
-      <h1 className="thread-privacy-title">Terms of Service</h1>
-      <p className="thread-privacy-updated">Last updated: June 2026</p>
+      <h1 className="mailos-privacy-title">Terms of Service</h1>
+      <p className="mailos-privacy-updated">Last updated: June 2026</p>
 
       <Section title="1. Acceptance of Terms">
         By accessing or using MailOS (&quot;the app&quot;), you agree to be bound by these Terms of Service. If you do not agree to these terms, you may not use the app.
@@ -53,9 +53,9 @@ export default function TermsPage() {
 
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>) {
   return (
-    <section className="thread-privacy-section">
+    <section className="mailos-privacy-section">
       <h2>{title}</h2>
-      <div className="thread-privacy-body">{children}</div>
+      <div className="mailos-privacy-body">{children}</div>
     </section>
   );
 }

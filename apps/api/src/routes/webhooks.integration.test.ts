@@ -44,7 +44,7 @@ describe("Gmail webhook route", () => {
     const response = await request(app)
       .post("/webhooks/calendar")
       .set("x-corsair-webhook-secret", WEBHOOK_SECRET)
-      .set("x-goog-channel-id", `thread-calendar-${tenantId}-${Date.now()}`)
+      .set("x-goog-channel-id", `mailos-calendar-${tenantId}-${Date.now()}`)
       .send({});
 
     expect(response.status).toBe(200);

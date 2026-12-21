@@ -1,19 +1,19 @@
 
 .lp {
-  --lp-bg: var(--thread-bg, #000000);
-  --lp-surface: var(--thread-surface-raised, #0f0f10);
-  --lp-surface-sunken: var(--thread-surface, #050505);
-  --lp-ink: var(--thread-text, #f5f5f7);
-  --lp-ink-2: var(--thread-muted, #9ca3af);
-  --lp-ink-3: var(--thread-dim, #6b7280);
-  --lp-line: var(--thread-line, rgba(168,174,186,0.32));
-  --lp-line-strong: var(--thread-line-strong, rgba(192,198,210,0.45));
-  --lp-accent: var(--thread-accent, #3b82f6);
-  --lp-accent-bright: var(--thread-accent-bright, #60a5fa);
-  --lp-accent-wash: var(--thread-accent-soft, rgba(59,130,246,0.12));
+  --lp-bg: var(--mailos-bg, #000000);
+  --lp-surface: var(--mailos-surface-raised, #0f0f10);
+  --lp-surface-sunken: var(--mailos-surface, #050505);
+  --lp-ink: var(--mailos-text, #f5f5f7);
+  --lp-ink-2: var(--mailos-muted, #9ca3af);
+  --lp-ink-3: var(--mailos-dim, #6b7280);
+  --lp-line: var(--mailos-line, rgba(168,174,186,0.32));
+  --lp-line-strong: var(--mailos-line-strong, rgba(192,198,210,0.45));
+  --lp-accent: var(--mailos-accent, #3b82f6);
+  --lp-accent-bright: var(--mailos-accent-bright, #60a5fa);
+  --lp-accent-wash: var(--mailos-accent-soft, rgba(59,130,246,0.12));
   --lp-on-accent: #fff;
-  --lp-font: var(--thread-font);
-  --lp-mono: var(--thread-mono);
+  --lp-font: var(--mailos-font);
+  --lp-mono: var(--mailos-mono);
   --lp-ease: cubic-bezier(0.2, 0, 0, 1);
   --lp-shadow-rest: 0 1px 1px rgba(0,0,0,0.3);
   --lp-shadow-pop: 0 1px 2px rgba(0,0,0,0.4), 0 10px 34px rgba(0,0,0,0.55);

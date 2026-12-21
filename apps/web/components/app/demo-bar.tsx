@@ -43,19 +43,19 @@ export function DemoBar({ email }: Readonly<DemoBarProps>) {
   const allExhausted = FEATURE_LINKS.every(({ feature }) => limits[feature].isExhausted);
 
   return (
-    <output className="thread-demo-bar" aria-label="Demo workspace">
-      <div className="thread-demo-bar-main">
-        <FlaskConical size={13} className="thread-demo-bar-icon" aria-hidden />
-        <span className="thread-demo-bar-label">Demo limits</span>
-        <span className="thread-demo-bar-sep" aria-hidden />
-        <div className="thread-demo-bar-features">
+    <output className="mailos-demo-bar" aria-label="Demo workspace">
+      <div className="mailos-demo-bar-main">
+        <FlaskConical size={13} className="mailos-demo-bar-icon" aria-hidden />
+        <span className="mailos-demo-bar-label">Demo limits</span>
+        <span className="mailos-demo-bar-sep" aria-hidden />
+        <div className="mailos-demo-bar-features">
           {FEATURE_LINKS.map(({ feature, href, icon: Icon }) => {
             const state = limits[feature];
             return (
               <Link
                 key={feature}
                 href={href}
-                className="thread-demo-bar-feature"
+                className="mailos-demo-bar-feature"
                 data-state={getFeatureState(state.isExhausted, state.remaining)}
               >
                 <Icon size={11} />
@@ -65,17 +65,17 @@ export function DemoBar({ email }: Readonly<DemoBarProps>) {
           })}
         </div>
         {allExhausted ? (
-          <span className="thread-demo-bar-count" data-state="exhausted">
+          <span className="mailos-demo-bar-count" data-state="exhausted">
             All demo AI used
           </span>
         ) : null}
       </div>
-      <div className="thread-demo-bar-actions">
-        <Link href="/settings" className="thread-demo-bar-cta">
+      <div className="mailos-demo-bar-actions">
+        <Link href="/settings" className="mailos-demo-bar-cta">
           <Mail size={12} />
           Connect Gmail
         </Link>
-        <button type="button" className="thread-demo-bar-dismiss" aria-label="Dismiss" onClick={handleDismiss}>
+        <button type="button" className="mailos-demo-bar-dismiss" aria-label="Dismiss" onClick={handleDismiss}>
           <X size={12} />
         </button>
       </div>

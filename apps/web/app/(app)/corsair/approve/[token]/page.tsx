@@ -68,7 +68,7 @@ export default function CorsairApprovePage() {
         const res = await fetch(`/corsair/permissions/${encodeURIComponent(token)}/${action}`, {
           method: "POST",
           credentials: "include",
-          headers: { "x-thread-csrf": "1" },
+          headers: { "x-mailos-csrf": "1" },
         });
         let body: { error?: string } = {};
         try {

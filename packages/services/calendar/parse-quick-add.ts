@@ -10,7 +10,9 @@ export type ParsedQuickAdd = {
 
 const DEFAULT_TIME_ZONE =
   (typeof process !== "undefined" &&
-    (process.env?.THREAD_DEFAULT_TIMEZONE?.trim() || process.env?.TZ?.trim())) ||
+    (process.env?.MAILOS_DEFAULT_TIMEZONE?.trim() ||
+      process.env?.THREAD_DEFAULT_TIMEZONE?.trim() ||
+      process.env?.TZ?.trim())) ||
   "Asia/Kolkata";
 
 function parseClockToken(raw: string): { hour: number; minute: number } | null {

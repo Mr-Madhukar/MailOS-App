@@ -18,7 +18,7 @@ import { registerCorsairWebhookSync } from "../services/corsair-webhook-sync";
 
 const inboxService = new CorsairInboxService();
 const calendarService = new CorsairCalendarService();
-const webhookTracer = trace.getTracer("thread-webhooks");
+const webhookTracer = trace.getTracer("mailos-webhooks");
 
 export const webhooksRouter = Router();
 
@@ -71,12 +71,12 @@ export function decodePubSubData(body: unknown): { emailAddress?: string; histor
   }
 }
 
-/** Parse tenant id embedded in our Calendar channel id (`thread-calendar-{uuid}-{ts}`). */
+/** Parse tenant id embedded in our Calendar channel id (`mailos-calendar-{uuid}-{ts}` or legacy `thread-calendar-{uuid}-{ts}`). */
 export function tenantFromCalendarChannel(req: Request): string | null {
   const channelId = req.header("x-goog-channel-id")?.trim();
-  if (!channelId?.startsWith("thread-calendar-")) return null;
+  if (!channelId) return null;
   const match = channelId.match(
-    /^thread-calendar-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-\d+$/i,
+    /^(?:mailos|thread)-calendar-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-\d+$/i,
   );
   return match?.[1] ?? null;
 }

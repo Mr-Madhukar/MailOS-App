@@ -38,10 +38,6 @@ export const app = express();
 
 app.set("trust proxy", 1);
 
-app.get("/health", (_req: Request, res: Response) => {
-  res.status(200).json({ healthy: true, status: "ok" });
-});
-
 app.use(metricsMiddleware);
 
 app.use(
@@ -111,7 +107,11 @@ function requireTrustedOrigin(req: Request, res: Response, next: NextFunction) {
     return res.status(403).json({ error: "Missing request origin" });
   }
 
-  if (hasCookieAuth && req.headers["x-thread-csrf"] !== "1") {
+  if (
+    hasCookieAuth &&
+    req.headers["x-mailos-csrf"] !== "1" &&
+    req.headers["x-thread-csrf"] !== "1"
+  ) {
     return res.status(403).json({ error: "Missing CSRF header" });
   }
 
@@ -121,7 +121,7 @@ function requireTrustedOrigin(req: Request, res: Response, next: NextFunction) {
 function buildOpenApiDocument() {
   try {
     const document = generateOpenApiDocument(openApiRouter, {
-      title: "Thread API",
+      title: "MailOS API",
       version: "2.5.0",
       baseUrl: env.BASE_URL.concat("/api"),
     });
@@ -266,7 +266,7 @@ app.use(express.json({ limit: "256kb" }));
 
 app.get("/", (_req, res) => {
   return res.json({
-    message: "Thread API is up and running...",
+    message: "MailOS API is up and running...",
     mcp: `${env.BASE_URL}/mcp`,
     corsairMcp: `${env.BASE_URL}/mcp/corsair`,
     corsairManagement: `${env.BASE_URL}/api/corsair`,
@@ -283,7 +283,7 @@ app.get("/health", async (_req, res) => {
       await pingDatabase();
     }
     return res.json({
-      message: "Thread API is healthy",
+      message: "MailOS API is healthy",
       healthy: true,
       ...(checkDatabase ? { database: "ok" as const } : {}),
     });
@@ -292,7 +292,7 @@ app.get("/health", async (_req, res) => {
       message: error instanceof Error ? error.message : String(error),
     });
     return res.status(503).json({
-      message: "Thread API is unhealthy",
+      message: "MailOS API is unhealthy",
       healthy: false,
       database: "error",
     });
@@ -349,7 +349,7 @@ async function getScalarHandler() {
         theme: "purple",
         layout: "modern",
         metaData: {
-          title: "Thread API Reference",
+          title: "MailOS API Reference",
           description:
             "Corsair-powered Gmail & Calendar — REST, MCP (57 tools), webhooks, approval queue. Built for the Corsair Hackathon.",
         },

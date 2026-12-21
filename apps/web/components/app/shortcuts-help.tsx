@@ -24,7 +24,7 @@ export function ShortcutsHelp({ open, onCloseAction }: ShortcutsHelpProps) {
       open
       aria-modal="true"
       aria-label="Keyboard shortcuts"
-      className="thread-cmdk-overlay"
+      className="mailos-cmdk-overlay"
       onCancel={(e) => {
         e.preventDefault();
         onCloseAction();
@@ -32,7 +32,7 @@ export function ShortcutsHelp({ open, onCloseAction }: ShortcutsHelpProps) {
     >
       <button
         type="button"
-        className="thread-cmdk-backdrop-btn"
+        className="mailos-cmdk-backdrop-btn"
         aria-label="Close shortcuts"
         tabIndex={-1}
         onClick={onCloseAction}
@@ -44,20 +44,20 @@ export function ShortcutsHelp({ open, onCloseAction }: ShortcutsHelpProps) {
           cursor: "default",
         }}
       />
-      <div className="thread-cmdk" style={{ maxWidth: 420, position: "relative", zIndex: 1 }}>
-        <div className="thread-cmdk-input" style={{ borderBottom: "1px solid var(--thread-line)" }}>
+      <div className="mailos-cmdk" style={{ maxWidth: 420, position: "relative", zIndex: 1 }}>
+        <div className="mailos-cmdk-input" style={{ borderBottom: "1px solid var(--mailos-line)" }}>
           <span style={{ fontSize: 14, fontWeight: 600 }}>Keyboard shortcuts</span>
-          <span className="thread-app-kbd">?</span>
+          <span className="mailos-app-kbd">?</span>
         </div>
-        <div className="thread-cmdk-list" style={{ padding: "8px 0" }}>
+        <div className="mailos-cmdk-list" style={{ padding: "8px 0" }}>
           {SHORTCUTS.map((row) => (
             <div
               key={row.keys}
-              className="thread-cmdk-item"
+              className="mailos-cmdk-item"
               style={{ cursor: "default", justifyContent: "space-between" }}
             >
               <span>{row.action}</span>
-              <kbd className="thread-app-kbd">{row.keys}</kbd>
+              <kbd className="mailos-app-kbd">{row.keys}</kbd>
             </div>
           ))}
         </div>

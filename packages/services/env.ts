@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -34,7 +35,7 @@ function loadRootEnv() {
 loadRootEnv();
 
 const envSchema = z.object({
-  JWT_SECRET: z.string().min(16).default("1eee83f12d4ad0387532f6dc38689a9b7129eeb34a046e03f44c320cafe8965a"),
+  JWT_SECRET: z.string().min(16),
   JWT_REFRESH_SECRET: z.string().min(16).optional(),
   CLIENT_URL: z.string().default("http://localhost:3000"),
   NODE_ENV: z.enum(["development", "production", "prod", "test"]).default("development"),
@@ -45,7 +46,7 @@ const envSchema = z.object({
   GOOGLE_OAUTH_REDIRECT_URI: z.string().optional(),
   /** Brevo (recommended) ? transactional email to any recipient */
   BREVO_API_KEY: z.string().optional(),
-  /** e.g. Thread <noreply@yourdomain.com> — sender must be verified in Brevo */
+  /** e.g. MailOS <noreply@yourdomain.com> — sender must be verified in Brevo */
   EMAIL_FROM: z.string().optional(),
   EMAIL_SENDER_NAME: z.string().optional(),
   EMAIL_PROVIDER: z.literal("brevo").optional(),
@@ -57,7 +58,14 @@ function createEnv(env: NodeJS.ProcessEnv) {
   if (process.env.SKIP_ENV_VALIDATION === "true" || process.env.SKIP_ENV_VALIDATION === "1") {
     return envSchema.partial().parse(env) as unknown as z.infer<typeof envSchema>;
   }
-  const safeParseResult = envSchema.safeParse(env);
+  const normalized: NodeJS.ProcessEnv = { ...env };
+  const nodeEnv = String(normalized.NODE_ENV ?? "");
+  const isProd = nodeEnv === "production" || nodeEnv === "prod";
+  if (!normalized.JWT_SECRET?.trim() && !isProd) {
+    // Ephemeral dev/test fallback so local tests without .env never depend on a committed secret.
+    normalized.JWT_SECRET = crypto.randomBytes(32).toString("hex");
+  }
+  const safeParseResult = envSchema.safeParse(normalized);
   if (!safeParseResult.success) throw new Error(safeParseResult.error.message);
   return safeParseResult.data;
 }

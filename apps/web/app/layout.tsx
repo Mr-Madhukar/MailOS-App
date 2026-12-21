@@ -12,9 +12,9 @@ const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
 });
-const threadHero = localFont({
-  src: "./fonts/ThreadHero.ttf",
-  variable: "--font-thread-hero",
+const mailosHero = localFont({
+  src: "./fonts/MailosHero.ttf",
+  variable: "--font-mailos-hero",
   display: "swap",
 });
 
@@ -58,7 +58,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} ${threadHero.variable} bg-(--landing-bg) text-white antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} ${mailosHero.variable} bg-(--landing-bg) text-white antialiased`}
       >
         <GlobalProviders>{children}</GlobalProviders>
       </body>

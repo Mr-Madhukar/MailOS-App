@@ -28,7 +28,7 @@ function zigzagAnchors(
   const pad = 2;
 
   const source =
-    anchorPoint(fromEl, ".thread-flow-anchor--out", container) ??
+    anchorPoint(fromEl, ".mailos-flow-anchor--out", container) ??
     (goingRight
       ? {
           x: from.right - container.left,
@@ -40,7 +40,7 @@ function zigzagAnchors(
         });
 
   const target =
-    anchorPoint(toEl, ".thread-flow-anchor--in", container) ??
+    anchorPoint(toEl, ".mailos-flow-anchor--in", container) ??
     (goingRight
       ? {
           x: to.left + to.width * 0.14 - container.left,
@@ -121,10 +121,10 @@ export function FlowDottedConnectors({
   }, [cardRefs]);
 
   return (
-    <svg ref={svgRef} className="thread-flow-dotted-svg" aria-hidden>
+    <svg ref={svgRef} className="mailos-flow-dotted-svg" aria-hidden>
       <defs>
         <marker
-          id="thread-flow-arrow"
+          id="mailos-flow-arrow"
           viewBox="0 0 10 10"
           refX="8"
           refY="5"
@@ -132,7 +132,7 @@ export function FlowDottedConnectors({
           markerHeight="6"
           orient="auto"
         >
-          <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--thread-accent-bright)" />
+          <path d="M 1 1 L 9 5 L 1 9 Z" fill="var(--mailos-accent-bright)" />
         </marker>
       </defs>
       {paths.map((path, i) => (
@@ -140,11 +140,11 @@ export function FlowDottedConnectors({
           key={path.id}
           d={path.d}
           fill="none"
-          stroke="var(--thread-accent-bright)"
+          stroke="var(--mailos-accent-bright)"
           strokeWidth={1.5}
           strokeDasharray="6 5"
           strokeLinecap="round"
-          markerEnd={edgeVisible[i] ? "url(#thread-flow-arrow)" : undefined}
+          markerEnd={edgeVisible[i] ? "url(#mailos-flow-arrow)" : undefined}
           style={{
             strokeDashoffset: edgeVisible[i] ? 0 : path.length,
             opacity: edgeVisible[i] ? 0.7 : 0,

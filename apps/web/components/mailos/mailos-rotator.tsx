@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bot, Calendar, PenLine, Search, Sparkles, Zap } from "lucide-react";
-import { Reveal } from "./thread-reveal";
+import { Reveal } from "./mailos-reveal";
 
 type RotatorItem = {
   phrase: string;
@@ -16,7 +16,7 @@ type RotatorItem = {
 function Bar({ w, strong = false }: Readonly<{ w: number | string; strong?: boolean }>) {
   return (
     <span
-      className="thread-skel-bar"
+      className="mailos-skel-bar"
       style={{ width: w, opacity: strong ? 0.8 : undefined }}
     />
   );
@@ -24,9 +24,9 @@ function Bar({ w, strong = false }: Readonly<{ w: number | string; strong?: bool
 
 function PanelRow({ chip, chipTone, children }: Readonly<{ chip?: string; chipTone?: "hot" | "cool"; children: ReactNode }>) {
   return (
-    <div className="thread-rotator-row">
+    <div className="mailos-rotator-row">
       <div style={{ display: "flex", flexDirection: "column", gap: 7, flex: 1 }}>{children}</div>
-      {chip && <span className={`thread-rotator-chip thread-rotator-chip--${chipTone ?? "cool"}`}>{chip}</span>}
+      {chip && <span className={`mailos-rotator-chip mailos-rotator-chip--${chipTone ?? "cool"}`}>{chip}</span>}
     </div>
   );
 }
@@ -38,7 +38,7 @@ const ITEMS: RotatorItem[] = [
     desc: "An LLM ranks every thread so the urgent ones float to the top.",
     icon: <Sparkles size={13} />,
     panel: (
-      <div className="thread-rotator-stack">
+      <div className="mailos-rotator-stack">
         <PanelRow chip="High" chipTone="hot">
           <Bar w="72%" strong />
           <Bar w="46%" />
@@ -60,15 +60,15 @@ const ITEMS: RotatorItem[] = [
     desc: "Context-aware drafts queued for review — nothing sends itself.",
     icon: <PenLine size={13} />,
     panel: (
-      <div className="thread-rotator-stack">
-        <div className="thread-rotator-compose">
+      <div className="mailos-rotator-stack">
+        <div className="mailos-rotator-compose">
           <Bar w="84%" strong />
           <Bar w="92%" />
           <Bar w="64%" />
         </div>
-        <div className="thread-rotator-footrow">
-          <span className="thread-rotator-chip thread-rotator-chip--cool">Draft ready</span>
-          <span style={{ fontSize: 11, color: "var(--thread-dim)" }}>waiting for your approval</span>
+        <div className="mailos-rotator-footrow">
+          <span className="mailos-rotator-chip mailos-rotator-chip--cool">Draft ready</span>
+          <span style={{ fontSize: 11, color: "var(--mailos-dim)" }}>waiting for your approval</span>
         </div>
       </div>
     ),
@@ -79,15 +79,15 @@ const ITEMS: RotatorItem[] = [
     desc: "Turn any thread into an invite without leaving the inbox.",
     icon: <Calendar size={13} />,
     panel: (
-      <div className="thread-rotator-stack">
-        <div className="thread-rotator-invite">
+      <div className="mailos-rotator-stack">
+        <div className="mailos-rotator-invite">
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Calendar size={14} color="var(--thread-accent-bright)" />
+            <Calendar size={14} color="var(--mailos-accent-bright)" />
             <span style={{ fontSize: 12, fontWeight: 600 }}>30 min · next week</span>
           </div>
           <Bar w="58%" />
-          <div className="thread-rotator-footrow">
-            <span className="thread-rotator-chip thread-rotator-chip--cool">Approve &amp; send</span>
+          <div className="mailos-rotator-footrow">
+            <span className="mailos-rotator-chip mailos-rotator-chip--cool">Approve &amp; send</span>
           </div>
         </div>
       </div>
@@ -99,10 +99,10 @@ const ITEMS: RotatorItem[] = [
     desc: "Postgres-cached threads answer in under a second.",
     icon: <Search size={13} />,
     panel: (
-      <div className="thread-rotator-stack">
-        <div className="thread-rotator-search">
+      <div className="mailos-rotator-stack">
+        <div className="mailos-rotator-search">
           <Search size={12} style={{ opacity: 0.5 }} />
-          <span style={{ fontFamily: "var(--thread-mono)", fontSize: 11 }}>from:client deadline</span>
+          <span style={{ fontFamily: "var(--mailos-mono)", fontSize: 11 }}>from:client deadline</span>
         </div>
         <PanelRow chip="0.4s">
           <Bar w="68%" strong />
@@ -121,11 +121,11 @@ const ITEMS: RotatorItem[] = [
     desc: "Every inbox, queue and calendar action is documented at /docs for tools and agents.",
     icon: <Bot size={13} />,
     panel: (
-      <div className="thread-rotator-stack">
-        <div className="thread-rotator-bubble thread-rotator-bubble--user">
+      <div className="mailos-rotator-stack">
+        <div className="mailos-rotator-bubble mailos-rotator-bubble--user">
           &ldquo;Reply to this and find a slot Tuesday&rdquo;
         </div>
-        <div className="thread-rotator-bubble">
+        <div className="mailos-rotator-bubble">
           <Bot size={12} style={{ opacity: 0.6 }} />
           <span>2 actions queued — review to send</span>
         </div>
@@ -138,10 +138,10 @@ const ITEMS: RotatorItem[] = [
     desc: "Webhook receiver refreshes the mail cache and calendar range when Google pushes updates.",
     icon: <Zap size={13} />,
     panel: (
-      <div className="thread-rotator-stack thread-rotator-stack--log">
-        <div className="thread-rotator-log"><span>gmail.message.created</span><span className="thread-rotator-log-ok">cached</span></div>
-        <div className="thread-rotator-log"><span>calendar.event.updated</span><span className="thread-rotator-log-ok">synced</span></div>
-        <div className="thread-rotator-log" style={{ opacity: 0.45 }}><span>gmail.thread.updated</span><span>…</span></div>
+      <div className="mailos-rotator-stack mailos-rotator-stack--log">
+        <div className="mailos-rotator-log"><span>gmail.message.created</span><span className="mailos-rotator-log-ok">cached</span></div>
+        <div className="mailos-rotator-log"><span>calendar.event.updated</span><span className="mailos-rotator-log-ok">synced</span></div>
+        <div className="mailos-rotator-log" style={{ opacity: 0.45 }}><span>gmail.thread.updated</span><span>…</span></div>
       </div>
     ),
   },
@@ -149,7 +149,7 @@ const ITEMS: RotatorItem[] = [
 
 const INTERVAL_MS = 2400;
 
-export function ThreadRotator() {
+export function MailosRotator() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -167,52 +167,52 @@ export function ThreadRotator() {
   const item = ITEMS[active] ?? ITEMS[0]!;
 
   return (
-    <section className="thread-shell thread-section">
-      <div className="thread-frame thread-rotator" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <div className="thread-rotator-copy">
-          <h2 className="thread-h2" style={{ marginBottom: 22 }}>
+    <section className="mailos-shell mailos-section">
+      <div className="mailos-frame mailos-rotator" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="mailos-rotator-copy">
+          <h2 className="mailos-h2" style={{ marginBottom: 22 }}>
             What else can MailOS do?
           </h2>
 
-          <p className="thread-rotator-phrases">
+          <p className="mailos-rotator-phrases">
             {ITEMS.map((it, i) => (
               <button
                 key={it.phrase}
                 type="button"
-                className="thread-rotator-phrase"
+                className="mailos-rotator-phrase"
                 data-active={i === active}
                 onClick={() => setActive(i)}
               >
                 {it.phrase}
               </button>
             ))}
-            <span className="thread-rotator-phrase" data-active={false} style={{ cursor: "default" }}>
+            <span className="mailos-rotator-phrase" data-active={false} style={{ cursor: "default" }}>
               And much, much more.
             </span>
           </p>
 
-          <div className="thread-rotator-meta">
-            <span className="thread-rotator-badge">
+          <div className="mailos-rotator-meta">
+            <span className="mailos-rotator-badge">
               {item.icon}
               {item.label}
             </span>
-            <p style={{ marginTop: 10, fontSize: 13, lineHeight: 1.6, color: "var(--thread-muted)", maxWidth: 300 }}>
+            <p style={{ marginTop: 10, fontSize: 13, lineHeight: 1.6, color: "var(--mailos-muted)", maxWidth: 300 }}>
               {item.desc}
             </p>
           </div>
         </div>
 
         <Reveal>
-          <div className="thread-rotator-window">
-            <div className="thread-rotator-window-chrome">
-              <span className="thread-rotator-dot" />
-              <span className="thread-rotator-dot" />
-              <span className="thread-rotator-dot" />
-              <span style={{ marginLeft: "auto", fontFamily: "var(--thread-mono)", fontSize: 10, color: "var(--thread-dim)" }}>
+          <div className="mailos-rotator-window">
+            <div className="mailos-rotator-window-chrome">
+              <span className="mailos-rotator-dot" />
+              <span className="mailos-rotator-dot" />
+              <span className="mailos-rotator-dot" />
+              <span style={{ marginLeft: "auto", fontFamily: "var(--mailos-mono)", fontSize: 10, color: "var(--mailos-dim)" }}>
                 example
               </span>
             </div>
-            <div key={active} className="thread-rotator-panel">
+            <div key={active} className="mailos-rotator-panel">
               {item.panel}
             </div>
           </div>

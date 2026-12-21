@@ -4,7 +4,7 @@ import { demoLogin, skipUnlessDemoLogin } from "./helpers/auth";
 
 /**
  * Full approval workflow: compose → queue → approve.
- * Uses THREAD_E2E_MOCK_GMAIL so approve succeeds without live Gmail OAuth.
+ * Uses MAILOS_E2E_MOCK_GMAIL so approve succeeds without live Gmail OAuth.
  */
 test("compose → queue → approve email workflow", async ({ page }) => {
   skipUnlessDemoLogin(test);
@@ -15,7 +15,7 @@ test("compose → queue → approve email workflow", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "New message" })).toBeVisible({ timeout: 10_000 });
 
-  await page.locator("#compose-to").fill("workflow@thread.dev");
+  await page.locator("#compose-to").fill("workflow@mailos.dev");
   await page.locator("#compose-subject").fill(subject);
   await page.locator("#compose-body").fill("Automated E2E test — queued to send.");
 
@@ -28,14 +28,14 @@ test("compose → queue → approve email workflow", async ({ page }) => {
   await page.goto("/queue");
   await page.waitForURL(/\/queue/, { timeout: 10_000 });
 
-  const card = page.locator(".thread-queue-card").filter({ hasText: subject });
+  const card = page.locator(".mailos-queue-card").filter({ hasText: subject });
   await expect(card).toBeVisible({ timeout: 20_000 });
   await card.getByRole("button", { name: /Approve/i }).click();
 
   await expect(page.getByText("Approved and sent")).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("button", { name: "History" }).click();
-  const historyCard = page.locator(".thread-queue-card").filter({ hasText: subject });
+  const historyCard = page.locator(".mailos-queue-card").filter({ hasText: subject });
   await expect(historyCard.getByText("approved").first()).toBeVisible({ timeout: 10_000 });
 });
 
@@ -44,7 +44,7 @@ test("seeded pending item can be approved with mock Gmail", async ({ page }) => 
 
   await demoLogin(page, "/queue");
 
-  const seeded = page.locator(".thread-queue-card").filter({ hasText: "Welcome to Thread demo" }).first();
+  const seeded = page.locator(".mailos-queue-card").filter({ hasText: "Welcome to MailOS demo" }).first();
   await expect(seeded).toBeVisible({ timeout: 10_000 });
 
   await seeded.getByRole("button", { name: /Approve/i }).click();

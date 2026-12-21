@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ThreadAuthCard } from "./thread-auth-card";
-import { ThreadLogoMark, ThreadWordmark } from "./thread-logo";
+import { MailosAuthCard } from "./mailos-auth-card";
+import { MailosLogoMark, MailosWordmark } from "./mailos-logo";
 import "./mailos-auth.css";
 
 type AuthMode = "sign-in" | "sign-up";
@@ -34,18 +34,18 @@ export function MailosAuthScreen({
 
   const brand = onCloseAction ? (
     <button type="button" className="mailos-auth-brand" onClick={onCloseAction}>
-      <ThreadLogoMark size={24} />
-      <ThreadWordmark size="sm" />
+      <MailosLogoMark size={24} />
+      <MailosWordmark size="sm" />
     </button>
   ) : (
     <Link href="/" className="mailos-auth-brand">
-      <ThreadLogoMark size={24} />
-      <ThreadWordmark size="sm" />
+      <MailosLogoMark size={24} />
+      <MailosWordmark size="sm" />
     </Link>
   );
 
   return (
-    <div className="thread-page mailos-auth-screen" suppressHydrationWarning>
+    <div className="mailos-page mailos-auth-screen" suppressHydrationWarning>
       {/* Ambient glow */}
       <div className="mailos-auth-glow" aria-hidden="true" />
 
@@ -62,7 +62,7 @@ export function MailosAuthScreen({
       </header>
 
       <main className="mailos-auth-main">
-        <ThreadAuthCard
+        <MailosAuthCard
           mode={mode}
           onModeChangeAction={setMode}
           errorMessage={errorMessage}

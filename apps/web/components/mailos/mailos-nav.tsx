@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { GithubIcon, ThreadLogoMark, ThreadWordmark } from "./thread-logo";
-import { useThreadAuth } from "./thread-auth-provider";
-import { useThreadUser } from "~/components/app/use-thread-user";
+import { GithubIcon, MailosLogoMark, MailosWordmark } from "./mailos-logo";
+import { useMailosAuth } from "./mailos-auth-provider";
+import { useMailosUser } from "~/components/app/use-mailos-user";
 
 const NAV = [
   { label: "How it works", href: "#how" },
@@ -15,9 +15,9 @@ const NAV = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export function ThreadNav() {
-  const { openAuth } = useThreadAuth();
-  const { user, isLoading } = useThreadUser();
+export function MailosNav() {
+  const { openAuth } = useMailosAuth();
+  const { user, isLoading } = useMailosUser();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -36,45 +36,45 @@ export function ThreadNav() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="thread-nav">
-      <div className="thread-nav-inner">
+    <header className="mailos-nav">
+      <div className="mailos-nav-inner">
         <Link
           href="/"
-          className="thread-nav-brand"
+          className="mailos-nav-brand"
           onClick={closeMenu}
         >
-          <ThreadLogoMark size={26} />
-          <ThreadWordmark size="sm" />
+          <MailosLogoMark size={26} />
+          <MailosWordmark size="sm" />
         </Link>
 
-        <nav className="thread-nav-links" aria-label="Primary">
+        <nav className="mailos-nav-links" aria-label="Primary">
           {NAV.map((item) => (
-            <a key={item.label} href={item.href} className="thread-nav-link">
+            <a key={item.label} href={item.href} className="mailos-nav-link">
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="thread-nav-actions">
+        <div className="mailos-nav-actions">
           <a
             href="https://github.com"
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub"
-            className="thread-nav-icon-btn"
+            className="mailos-nav-icon-btn"
           >
             <GithubIcon size={15} />
           </a>
           {user ? (
-            <Link href="/inbox" className="thread-btn-accent thread-nav-cta" onClick={closeMenu}>
-              <span className="thread-nav-cta-text">Open MailOS</span>
+            <Link href="/inbox" className="mailos-btn-accent mailos-nav-cta" onClick={closeMenu}>
+              <span className="mailos-nav-cta-text">Open MailOS</span>
               <ArrowRight size={15} />
             </Link>
           ) : (
             <>
               <button
                 type="button"
-                className="thread-btn-ghost thread-nav-login"
+                className="mailos-btn-ghost mailos-nav-login"
                 onClick={() => {
                   closeMenu();
                   openAuth("sign-in");
@@ -85,19 +85,19 @@ export function ThreadNav() {
               </button>
               <button
                 type="button"
-                className="thread-btn-accent thread-nav-cta"
+                className="mailos-btn-accent mailos-nav-cta"
                 onClick={() => {
                   closeMenu();
                   openAuth("sign-in");
                 }}
               >
-                <span className="thread-nav-cta-text">Connect Gmail</span>
+                <span className="mailos-nav-cta-text">Connect Gmail</span>
               </button>
             </>
           )}
           <button
             type="button"
-            className="thread-nav-menu-btn"
+            className="mailos-nav-menu-btn"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
@@ -111,32 +111,32 @@ export function ThreadNav() {
         <>
           <button
             type="button"
-            className="thread-nav-mobile-backdrop"
+            className="mailos-nav-mobile-backdrop"
             aria-label="Close menu"
             onClick={closeMenu}
           />
-          <nav className="thread-nav-mobile-panel" aria-label="Mobile">
+          <nav className="mailos-nav-mobile-panel" aria-label="Mobile">
             {NAV.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
-                className="thread-nav-mobile-link"
+                className="mailos-nav-mobile-link"
                 onClick={closeMenu}
               >
                 {item.label}
               </a>
             ))}
-            <a href="/privacy" className="thread-nav-mobile-link" onClick={closeMenu}>
+            <a href="/privacy" className="mailos-nav-mobile-link" onClick={closeMenu}>
               Privacy Policy
             </a>
             {user ? (
-              <Link href="/inbox" className="thread-btn-accent" onClick={closeMenu}>
+              <Link href="/inbox" className="mailos-btn-accent" onClick={closeMenu}>
                 Open MailOS
               </Link>
             ) : (
               <button
                 type="button"
-                className="thread-btn-accent"
+                className="mailos-btn-accent"
                 onClick={() => {
                   closeMenu();
                   openAuth("sign-in");

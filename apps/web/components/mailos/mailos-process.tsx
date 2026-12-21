@@ -10,8 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { Inbox, Send, ShieldCheck, Sparkles } from "lucide-react";
-import { InViewAnnotation } from "./thread-reveal";
-import { FlowDottedConnectors } from "./thread-flow-connectors";
+import { InViewAnnotation } from "./mailos-reveal";
+import { FlowDottedConnectors } from "./mailos-flow-connectors";
 
 const STEPS = [
   {
@@ -56,7 +56,7 @@ function useStageInView() {
   return { ref, visible };
 }
 
-export function ThreadProcess() {
+export function MailosProcess() {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [boxVisible, setBoxVisible] = useState<boolean[]>(() => STEPS.map(() => false));
   const [edgeVisible, setEdgeVisible] = useState<boolean[]>(() =>
@@ -89,34 +89,34 @@ export function ThreadProcess() {
   }, []);
 
   return (
-    <section id="how" className="thread-shell thread-section">
-      <div className="thread-frame">
-        <div className="thread-process-head" ref={headRef}>
-          <div className="thread-flow-reveal" data-visible={headVisible}>
-            <span className="thread-eyebrow">How it works</span>
-            <h2 className="thread-h2" style={{ marginTop: 16 }}>
+    <section id="how" className="mailos-shell mailos-section">
+      <div className="mailos-frame">
+        <div className="mailos-process-head" ref={headRef}>
+          <div className="mailos-flow-reveal" data-visible={headVisible}>
+            <span className="mailos-eyebrow">How it works</span>
+            <h2 className="mailos-h2" style={{ marginTop: 16 }}>
               From inbox to invite in{" "}
               <InViewAnnotation type="underline" delay={350}>
                 four steps
               </InViewAnnotation>
             </h2>
-            <p className="thread-lede" style={{ maxWidth: 520 }}>
+            <p className="mailos-lede" style={{ maxWidth: 520 }}>
               Scroll — each box appears one by one, connected right → down → left → down.
             </p>
 
-            <div className="thread-process-rail" role="tablist" aria-label="Process steps">
+            <div className="mailos-process-rail" role="tablist" aria-label="Process steps">
               {STEPS.map((step, i) => (
                 <button
                   key={step.title}
                   type="button"
                   role="tab"
                   aria-selected={boxVisible[i] ?? false}
-                  className="thread-process-pill"
+                  className="mailos-process-pill"
                   data-active={boxVisible[i] ?? false}
                   onClick={() => jumpToStep(i)}
                 >
-                  <span className="thread-process-pill-dot" data-active={boxVisible[i] ?? false} />
-                  <span style={{ fontFamily: "var(--thread-mono)", fontSize: 10, letterSpacing: "0.08em" }}>
+                  <span className="mailos-process-pill-dot" data-active={boxVisible[i] ?? false} />
+                  <span style={{ fontFamily: "var(--mailos-mono)", fontSize: 10, letterSpacing: "0.08em" }}>
                     0{i + 1}
                   </span>
                   {step.title}
@@ -126,7 +126,7 @@ export function ThreadProcess() {
           </div>
         </div>
 
-        <div className="thread-flow-scroll">
+        <div className="mailos-flow-scroll">
           <FlowDottedConnectors
             cardRefs={cardRefs}
             edgeVisible={edgeVisible.map((edge, i) => edge && (boxVisible[i] ?? false))}
@@ -138,7 +138,7 @@ export function ThreadProcess() {
             return (
               <Fragment key={step.title}>
                 <StageWatcher onChange={(v) => syncBox(i, v)}>
-                  <div className={`thread-flow-row thread-flow-row--${align}`}>
+                  <div className={`mailos-flow-row mailos-flow-row--${align}`}>
                     <FlowStepCard
                       ref={(el) => {
                         cardRefs.current[i] = el;
@@ -157,7 +157,7 @@ export function ThreadProcess() {
 
                 {i < STEPS.length - 1 && (
                   <StageWatcher onChange={(v) => syncEdge(i, v)}>
-                    <div className="thread-flow-edge-stage" aria-hidden />
+                    <div className="mailos-flow-edge-stage" aria-hidden />
                   </StageWatcher>
                 )}
               </Fragment>
@@ -165,20 +165,20 @@ export function ThreadProcess() {
           })}
         </div>
 
-        <div className="thread-process-foot" ref={footRef}>
-          <div className="thread-flow-reveal" data-visible={footVisible}>
+        <div className="mailos-process-foot" ref={footRef}>
+          <div className="mailos-flow-reveal" data-visible={footVisible}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <span
                 style={{
                   width: 7,
                   height: 7,
                   borderRadius: "50%",
-                  background: "var(--thread-accent-bright)",
-                  boxShadow: "0 0 10px var(--thread-accent-glow)",
+                  background: "var(--mailos-accent-bright)",
+                  boxShadow: "0 0 10px var(--mailos-accent-glow)",
                 }}
               />
               Every step runs through{" "}
-              <strong style={{ color: "var(--thread-text)", fontWeight: 600 }}>Corsair + OpenAPI</strong> — the
+              <strong style={{ color: "var(--mailos-text)", fontWeight: 600 }}>Corsair + OpenAPI</strong> — the
               same queue endpoints external tools can call.
             </span>
           </div>
@@ -219,20 +219,20 @@ const FlowStepCard = forwardRef<
   }
 >(function FlowStepCard({ align, index, isLast, visible, icon, num, title, desc }, ref) {
   return (
-    <div className="thread-flow-reveal" data-visible={visible}>
+    <div className="mailos-flow-reveal" data-visible={visible}>
       <div
         ref={ref}
-        className={`thread-flow-step thread-flow-step--${align}`}
+        className={`mailos-flow-step mailos-flow-step--${align}`}
         data-connect={align}
       >
-        {!isLast && <span className="thread-flow-anchor thread-flow-anchor--out" aria-hidden />}
-        {index > 0 && <span className="thread-flow-anchor thread-flow-anchor--in" aria-hidden />}
+        {!isLast && <span className="mailos-flow-anchor mailos-flow-anchor--out" aria-hidden />}
+        {index > 0 && <span className="mailos-flow-anchor mailos-flow-anchor--in" aria-hidden />}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span className="thread-flow-icon">{icon}</span>
-          <span className="thread-flow-num">{num}</span>
+          <span className="mailos-flow-icon">{icon}</span>
+          <span className="mailos-flow-num">{num}</span>
         </div>
-        <div className="thread-flow-title">{title}</div>
-        <div className="thread-flow-desc">{desc}</div>
+        <div className="mailos-flow-title">{title}</div>
+        <div className="mailos-flow-desc">{desc}</div>
       </div>
     </div>
   );

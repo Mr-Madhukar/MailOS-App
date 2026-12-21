@@ -75,7 +75,7 @@ const composeInputSchema = z.object({
 });
 
 function assertDirectSendAllowed() {
-  if (process.env.THREAD_ALLOW_DIRECT_SEND?.trim() !== "true") {
+  if ((process.env.MAILOS_ALLOW_DIRECT_SEND ?? process.env.THREAD_ALLOW_DIRECT_SEND)?.trim() !== "true") {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Direct send is disabled. Add the action to the approval queue instead.",

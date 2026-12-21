@@ -121,23 +121,23 @@ export async function snapshotMerged(): Promise<{ routes: RouteSnapshot[]; count
 /** Prometheus-compatible plaintext format. */
 export function toPrometheusText(): string {
   const { routes: snaps, counters: ctrs } = snapshot();
-  const lines: string[] = ["# Thread API metrics\n"];
+  const lines: string[] = ["# MailOS API metrics\n"];
 
   for (const s of snaps) {
     const label = `route="${s.route}"`;
     lines.push(
-      `thread_requests_total{${label}} ${s.requests}`,
-      `thread_requests_ok{${label}} ${s.ok}`,
-      `thread_requests_error{${label}} ${s.clientError + s.serverError}`,
-      `thread_latency_p50_ms{${label}} ${s.p50Ms}`,
-      `thread_latency_p95_ms{${label}} ${s.p95Ms}`,
-      `thread_latency_p99_ms{${label}} ${s.p99Ms}`,
+      `mailos_requests_total{${label}} ${s.requests}`,
+      `mailos_requests_ok{${label}} ${s.ok}`,
+      `mailos_requests_error{${label}} ${s.clientError + s.serverError}`,
+      `mailos_latency_p50_ms{${label}} ${s.p50Ms}`,
+      `mailos_latency_p95_ms{${label}} ${s.p95Ms}`,
+      `mailos_latency_p99_ms{${label}} ${s.p99Ms}`,
     );
   }
 
   lines.push("");
   for (const [k, v] of Object.entries(ctrs)) {
-    lines.push(`thread_counter{name="${k}"} ${v}`);
+    lines.push(`mailos_counter{name="${k}"} ${v}`);
   }
 
   return lines.join("\n");

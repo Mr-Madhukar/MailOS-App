@@ -54,7 +54,7 @@ function ThreadPickerItems({
   readonly onCloseAction: () => void;
 }) {
   if (threads.length === 0) {
-    return <li className="thread-agent-context-picker-empty">No threads found</li>;
+    return <li className="mailos-agent-context-picker-empty">No threads found</li>;
   }
   return (
     <>
@@ -62,7 +62,7 @@ function ThreadPickerItems({
         <li key={thread.id}>
           <button
             type="button"
-            className="thread-agent-context-picker-item"
+            className="mailos-agent-context-picker-item"
             disabled={disabled}
             onClick={() => {
               onSelectAction({
@@ -75,7 +75,7 @@ function ThreadPickerItems({
             }}
           >
             <Mail size={13} />
-            <span className="thread-agent-context-picker-item-main">
+            <span className="mailos-agent-context-picker-item-main">
               <strong>{thread.subject?.trim() || "(no subject)"}</strong>
               <span>{thread.fromName || thread.from || "Unknown sender"}</span>
             </span>
@@ -98,7 +98,7 @@ function EventPickerItems({
   readonly onCloseAction: () => void;
 }) {
   if (events.length === 0) {
-    return <li className="thread-agent-context-picker-empty">No events found</li>;
+    return <li className="mailos-agent-context-picker-empty">No events found</li>;
   }
   return (
     <>
@@ -106,7 +106,7 @@ function EventPickerItems({
         <li key={event.id}>
           <button
             type="button"
-            className="thread-agent-context-picker-item"
+            className="mailos-agent-context-picker-item"
             disabled={disabled}
             onClick={() => {
               onSelectAction({
@@ -119,7 +119,7 @@ function EventPickerItems({
             }}
           >
             <Calendar size={13} />
-            <span className="thread-agent-context-picker-item-main">
+            <span className="mailos-agent-context-picker-item-main">
               <strong>{event.summary?.trim() || "(no title)"}</strong>
               <span>{event.start ? new Date(event.start).toLocaleString() : "No start time"}</span>
             </span>
@@ -165,22 +165,22 @@ export function AgentContextPicker({
   return (
     <dialog
       open
-      className="thread-agent-context-picker"
+      className="mailos-agent-context-picker"
       aria-label="Attach context"
       onCancel={(e) => {
         e.preventDefault();
         onCloseAction();
       }}
     >
-      <div className="thread-agent-context-picker-head">
+      <div className="mailos-agent-context-picker-head">
         <Paperclip size={14} />
         <span>Attach context</span>
-        <button type="button" className="thread-agent-context-picker-close" onClick={onCloseAction}>
+        <button type="button" className="mailos-agent-context-picker-close" onClick={onCloseAction}>
           Close
         </button>
       </div>
 
-      <div className="thread-agent-context-picker-tabs" role="tablist">
+      <div className="mailos-agent-context-picker-tabs" role="tablist">
         <button
           type="button"
           role="tab"
@@ -203,7 +203,7 @@ export function AgentContextPicker({
         </button>
       </div>
 
-      <div className="thread-agent-context-picker-search">
+      <div className="mailos-agent-context-picker-search">
         <Search size={13} />
         <input
           type="search"
@@ -214,10 +214,10 @@ export function AgentContextPicker({
         />
       </div>
 
-      <ul className="thread-agent-context-picker-list">
+      <ul className="mailos-agent-context-picker-list">
         {loading && (
-          <li className="thread-agent-context-picker-empty">
-            <Loader2 size={14} className="thread-spin" />
+          <li className="mailos-agent-context-picker-empty">
+            <Loader2 size={14} className="mailos-spin" />
             Loading…
           </li>
         )}

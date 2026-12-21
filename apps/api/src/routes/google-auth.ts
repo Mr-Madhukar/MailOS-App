@@ -37,7 +37,7 @@ googleAuthRouter.get("/google", (req, res) => {
 
     const authUrl = generateGoogleAuthUrl(state);
 
-    res.cookie("thread_oauth_state", nonce, {
+    res.cookie("mailos_oauth_state", nonce, {
       httpOnly: true,
       sameSite: "lax",
       secure: env.NODE_ENV === "production" || env.NODE_ENV === "prod",
@@ -128,8 +128,8 @@ googleAuthRouter.get("/google/callback", async (req, res) => {
   }
 
   const oauthState = decodeOAuthState(state);
-  const expectedNonce = req.cookies?.thread_oauth_state as string | undefined;
-  res.clearCookie("thread_oauth_state", {
+  const expectedNonce = req.cookies?.mailos_oauth_state as string | undefined;
+  res.clearCookie("mailos_oauth_state", {
     httpOnly: true,
     sameSite: "lax",
     secure: env.NODE_ENV === "production" || env.NODE_ENV === "prod",

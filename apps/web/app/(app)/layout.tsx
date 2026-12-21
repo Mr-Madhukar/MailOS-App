@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import "~/components/thread/thread.css";
-import "~/components/app/thread-app.css";
-import { ThreadAppShell } from "~/components/app/thread-app-shell";
+import "~/components/mailos/thread.css";
+import "~/components/app/mailos-app.css";
+import { MailosAppShell } from "~/components/app/mailos-app-shell";
 
 export default function AppLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <ThreadAppShell>{children}</ThreadAppShell>;
+  return <MailosAppShell>{children}</MailosAppShell>;
 }

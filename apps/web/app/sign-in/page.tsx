@@ -3,8 +3,8 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
-import "~/components/thread/thread.css";
-import { MailosAuthScreen } from "~/components/thread/mailos-auth-screen";
+import "~/components/mailos/thread.css";
+import { MailosAuthScreen } from "~/components/mailos/mailos-auth-screen";
 
 function SignInContent() {
   const searchParams = useSearchParams();

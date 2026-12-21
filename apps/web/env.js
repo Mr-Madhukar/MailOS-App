@@ -1,18 +1,15 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
-const DEFAULT_JWT_SECRET = "1eee83f12d4ad0387532f6dc38689a9b7129eeb34a046e03f44c320cafe8965a";
-
 export const env = createEnv({
   /**
    * Specify your server-side environment variables schema here. This way you can ensure the app
    * isn't built with invalid env vars.
    */
   server: {
-    /** Required by apps/web/proxy.ts for session verification (must match Railway API). */
-    JWT_SECRET: z.string().min(16).default(DEFAULT_JWT_SECRET),
+    JWT_SECRET: z.string().min(16).optional(),
     JWT_REFRESH_SECRET: z.string().min(16).optional(),
-    API_INTERNAL_URL: z.string().url().optional(),
+    API_INTERNAL_URL: z.url().optional(),
     DEMO_LOGIN_ENABLED: z.enum(["true", "false"]).optional(),
     DEMO_USER_EMAIL: z.string().optional(),
     DEMO_USER_PASSWORD: z.string().optional(),
@@ -20,7 +17,7 @@ export const env = createEnv({
     SEED_DEMO_PASSWORD: z.string().optional(),
     GOOGLE_OAUTH_CLIENT_ID: z.string().optional(),
     GOOGLE_OAUTH_CLIENT_SECRET: z.string().optional(),
-    GOOGLE_OAUTH_REDIRECT_URI: z.string().url().optional(),
+    GOOGLE_OAUTH_REDIRECT_URI: z.url().optional(),
   },
 
   /**
@@ -45,7 +42,7 @@ export const env = createEnv({
    * middlewares) or client-side so we need to destruct manually.
    */
   runtimeEnv: {
-    JWT_SECRET: process.env.JWT_SECRET || DEFAULT_JWT_SECRET,
+    JWT_SECRET: process.env.JWT_SECRET,
     JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
     API_INTERNAL_URL: process.env.API_INTERNAL_URL,
     DEMO_LOGIN_ENABLED: process.env.DEMO_LOGIN_ENABLED,

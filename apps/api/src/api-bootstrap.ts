@@ -41,7 +41,7 @@ async function bootstrapDatabaseMigrations(serverless: boolean): Promise<void> {
 async function bootstrapInboxService(): Promise<void> {
   try {
     const inbox = new CorsairInboxService();
-    if (process.env.THREAD_E2E_MOCK_GMAIL === "true") {
+    if ((process.env.MAILOS_E2E_MOCK_GMAIL ?? process.env.THREAD_E2E_MOCK_GMAIL) === "true") {
       const { createE2eMockInboxService } = await import("./services/inbox-e2e-mock");
       registerInboxService(createE2eMockInboxService(inbox));
       logger.info("Inbox: E2E mock Gmail enabled");

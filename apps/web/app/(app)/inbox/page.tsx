@@ -303,7 +303,7 @@ function loadSnoozedIdsFromStorage(): Set<string> {
     return new Set();
   }
   try {
-    const raw = localStorage.getItem("thread-snoozed");
+    const raw = localStorage.getItem("mailos-snoozed");
     if (!raw) {
       return new Set();
     }
@@ -311,7 +311,7 @@ function loadSnoozedIdsFromStorage(): Set<string> {
     const now = Date.now();
     const still = entries.filter((e) => e.until > now);
     if (still.length !== entries.length) {
-      localStorage.setItem("thread-snoozed", JSON.stringify(still));
+      localStorage.setItem("mailos-snoozed", JSON.stringify(still));
     }
     return new Set(still.map((e) => e.id));
   } catch {
@@ -321,11 +321,11 @@ function loadSnoozedIdsFromStorage(): Set<string> {
 
 function persistSnoozedThread(threadId: string, until: number): void {
   try {
-    const raw = localStorage.getItem("thread-snoozed");
+    const raw = localStorage.getItem("mailos-snoozed");
     const existing: Array<{ id: string; until: number }> = raw ? JSON.parse(raw) : [];
     const filtered = existing.filter((e) => e.id !== threadId);
     filtered.push({ id: threadId, until });
-    localStorage.setItem("thread-snoozed", JSON.stringify(filtered));
+    localStorage.setItem("mailos-snoozed", JSON.stringify(filtered));
   } catch {
     // Ignore storage write issues
   }
@@ -333,9 +333,9 @@ function persistSnoozedThread(threadId: string, until: number): void {
 
 function removeSnoozedThread(threadId: string): void {
   try {
-    const raw = localStorage.getItem("thread-snoozed");
+    const raw = localStorage.getItem("mailos-snoozed");
     const existing: Array<{ id: string; until: number }> = raw ? JSON.parse(raw) : [];
-    localStorage.setItem("thread-snoozed", JSON.stringify(existing.filter((e) => e.id !== threadId)));
+    localStorage.setItem("mailos-snoozed", JSON.stringify(existing.filter((e) => e.id !== threadId)));
   } catch {
     // Ignore storage write issues
   }
@@ -506,24 +506,24 @@ function InboxBulkBar({
 }>) {
   if (bulkSelectedCount > 0) {
     return (
-      <div className="thread-inbox-bulk-bar">
-        <span className="thread-inbox-bulk-count">{bulkSelectedCount} selected</span>
-        <button type="button" className="thread-inbox-bulk-action" onClick={onArchive}>
+      <div className="mailos-inbox-bulk-bar">
+        <span className="mailos-inbox-bulk-count">{bulkSelectedCount} selected</span>
+        <button type="button" className="mailos-inbox-bulk-action" onClick={onArchive}>
           <Archive size={11} /> Archive
         </button>
-        <button type="button" className="thread-inbox-bulk-action" onClick={onMarkRead}>
+        <button type="button" className="mailos-inbox-bulk-action" onClick={onMarkRead}>
           <Mail size={11} /> Mark read
         </button>
-        <button type="button" className="thread-inbox-bulk-action" onClick={onStar}>
+        <button type="button" className="mailos-inbox-bulk-action" onClick={onStar}>
           <Star size={11} /> Star
         </button>
-        <button type="button" className="thread-inbox-bulk-action" onClick={onSnooze}>
+        <button type="button" className="mailos-inbox-bulk-action" onClick={onSnooze}>
           <BellOff size={11} /> Snooze
         </button>
-        <button type="button" className="thread-inbox-bulk-action" onClick={onTrash}>
+        <button type="button" className="mailos-inbox-bulk-action" onClick={onTrash}>
           <Trash2 size={11} /> Trash
         </button>
-        <button type="button" className="thread-inbox-bulk-action thread-inbox-bulk-action--cancel" onClick={onCancel}>
+        <button type="button" className="mailos-inbox-bulk-action mailos-inbox-bulk-action--cancel" onClick={onCancel}>
           <X size={11} /> Cancel
         </button>
       </div>
@@ -531,9 +531,9 @@ function InboxBulkBar({
   }
 
   return (
-    <div className="thread-inbox-bulk-bar">
-      <span className="thread-inbox-bulk-count" style={{ color: "var(--thread-dim)" }}>Select threads…</span>
-      <button type="button" className="thread-inbox-bulk-action thread-inbox-bulk-action--cancel" onClick={onCancel}>
+    <div className="mailos-inbox-bulk-bar">
+      <span className="mailos-inbox-bulk-count" style={{ color: "var(--mailos-dim)" }}>Select threads…</span>
+      <button type="button" className="mailos-inbox-bulk-action mailos-inbox-bulk-action--cancel" onClick={onCancel}>
         <X size={11} /> Cancel
       </button>
     </div>
@@ -551,23 +551,23 @@ function PrioritySummaryBanner({
 }>) {
   if (isPending) {
     return (
-      <span className="thread-priority-summary-loading">
-        <Loader2 size={13} className="thread-spin" />
+      <span className="mailos-priority-summary-loading">
+        <Loader2 size={13} className="mailos-spin" />
         Analyzing inbox…
       </span>
     );
   }
   if (priorityAnalysis) {
     return (
-      <span className="thread-priority-summary-head">
-        <Sparkles size={12} style={{ color: "var(--thread-accent-bright)", flexShrink: 0 }} />
+      <span className="mailos-priority-summary-head">
+        <Sparkles size={12} style={{ color: "var(--mailos-accent-bright)", flexShrink: 0 }} />
         <span>{formatPrioritySummary(priorityAnalysis.summary)}</span>
       </span>
     );
   }
   if (!aiReady) {
     return (
-      <span className="thread-priority-summary-meta">
+      <span className="mailos-priority-summary-meta">
         Priority needs OPENAI_API_KEY or OPENROUTER_API_KEY in server env.
       </span>
     );
@@ -612,18 +612,18 @@ function DraftsList({
         title="Couldn't load drafts"
         message={errorMessage}
         onRetry={onRetry}
-        className="thread-empty-inbox"
+        className="mailos-empty-inbox"
       />
     );
   }
   if (drafts.length === 0) {
     return (
-      <div className="thread-empty-inbox" style={{ marginTop: 8 }}>
+      <div className="mailos-empty-inbox" style={{ marginTop: 8 }}>
         <FileText size={20} style={{ opacity: 0.35 }} />
-        <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--thread-muted)" }}>
+        <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--mailos-muted)" }}>
           No drafts
         </p>
-        <p style={{ marginTop: 6, fontSize: 12, color: "var(--thread-dim)" }}>
+        <p style={{ marginTop: 6, fontSize: 12, color: "var(--mailos-dim)" }}>
           Queue a draft from any thread — approve it to save into Gmail.
         </p>
       </div>
@@ -632,10 +632,10 @@ function DraftsList({
   return (
     <>
       {drafts.map((draft) => (
-        <div key={draft.id} className="thread-inbox-row" style={{ display: "block", padding: 0 }}>
+        <div key={draft.id} className="mailos-inbox-row" style={{ display: "block", padding: 0 }}>
           <button
             type="button"
-            className="thread-inbox-row"
+            className="mailos-inbox-row"
             style={{ width: "100%", border: "none", background: "transparent" }}
             data-active={Boolean(draft.threadId) && selectedId === draft.threadId}
             onClick={() => {
@@ -644,21 +644,21 @@ function DraftsList({
               }
             }}
           >
-            <span className="thread-inbox-row-line">
-              <span className="thread-inbox-row-sender">
+            <span className="mailos-inbox-row-line">
+              <span className="mailos-inbox-row-sender">
                 {draft.to ? `To ${draft.to}` : "Draft"}
               </span>
-              <span className="thread-inbox-row-date">{formatListDate(draft.updatedAt)}</span>
+              <span className="mailos-inbox-row-date">{formatListDate(draft.updatedAt)}</span>
             </span>
-            <span className="thread-inbox-row-subject">
+            <span className="mailos-inbox-row-subject">
               {draft.subject?.trim() || "(no subject)"}
             </span>
-            <span className="thread-inbox-row-snippet">{draft.snippet}</span>
+            <span className="mailos-inbox-row-snippet">{draft.snippet}</span>
           </button>
           <div style={{ display: "flex", gap: 6, padding: "0 12px 10px" }}>
             <button
               type="button"
-              className="thread-btn-ghost"
+              className="mailos-btn-ghost"
               style={{ fontSize: 11, padding: "4px 8px" }}
               onClick={() => onEditInCompose(draft)}
             >
@@ -666,7 +666,7 @@ function DraftsList({
             </button>
             <button
               type="button"
-              className="thread-btn-accent"
+              className="mailos-btn-accent"
               style={{ fontSize: 11, padding: "4px 10px" }}
               disabled={isSending}
               onClick={() => onSendDraft(draft.id)}
@@ -677,7 +677,7 @@ function DraftsList({
             {draft.threadId ? (
               <button
                 type="button"
-                className="thread-btn-ghost"
+                className="mailos-btn-ghost"
                 style={{ fontSize: 11, padding: "4px 8px" }}
                 onClick={() => onSelectDraftThread(draft.threadId!)}
               >
@@ -703,13 +703,13 @@ function LoadMoreButton({
   return (
     <button
       type="button"
-      className="thread-inbox-loadmore"
+      className="mailos-inbox-loadmore"
       onClick={onLoadMore}
       disabled={isFetchingMore}
     >
       {isFetchingMore ? (
         <>
-          <Loader2 size={13} className="thread-spin" /> Loading…
+          <Loader2 size={13} className="mailos-spin" /> Loading…
         </>
       ) : (
         label
@@ -733,9 +733,9 @@ function InboxListFooter({
 }>) {
   if (isRefreshing) {
     return (
-      <div className="thread-inbox-list-footer">
-        <div className="thread-inbox-sync-dot">
-          <Loader2 size={11} className="thread-spin" />
+      <div className="mailos-inbox-list-footer">
+        <div className="mailos-inbox-sync-dot">
+          <Loader2 size={11} className="mailos-spin" />
           <span>Syncing…</span>
         </div>
       </div>
@@ -743,7 +743,7 @@ function InboxListFooter({
   }
   if (nextPageToken) {
     return (
-      <div className="thread-inbox-list-footer">
+      <div className="mailos-inbox-list-footer">
         <LoadMoreButton
           isFetchingMore={isFetchingMore}
           onLoadMore={onLoadMore}
@@ -753,8 +753,8 @@ function InboxListFooter({
     );
   }
   return (
-    <div className="thread-inbox-list-footer">
-      <p className="thread-inbox-list-footer-hint">
+    <div className="mailos-inbox-list-footer">
+      <p className="mailos-inbox-list-footer-hint">
         All caught up · {count} shown{count >= PAGE_SIZE ? " (scroll list above)" : ""}
       </p>
     </div>
@@ -771,7 +771,7 @@ function DraftsListFooter({
   onLoadMore: () => void;
 }>) {
   return (
-    <div className="thread-inbox-list-footer">
+    <div className="mailos-inbox-list-footer">
       {nextPageToken ? (
         <LoadMoreButton
           isFetchingMore={isFetchingMore}
@@ -779,7 +779,7 @@ function DraftsListFooter({
           label="Load more drafts"
         />
       ) : (
-        <p className="thread-inbox-list-footer-hint">All drafts loaded</p>
+        <p className="mailos-inbox-list-footer-hint">All drafts loaded</p>
       )}
     </div>
   );
@@ -819,7 +819,7 @@ function AiThreadSummaryContent({
     return (
       <button
         type="button"
-        className="thread-btn-ghost"
+        className="mailos-btn-ghost"
         style={{ fontSize: 12 }}
         disabled={isDemoUser && mailDemoState.isExhausted}
         onClick={onEnableDemoSummarize}
@@ -831,8 +831,8 @@ function AiThreadSummaryContent({
   }
   if (isLoading) {
     return (
-      <div className="thread-smart-reply-loading">
-        <Sparkles size={11} style={{ color: "var(--thread-accent)" }} className="thread-spin" />
+      <div className="mailos-smart-reply-loading">
+        <Sparkles size={11} style={{ color: "var(--mailos-accent)" }} className="mailos-spin" />
         <span>Summarizing thread…</span>
       </div>
     );
@@ -840,30 +840,30 @@ function AiThreadSummaryContent({
   if (isError) {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        <p className="thread-smart-reply-label" style={{ color: "#f87171", margin: 0 }}>Summary failed</p>
-        <button type="button" onClick={onRetry} style={{ fontSize: 11, color: "var(--thread-accent)", background: "none", border: "none", cursor: "pointer", padding: 0 }}>Retry</button>
+        <p className="mailos-smart-reply-label" style={{ color: "#f87171", margin: 0 }}>Summary failed</p>
+        <button type="button" onClick={onRetry} style={{ fontSize: 11, color: "var(--mailos-accent)", background: "none", border: "none", cursor: "pointer", padding: 0 }}>Retry</button>
       </div>
     );
   }
   if (data) {
     return (
       <>
-        <p className="thread-smart-reply-label" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-          <Sparkles size={11} style={{ color: "var(--thread-accent)" }} />
+        <p className="mailos-smart-reply-label" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+          <Sparkles size={11} style={{ color: "var(--mailos-accent)" }} />
           AI Summary
           {data.sentiment && data.sentiment !== "neutral" ? (
-            <span className={`thread-ai-sentiment thread-ai-sentiment--${getSentimentModifier(data.sentiment)}`}>
+            <span className={`mailos-ai-sentiment mailos-ai-sentiment--${getSentimentModifier(data.sentiment)}`}>
               {data.sentiment}
             </span>
           ) : null}
         </p>
-        <p className="thread-ai-summary-text">
+        <p className="mailos-ai-summary-text">
           {data.summary}
         </p>
         {data.actionItems?.length ? (
-          <div className="thread-ai-action-list">
+          <div className="mailos-ai-action-list">
             {data.actionItems.slice(0, 3).map((item) => (
-              <span key={item.action} className="thread-ai-action-chip">
+              <span key={item.action} className="mailos-ai-action-chip">
                 ✓ {item.action}
               </span>
             ))}
@@ -886,8 +886,8 @@ function SmartRepliesContent({
 }>) {
   if (isLoading) {
     return (
-      <div className="thread-smart-reply-loading">
-        <Loader2 size={11} className="thread-spin" />
+      <div className="mailos-smart-reply-loading">
+        <Loader2 size={11} className="mailos-spin" />
         <span>Generating reply suggestions…</span>
       </div>
     );
@@ -895,16 +895,16 @@ function SmartRepliesContent({
   if (suggestions?.length) {
     return (
       <>
-        <p className="thread-smart-reply-label">
+        <p className="mailos-smart-reply-label">
           <Sparkles size={11} />
           Smart replies — click to use
         </p>
-        <div className="thread-smart-reply-chips">
+        <div className="mailos-smart-reply-chips">
           {suggestions.map((s) => (
             <button
               key={s.label}
               type="button"
-              className="thread-smart-reply-chip"
+              className="mailos-smart-reply-chip"
               onClick={() => onPickSuggestion(s)}
               title={s.body}
             >
@@ -956,46 +956,46 @@ function ScheduleMeetingDialog({
   }
 
   return (
-    <dialog ref={dialogRef} open aria-modal="true" className="thread-modal-backdrop">
-      <div className="thread-modal">
-        <div className="thread-modal-head">
+    <dialog ref={dialogRef} open aria-modal="true" className="mailos-modal-backdrop">
+      <div className="mailos-modal">
+        <div className="mailos-modal-head">
           <h3>Schedule meeting from thread</h3>
-          <button type="button" className="thread-app-iconbtn" onClick={onClose}>
+          <button type="button" className="mailos-app-iconbtn" onClick={onClose}>
             <X size={14} />
           </button>
         </div>
-        <form className="thread-modal-form" onSubmit={onSubmit}>
-          <label className="thread-set-label" htmlFor="meeting-title">
+        <form className="mailos-modal-form" onSubmit={onSubmit}>
+          <label className="mailos-set-label" htmlFor="meeting-title">
             Meeting title
           </label>
           <input
             id="meeting-title"
-            className="thread-set-input"
+            className="mailos-set-input"
             value={meetingTitle}
             onChange={(event) => setMeetingTitle(event.target.value)}
             required
           />
 
-          <label className="thread-set-label" htmlFor="meeting-guest">
+          <label className="mailos-set-label" htmlFor="meeting-guest">
             Guest
           </label>
           <input
             id="meeting-guest"
-            className="thread-set-input"
+            className="mailos-set-input"
             type="email"
             value={replyTo}
             onChange={(event) => setReplyTo(event.target.value)}
             required
           />
 
-          <div className="thread-modal-row">
+          <div className="mailos-modal-row">
             <div>
-              <label className="thread-set-label" htmlFor="meeting-start">
+              <label className="mailos-set-label" htmlFor="meeting-start">
                 Starts
               </label>
               <input
                 id="meeting-start"
-                className="thread-set-input"
+                className="mailos-set-input"
                 type="datetime-local"
                 value={meetingStart}
                 onChange={(event) => setMeetingStart(event.target.value)}
@@ -1003,12 +1003,12 @@ function ScheduleMeetingDialog({
               />
             </div>
             <div>
-              <label className="thread-set-label" htmlFor="meeting-end">
+              <label className="mailos-set-label" htmlFor="meeting-end">
                 Ends
               </label>
               <input
                 id="meeting-end"
-                className="thread-set-input"
+                className="mailos-set-input"
                 type="datetime-local"
                 value={meetingEnd}
                 onChange={(event) => setMeetingEnd(event.target.value)}
@@ -1017,28 +1017,28 @@ function ScheduleMeetingDialog({
             </div>
           </div>
 
-          <label className="thread-set-label" htmlFor="meeting-email">
+          <label className="mailos-set-label" htmlFor="meeting-email">
             Email message
           </label>
           <textarea
             id="meeting-email"
-            className="thread-set-input"
+            className="mailos-set-input"
             rows={4}
             value={replyBody}
             onChange={(event) => setReplyBody(event.target.value)}
             placeholder="Optional note to send with the invite…"
           />
 
-          <div className="thread-modal-actions">
-            <button type="button" className="thread-btn-ghost" onClick={onClose}>
+          <div className="mailos-modal-actions">
+            <button type="button" className="mailos-btn-ghost" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="thread-btn-accent" disabled={isPending}>
+            <button type="submit" className="mailos-btn-accent" disabled={isPending}>
               <ListChecks size={14} />
               {isPending ? "Queuing…" : "Queue invite + email"}
             </button>
           </div>
-          <p className="thread-inbox-compose-note" style={{ margin: 0 }}>
+          <p className="mailos-inbox-compose-note" style={{ margin: 0 }}>
             Goes to the approval queue first. After you approve, it appears on Calendar for the date
             you picked.
           </p>
@@ -1092,101 +1092,101 @@ function ComposeEmailDialog({
   }
 
   return (
-    <dialog ref={dialogRef} open aria-modal="true" className="thread-modal-backdrop">
-      <div className="thread-modal">
-        <div className="thread-modal-head">
+    <dialog ref={dialogRef} open aria-modal="true" className="mailos-modal-backdrop">
+      <div className="mailos-modal">
+        <div className="mailos-modal-head">
           <h3>New message</h3>
           <button
             type="button"
-            className="thread-app-iconbtn"
+            className="mailos-app-iconbtn"
             disabled={isPending}
             onClick={onClose}
           >
             <X size={14} />
           </button>
         </div>
-        <form className="thread-modal-form" onSubmit={onSend}>
-          <label className="thread-set-label" htmlFor="compose-to">
+        <form className="mailos-modal-form" onSubmit={onSend}>
+          <label className="mailos-set-label" htmlFor="compose-to">
             To
           </label>
           <input
             id="compose-to"
-            className="thread-set-input"
+            className="mailos-set-input"
             type="email"
             value={composeTo}
             onChange={(event) => setComposeTo(event.target.value)}
             required
           />
-          <label className="thread-set-label" htmlFor="compose-cc">
+          <label className="mailos-set-label" htmlFor="compose-cc">
             Cc
           </label>
           <input
             id="compose-cc"
-            className="thread-set-input"
+            className="mailos-set-input"
             type="email"
             value={composeCc}
             onChange={(event) => setComposeCc(event.target.value)}
             placeholder="Optional"
           />
-          <label className="thread-set-label" htmlFor="compose-bcc">
+          <label className="mailos-set-label" htmlFor="compose-bcc">
             Bcc
           </label>
           <input
             id="compose-bcc"
-            className="thread-set-input"
+            className="mailos-set-input"
             type="email"
             value={composeBcc}
             onChange={(event) => setComposeBcc(event.target.value)}
             placeholder="Optional"
           />
-          <label className="thread-set-label" htmlFor="compose-subject">
+          <label className="mailos-set-label" htmlFor="compose-subject">
             Subject
           </label>
           <input
             id="compose-subject"
-            className="thread-set-input"
+            className="mailos-set-input"
             value={composeSubject}
             onChange={(event) => setComposeSubject(event.target.value)}
           />
-          <label className="thread-set-label" htmlFor="compose-body">
+          <label className="mailos-set-label" htmlFor="compose-body">
             Message
           </label>
           <textarea
             id="compose-body"
-            className="thread-set-input thread-inbox-compose-body"
+            className="mailos-set-input mailos-inbox-compose-body"
             rows={8}
             value={composeBody}
             onChange={(event) => setComposeBody(event.target.value)}
             placeholder="Write your message…"
             required
           />
-          <label className="thread-set-label" htmlFor="compose-attachments">
+          <label className="mailos-set-label" htmlFor="compose-attachments">
             Attachments
           </label>
           <input
             id="compose-attachments"
             type="file"
             multiple
-            className="thread-set-input"
+            className="mailos-set-input"
             onChange={(event) => { onPickAttachments(event.target.files); }}
           />
           {outboundAttachments.length > 0 && (
-            <ul className="thread-inbox-attachment-list" style={{ marginBottom: 8 }}>
+            <ul className="mailos-inbox-attachment-list" style={{ marginBottom: 8 }}>
               {outboundAttachments.map((att) => (
-                <li key={att.id} className="thread-inbox-attachment-item">
+                <li key={att.id} className="mailos-inbox-attachment-item">
                   <FileText size={12} />
-                  <span className="thread-inbox-attachment-name">{att.filename}</span>
+                  <span className="mailos-inbox-attachment-name">{att.filename}</span>
                 </li>
               ))}
             </ul>
           )}
-          <div className="thread-modal-actions">
-            <button type="button" className="thread-btn-ghost" onClick={onClose}>
+          <div className="mailos-modal-actions">
+            <button type="button" className="mailos-btn-ghost" onClick={onClose}>
               Cancel
             </button>
             <button
               type="button"
-              className="thread-btn-ghost"
+              className="mailos-btn-ghost"
               disabled={isPending || !composeBody.trim()}
               onClick={onSaveDraft}
             >
@@ -1195,7 +1195,7 @@ function ComposeEmailDialog({
             </button>
             <button
               type="submit"
-              className="thread-btn-accent"
+              className="mailos-btn-accent"
               disabled={isPending || !composeBody.trim()}
             >
               <Mail size={14} />
@@ -1232,11 +1232,11 @@ function InboxListHeader({
   onOpenCompose: () => void;
 }>) {
   return (
-    <div className="thread-inbox-list-head">
-      <div className="thread-inbox-list-head-tabs">
+    <div className="mailos-inbox-list-head">
+      <div className="mailos-inbox-list-head-tabs">
         <button
           type="button"
-          className="thread-inbox-tab"
+          className="mailos-inbox-tab"
           data-active={view === "inbox"}
           onClick={() => onViewChange("inbox")}
         >
@@ -1244,7 +1244,7 @@ function InboxListHeader({
         </button>
         <button
           type="button"
-          className="thread-inbox-tab"
+          className="mailos-inbox-tab"
           data-active={view === "priority"}
           onClick={() => onViewChange("priority")}
           title={aiReady ? "Rank by urgency with AI" : "Set OPENAI_API_KEY or OPENROUTER_API_KEY to enable"}
@@ -1252,35 +1252,35 @@ function InboxListHeader({
           <Sparkles size={11} />
           Priority
           {priorityVisibleCount > 0 ? (
-            <span className="thread-inbox-tab-badge">{priorityVisibleCount}</span>
+            <span className="mailos-inbox-tab-badge">{priorityVisibleCount}</span>
           ) : null}
         </button>
         <button
           type="button"
-          className="thread-inbox-tab"
+          className="mailos-inbox-tab"
           data-active={view === "drafts"}
           onClick={() => onViewChange("drafts")}
         >
           Drafts
         </button>
       </div>
-      <div className="thread-inbox-list-head-actions">
+      <div className="mailos-inbox-list-head-actions">
         {isConnected && (
           <>
             {view === "priority" && aiReady && (
               <button
                 type="button"
-                className="thread-inbox-priority-refresh-btn"
+                className="mailos-inbox-priority-refresh-btn"
                 onClick={onPriorityRefresh}
                 disabled={isPriorityRanking}
                 title="Re-analyze inbox priority"
               >
-                <RefreshCw size={13} className={isPriorityRanking ? "thread-spin" : undefined} />
+                <RefreshCw size={13} className={isPriorityRanking ? "mailos-spin" : undefined} />
               </button>
             )}
             <button
               type="button"
-              className={`thread-inbox-bulk-btn${bulkMode ? " thread-inbox-bulk-btn--active" : ""}`}
+              className={`mailos-inbox-bulk-btn${bulkMode ? " mailos-inbox-bulk-btn--active" : ""}`}
               onClick={onToggleBulkMode}
               title="Multi-select (x)"
             >
@@ -1288,7 +1288,7 @@ function InboxListHeader({
             </button>
             <button
               type="button"
-              className="thread-inbox-compose-icon-btn"
+              className="mailos-inbox-compose-icon-btn"
               onClick={onOpenCompose}
               title="Compose new email"
             >
@@ -1334,7 +1334,7 @@ function InboxSearchFilterBar({
 
   return (
     <>
-      <div className="thread-inbox-search">
+      <div className="mailos-inbox-search">
         <Search size={13} />
         <input
           ref={searchRef}
@@ -1350,7 +1350,7 @@ function InboxSearchFilterBar({
         />
         <button
           type="button"
-          className={`thread-inbox-db-toggle${appliedQuery === "has:attachment" ? " thread-inbox-db-toggle--active" : ""}`}
+          className={`mailos-inbox-db-toggle${appliedQuery === "has:attachment" ? " mailos-inbox-db-toggle--active" : ""}`}
           onClick={onToggleAttachmentFilter}
           title="Filter threads with attachments (Gmail has:attachment)"
         >
@@ -1358,7 +1358,7 @@ function InboxSearchFilterBar({
         </button>
         <button
           type="button"
-          className={`thread-inbox-db-toggle${dbSearchMode ? " thread-inbox-db-toggle--active" : ""}`}
+          className={`mailos-inbox-db-toggle${dbSearchMode ? " mailos-inbox-db-toggle--active" : ""}`}
           onClick={onToggleDbSearch}
           title="Toggle Corsair DB search (fast local cache)"
         >
@@ -1367,19 +1367,19 @@ function InboxSearchFilterBar({
         {searchInput ? (
           <button
             type="button"
-            className="thread-inbox-search-clear"
+            className="mailos-inbox-search-clear"
             onClick={onClearSearch}
             aria-label="Clear search"
           >
             <X size={12} />
           </button>
         ) : (
-          <kbd className="thread-app-kbd">/</kbd>
+          <kbd className="mailos-app-kbd">/</kbd>
         )}
       </div>
 
       {labels && labels.length > 0 && (
-        <div className="thread-inbox-label-filter-row">
+        <div className="mailos-inbox-label-filter-row">
           <Tag size={11} />
           <select
             value={labelFilter}
@@ -2319,7 +2319,7 @@ export default function InboxPage() {
         },
         calendar: {
           summary: meetingTitle,
-          description: `Scheduled from Thread inbox thread.`,
+          description: `Scheduled from MailOS inbox thread.`,
           startDateTime: when.startDateTime,
           endDateTime: when.endDateTime,
           timeZone: when.timeZone,
@@ -2399,9 +2399,9 @@ export default function InboxPage() {
   const renderListBody = () => {
     if (statusQuery.isLoading) {
       return (
-        <div className="thread-empty-inbox" style={{ marginTop: 8 }}>
-          <Loader2 size={18} className="thread-spin" />
-          <p style={{ marginTop: 12, fontSize: 12, color: "var(--thread-dim)" }}>
+        <div className="mailos-empty-inbox" style={{ marginTop: 8 }}>
+          <Loader2 size={18} className="mailos-spin" />
+          <p style={{ marginTop: 12, fontSize: 12, color: "var(--mailos-dim)" }}>
             Checking Gmail…
           </p>
         </div>
@@ -2409,17 +2409,17 @@ export default function InboxPage() {
     }
     if (!canBrowseInbox) {
       return (
-        <div className="thread-empty-inbox" style={{ marginTop: 8 }}>
+        <div className="mailos-empty-inbox" style={{ marginTop: 8 }}>
           <Inbox size={20} style={{ opacity: 0.35 }} />
-          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--thread-muted)" }}>
+          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--mailos-muted)" }}>
             No threads yet
           </p>
-          <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--thread-dim)" }}>
+          <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--mailos-dim)" }}>
             Connect Gmail via Corsair to sync your inbox here, or use demo login for sample threads.
           </p>
           <a
             href={connectHref}
-            className="thread-btn-primary"
+            className="mailos-btn-primary"
             style={{ marginTop: 14, fontSize: 12, padding: "8px 14px", display: "inline-flex" }}
           >
             Connect Gmail
@@ -2469,17 +2469,17 @@ export default function InboxPage() {
     }
     if (view === "priority" && hasDemoFixtures && !isConnected) {
       return (
-        <div className="thread-empty-inbox" style={{ marginTop: 8 }}>
+        <div className="mailos-empty-inbox" style={{ marginTop: 8 }}>
           <Sparkles size={20} style={{ opacity: 0.35 }} />
-          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--thread-muted)" }}>
+          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--mailos-muted)" }}>
             Priority needs Gmail
           </p>
-          <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--thread-dim)" }}>
+          <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--mailos-dim)" }}>
             AI priority ranking isn&apos;t part of the demo walkthrough. Your {demoCacheQuery.data?.threads.length ?? 0} sample threads are on the Inbox tab.
           </p>
           <button
             type="button"
-            className="thread-btn-accent"
+            className="mailos-btn-accent"
             style={{ marginTop: 14, fontSize: 12, padding: "8px 14px" }}
             onClick={() => setView("inbox")}
           >
@@ -2500,20 +2500,20 @@ export default function InboxPage() {
           title="Couldn't load inbox"
           message={inbox.error?.message}
           onRetry={() => void inbox.refetch()}
-          className="thread-empty-inbox"
+          className="mailos-empty-inbox"
         />
       );
     }
     if (visibleThreads.length === 0) {
       const emptyState = getEmptyStateText(appliedQuery, view, hasDemoFixtures);
       return (
-        <div className="thread-empty-inbox" style={{ marginTop: 8 }}>
+        <div className="mailos-empty-inbox" style={{ marginTop: 8 }}>
           <Inbox size={20} style={{ opacity: 0.35 }} />
-          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--thread-muted)" }}>
+          <p style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--mailos-muted)" }}>
             {emptyState.title}
           </p>
           {emptyState.subtitle ? (
-            <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--thread-dim)" }}>
+            <p style={{ marginTop: 6, fontSize: 12, lineHeight: 1.55, color: "var(--mailos-dim)" }}>
               {emptyState.subtitle}
             </p>
           ) : null}
@@ -2537,7 +2537,7 @@ export default function InboxPage() {
           return (
             <div
               key={thread.id}
-              className="thread-inbox-row-wrap"
+              className="mailos-inbox-row-wrap"
               data-active={isSelected}
               data-checked={isChecked}
               data-priority={priority?.urgency}
@@ -2545,7 +2545,7 @@ export default function InboxPage() {
               {bulkMode && (
                 <input
                   type="checkbox"
-                  className="thread-inbox-checkbox"
+                  className="mailos-inbox-checkbox"
                   checked={isChecked}
                   onChange={() => toggleBulk(thread.id)}
                   aria-label={`Select ${thread.subject ?? "thread"}`}
@@ -2553,7 +2553,7 @@ export default function InboxPage() {
               )}
               <button
                 type="button"
-                className="thread-inbox-row"
+                className="mailos-inbox-row"
                 data-active={isSelected}
                 data-unread={thread.unread ? "true" : undefined}
                 onClick={() => {
@@ -2564,17 +2564,17 @@ export default function InboxPage() {
                   setSelectedId(thread.id);
                 }}
               >
-                <span className="thread-inbox-row-line">
-                  <span className="thread-inbox-row-sender">
+                <span className="mailos-inbox-row-line">
+                  <span className="mailos-inbox-row-sender">
                     {priority && (
                       <span
-                        className="thread-inbox-priority-dot"
+                        className="mailos-inbox-priority-dot"
                         data-urgency={priority.urgency}
                         aria-hidden
                       />
                     )}
                     {!priority && thread.unread && (
-                      <span className="thread-inbox-row-dot" aria-hidden />
+                      <span className="mailos-inbox-row-dot" aria-hidden />
                     )}
                     {thread.fromName?.trim() || thread.from?.trim() || "Unknown sender"}
                     {priority && (
@@ -2586,28 +2586,28 @@ export default function InboxPage() {
                       />
                     )}
                     {Boolean(thread.messageCount && thread.messageCount > 1) && (
-                      <span className="thread-inbox-row-count">{thread.messageCount}</span>
+                      <span className="mailos-inbox-row-count">{thread.messageCount}</span>
                     )}
                   </span>
-                  <span className="thread-inbox-row-date">{formatListDate(thread.date)}</span>
+                  <span className="mailos-inbox-row-date">{formatListDate(thread.date)}</span>
                 </span>
-                <span className="thread-inbox-row-subject">
+                <span className="mailos-inbox-row-subject">
                   {listThreadSubject(thread.subject, thread.snippet)}
                   {threadLikelyHasAttachment(thread) && (
                     <Paperclip size={11} style={{ marginLeft: 6, opacity: 0.55, verticalAlign: "middle" }} aria-label="Likely has attachment" />
                   )}
                 </span>
-                <span className="thread-inbox-row-snippet">
+                <span className="mailos-inbox-row-snippet">
                   {priority?.reason
                     ? priority.reason
                     : decodeHtmlEntities(thread.snippet)}
                 </span>
               </button>
               {!bulkMode && (
-                <div className="thread-inbox-row-hover-actions">
+                <div className="mailos-inbox-row-hover-actions">
                   <button
                     type="button"
-                    className="thread-inbox-hover-btn"
+                    className="mailos-inbox-hover-btn"
                     title="Archive (e)"
                     onClick={(ev) => { ev.stopPropagation(); archiveThread.mutate({ threadId: thread.id }); }}
                   >
@@ -2615,7 +2615,7 @@ export default function InboxPage() {
                   </button>
                   <button
                     type="button"
-                    className="thread-inbox-hover-btn"
+                    className="mailos-inbox-hover-btn"
                     title="Snooze until tomorrow"
                     onClick={(ev) => { ev.stopPropagation(); snoozeThread(thread.id, "tomorrow"); }}
                   >
@@ -2632,21 +2632,21 @@ export default function InboxPage() {
 
   const renderLabelPickerContent = () => {
     if (labelsQuery.isLoading) {
-      return <p className="thread-label-picker-head" style={{ padding: "8px 12px" }}>Loading labels…</p>;
+      return <p className="mailos-label-picker-head" style={{ padding: "8px 12px" }}>Loading labels…</p>;
     }
     if (labelsQuery.isError) {
       return (
-        <p className="thread-label-picker-head" style={{ padding: "8px 12px", color: "var(--thread-danger, #f87171)" }}>
+        <p className="mailos-label-picker-head" style={{ padding: "8px 12px", color: "var(--mailos-danger, #f87171)" }}>
           Failed to load labels
         </p>
       );
     }
     if (!labelsQuery.data?.length) {
-      return <p className="thread-label-picker-head" style={{ padding: "8px 12px" }}>No labels found</p>;
+      return <p className="mailos-label-picker-head" style={{ padding: "8px 12px" }}>No labels found</p>;
     }
     return (
       <>
-        <p className="thread-label-picker-head">Apply label</p>
+        <p className="mailos-label-picker-head">Apply label</p>
         {labelsQuery.data
           .filter((l) => l.type !== "system" || ["STARRED", "IMPORTANT"].includes(l.id))
           .slice(0, 15)
@@ -2654,7 +2654,7 @@ export default function InboxPage() {
             <button
               key={`apply-${label.id}`}
               type="button"
-              className="thread-label-picker-item"
+              className="mailos-label-picker-item"
               onClick={() => {
                 if (selectedId) {
                   applyLabel.mutate({ threadId: selectedId, labelId: label.id });
@@ -2665,7 +2665,7 @@ export default function InboxPage() {
               {label.name}
             </button>
           ))}
-        <p className="thread-label-picker-head" style={{ marginTop: 8 }}>Remove label</p>
+        <p className="mailos-label-picker-head" style={{ marginTop: 8 }}>Remove label</p>
         {labelsQuery.data
           .filter((l) => l.type !== "system" || ["STARRED", "IMPORTANT"].includes(l.id))
           .slice(0, 15)
@@ -2673,7 +2673,7 @@ export default function InboxPage() {
             <button
               key={`remove-${label.id}`}
               type="button"
-              className="thread-label-picker-item"
+              className="mailos-label-picker-item"
               data-variant="remove"
               onClick={() => {
                 if (selectedId) {
@@ -2685,8 +2685,8 @@ export default function InboxPage() {
               {label.name}
             </button>
           ))}
-        <div className="thread-label-picker-create" style={{ padding: "8px 12px", borderTop: "1px solid var(--thread-border, #222)" }}>
-          <p className="thread-label-picker-head">Create label</p>
+        <div className="mailos-label-picker-create" style={{ padding: "8px 12px", borderTop: "1px solid var(--mailos-border, #222)" }}>
+          <p className="mailos-label-picker-head">Create label</p>
           <div style={{ display: "flex", gap: 8 }}>
             <input
               type="text"
@@ -2703,7 +2703,7 @@ export default function InboxPage() {
             />
             <button
               type="button"
-              className="thread-btn-ghost"
+              className="mailos-btn-ghost"
               disabled={!newLabelName.trim() || createLabel.isPending}
               onClick={() => createLabel.mutate({ name: newLabelName.trim() })}
             >
@@ -2718,8 +2718,8 @@ export default function InboxPage() {
   // ── Reading pane sub-renderers (extracted to reduce cognitive complexity) ──
 
   const renderDisconnectedPane = () => (
-    <div className="thread-app-empty">
-      <div className="thread-app-empty-icon">
+    <div className="mailos-app-empty">
+      <div className="mailos-app-empty-icon">
         <Mail size={24} />
       </div>
       <div>
@@ -2728,7 +2728,7 @@ export default function InboxPage() {
       </div>
       <a
         href={connectHref}
-        className="thread-btn-primary"
+        className="mailos-btn-primary"
         style={{ fontSize: 13, padding: "10px 18px" }}
       >
         Connect Gmail
@@ -2737,17 +2737,17 @@ export default function InboxPage() {
   );
 
   const renderLoadingPane = () => (
-    <div className="thread-app-empty">
-      <Loader2 size={22} className="thread-spin" />
-      <p style={{ marginTop: 12, fontSize: 13, color: "var(--thread-dim)" }}>
+    <div className="mailos-app-empty">
+      <Loader2 size={22} className="mailos-spin" />
+      <p style={{ marginTop: 12, fontSize: 13, color: "var(--mailos-dim)" }}>
         Opening thread…
       </p>
     </div>
   );
 
   const renderEmptyPane = () => (
-    <div className="thread-app-empty">
-      <div className="thread-app-empty-icon">
+    <div className="mailos-app-empty">
+      <div className="mailos-app-empty-icon">
         <Mail size={24} />
       </div>
       <div>
@@ -2801,10 +2801,10 @@ export default function InboxPage() {
     const isMuted = mutedThreadIds.has(selectedId ?? "");
 
     return (
-      <div className="thread-inbox-reading-toolbar">
+      <div className="mailos-inbox-reading-toolbar">
         <button
           type="button"
-          className="thread-inbox-action-primary"
+          className="mailos-inbox-action-primary"
           disabled={!calendarConnected || !replyTo.trim()}
           onClick={() => setShowSchedule(true)}
           title="Schedule meeting"
@@ -2812,10 +2812,10 @@ export default function InboxPage() {
           <CalendarPlus size={13} />
           Schedule
         </button>
-        <div className="thread-inbox-action-divider" />
+        <div className="mailos-inbox-action-divider" />
         <button
           type="button"
-          className="thread-inbox-action-btn"
+          className="mailos-inbox-action-btn"
           data-active={isStarred ? "true" : undefined}
           disabled={starThread.isPending || unstarThread.isPending}
           onClick={toggleStar}
@@ -2825,7 +2825,7 @@ export default function InboxPage() {
         </button>
         <button
           type="button"
-          className="thread-inbox-action-btn"
+          className="mailos-inbox-action-btn"
           data-important={isImportant ? "true" : undefined}
           disabled={markImportant.isPending || markNotImportant.isPending}
           onClick={toggleImportant}
@@ -2833,10 +2833,10 @@ export default function InboxPage() {
         >
           <Zap size={15} fill={isImportant ? "#a78bfa" : "none"} />
         </button>
-        <div className="thread-inbox-action-divider" />
+        <div className="mailos-inbox-action-divider" />
         <button
           type="button"
-          className="thread-inbox-action-btn"
+          className="mailos-inbox-action-btn"
           disabled={archiveThread.isPending}
           onClick={handleArchive}
           title="Archive (e)"
@@ -2846,10 +2846,10 @@ export default function InboxPage() {
         <div style={{ position: "relative" }}>
           <button
             type="button"
-            className="thread-inbox-action-btn"
+            className="mailos-inbox-action-btn"
             title="Snooze (b)"
             onClick={() => {
-              const el = document.getElementById("thread-snooze-menu");
+              const el = document.getElementById("mailos-snooze-menu");
               if (el) {
                 el.style.display = el.style.display === "none" ? "block" : "none";
               }
@@ -2857,7 +2857,7 @@ export default function InboxPage() {
           >
             <BellOff size={15} />
           </button>
-          <div id="thread-snooze-menu" className="thread-snooze-menu" style={{ display: "none" }}>
+          <div id="mailos-snooze-menu" className="mailos-snooze-menu" style={{ display: "none" }}>
             {([
               { label: "Tomorrow 8am", when: "tomorrow" as const },
               { label: "Next week", when: "nextweek" as const },
@@ -2865,13 +2865,13 @@ export default function InboxPage() {
               <button
                 key={when}
                 type="button"
-                className="thread-snooze-option"
+                className="mailos-snooze-option"
                 onClick={() => {
                   if (selectedId) {
                     snoozeThread(selectedId, when);
                     setSelectedId(null);
                   }
-                  const el = document.getElementById("thread-snooze-menu");
+                  const el = document.getElementById("mailos-snooze-menu");
                   if (el) {
                     el.style.display = "none";
                   }
@@ -2885,7 +2885,7 @@ export default function InboxPage() {
         </div>
         <button
           type="button"
-          className="thread-inbox-action-btn thread-inbox-action-btn--danger"
+          className="mailos-inbox-action-btn mailos-inbox-action-btn--danger"
           disabled={trashThread.isPending}
           onClick={handleTrash}
           title="Move to trash"
@@ -2894,33 +2894,33 @@ export default function InboxPage() {
         </button>
         <button
           type="button"
-          className="thread-inbox-action-btn"
+          className="mailos-inbox-action-btn"
           disabled={muteThread.isPending || unmuteThread.isPending}
           onClick={toggleMute}
           title={isMuted ? "Unmute thread" : "Mute thread (m) — future messages skip inbox"}
         >
           <BellOff size={15} style={{ opacity: isMuted ? 1 : 0.6 }} />
         </button>
-        <div className="thread-inbox-action-divider" />
+        <div className="mailos-inbox-action-divider" />
         <div ref={labelPickerRef} style={{ position: "relative" }}>
           <button
             type="button"
-            className="thread-inbox-action-btn"
+            className="mailos-inbox-action-btn"
             onClick={() => setShowLabelPicker((v) => !v)}
             title="Apply label"
           >
             <Tag size={15} />
           </button>
           {showLabelPicker && (
-            <div className="thread-label-picker">
+            <div className="mailos-label-picker">
               {renderLabelPickerContent()}
             </div>
           )}
         </div>
         <button
           type="button"
-          className="thread-inbox-action-btn"
-          style={showContextPanel ? { color: "var(--thread-accent-bright)" } : undefined}
+          className="mailos-inbox-action-btn"
+          style={showContextPanel ? { color: "var(--mailos-accent-bright)" } : undefined}
           onClick={() => setShowContextPanel((v) => !v)}
           title="AI context panel"
         >
@@ -2933,36 +2933,36 @@ export default function InboxPage() {
   const renderMessageAttachments = (messageAttachments: NonNullable<typeof threadMessages[number]["attachments"]>, messageId: string) => {
     if (messageAttachments.length === 0) return null;
     return (
-      <div className="thread-inbox-attachments">
-        <p className="thread-inbox-attachments-label">
+      <div className="mailos-inbox-attachments">
+        <p className="mailos-inbox-attachments-label">
           <FileText size={12} />
           {messageAttachments.length === 1
             ? "1 attachment"
             : `${messageAttachments.length} attachments`}
         </p>
-        <ul className="thread-inbox-attachment-list">
+        <ul className="mailos-inbox-attachment-list">
           {messageAttachments.map((att) => {
             const sizeLabel = formatAttachmentSize(att.size);
             const downloadUrl = att.attachmentId && messageId
               ? `/inbox/attachments/${messageId}/${att.attachmentId}?filename=${encodeURIComponent(att.filename)}&mimeType=${encodeURIComponent(att.mimeType ?? "application/octet-stream")}`
               : null;
             return (
-              <li key={att.attachmentId ?? att.filename} className="thread-inbox-attachment-item">
+              <li key={att.attachmentId ?? att.filename} className="mailos-inbox-attachment-item">
                 <FileText size={12} />
                 {downloadUrl ? (
                   <a
                     href={downloadUrl}
                     download={att.filename}
-                    className="thread-inbox-attachment-name thread-inbox-attachment-link"
+                    className="mailos-inbox-attachment-name mailos-inbox-attachment-link"
                     title={`Download ${att.filename}`}
                   >
                     {att.filename}
                   </a>
                 ) : (
-                  <span className="thread-inbox-attachment-name">{att.filename}</span>
+                  <span className="mailos-inbox-attachment-name">{att.filename}</span>
                 )}
                 {sizeLabel && (
-                  <span className="thread-inbox-attachment-size">{sizeLabel}</span>
+                  <span className="mailos-inbox-attachment-size">{sizeLabel}</span>
                 )}
               </li>
             );
@@ -2979,7 +2979,7 @@ export default function InboxPage() {
           bodyHtml={data.messages?.at(-1)?.bodyHtml}
           body={data.body}
           snippet={data.snippet}
-          className="thread-inbox-message-body"
+          className="mailos-inbox-message-body"
         />
       );
     }
@@ -2992,14 +2992,14 @@ export default function InboxPage() {
       return (
         <article
           key={message.id}
-          className="thread-inbox-msg"
+          className="mailos-inbox-msg"
           data-expanded={expanded}
           data-last={isLast}
           data-active={isActive}
         >
           <button
             type="button"
-            className="thread-inbox-msg-head"
+            className="mailos-inbox-msg-head"
             onClick={() => handleMessageClick(message)}
             aria-expanded={expanded}
             aria-pressed={isActive}
@@ -3009,19 +3009,19 @@ export default function InboxPage() {
               selfEmail={userEmail}
               selfPhotoUrl={userPhotoUrl}
             />
-            <span className="thread-inbox-msg-summary">
-              <span className="thread-inbox-msg-top">
+            <span className="mailos-inbox-msg-summary">
+              <span className="mailos-inbox-msg-top">
                 <strong>{displaySender(message.from)}</strong>
-                <span className="thread-inbox-msg-date">
+                <span className="mailos-inbox-msg-date">
                   {formatMessageDate(message.date)}
                 </span>
               </span>
               {!expanded ? (
-                <span className="thread-inbox-msg-snippet">
+                <span className="mailos-inbox-msg-snippet">
                   {message.body?.trim() || message.snippet}
                 </span>
               ) : (
-                <span className="thread-inbox-msg-to">
+                <span className="mailos-inbox-msg-to">
                   to {displaySender(message.to) || parseReplyTo(message.to) || "you"}
                 </span>
               )}
@@ -3054,8 +3054,8 @@ export default function InboxPage() {
     };
 
     return (
-      <div className="thread-rsvp-banner">
-        <div className="thread-rsvp-banner-label">
+      <div className="mailos-rsvp-banner">
+        <div className="mailos-rsvp-banner-label">
           <CalendarPlus size={13} />
           <strong>Meeting invite detected</strong>
           {rsvpEvent && (
@@ -3064,30 +3064,30 @@ export default function InboxPage() {
             </span>
           )}
         </div>
-        <div className="thread-rsvp-actions">
+        <div className="mailos-rsvp-actions">
           {rsvpEvent ? (
             <>
-              <button type="button" className="thread-rsvp-btn thread-rsvp-btn--accept"
+              <button type="button" className="mailos-rsvp-btn mailos-rsvp-btn--accept"
                 onClick={() => handleRsvpResponse("accepted", "Accepted — calendar updated via Corsair")}>
                 Accept
               </button>
-              <button type="button" className="thread-rsvp-btn thread-rsvp-btn--tentative"
+              <button type="button" className="mailos-rsvp-btn mailos-rsvp-btn--tentative"
                 onClick={() => handleRsvpResponse("tentative", "Marked tentative")}>
                 Maybe
               </button>
-              <button type="button" className="thread-rsvp-btn thread-rsvp-btn--decline"
+              <button type="button" className="mailos-rsvp-btn mailos-rsvp-btn--decline"
                 onClick={() => handleRsvpResponse("declined", "Declined — calendar updated")}>
                 Decline
               </button>
             </>
           ) : (
-            <Link href="/calendar" className="thread-rsvp-btn thread-rsvp-btn--accept">
+            <Link href="/calendar" className="mailos-rsvp-btn mailos-rsvp-btn--accept">
               View in Calendar
             </Link>
           )}
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             style={{ fontSize: 12, padding: "6px 10px" }}
             onClick={() => setShowSchedule(true)}
           >
@@ -3100,55 +3100,55 @@ export default function InboxPage() {
   };
 
   const renderComposeSection = () => (
-    <div className="thread-inbox-compose">
-      <div className="thread-inbox-compose-head">
+    <div className="mailos-inbox-compose">
+      <div className="mailos-inbox-compose-head">
         <h3>Reply</h3>
-        <span className="thread-mono-tag">Queued before send</span>
+        <span className="mailos-mono-tag">Queued before send</span>
       </div>
-      <label className="thread-set-label" htmlFor="reply-to">
+      <label className="mailos-set-label" htmlFor="reply-to">
         To
         {activeMessageId && (
-          <span className="thread-inbox-reply-hint"> — replying based on selected message</span>
+          <span className="mailos-inbox-reply-hint"> — replying based on selected message</span>
         )}
       </label>
       <input
         id="reply-to"
-        className="thread-set-input"
+        className="mailos-set-input"
         value={replyTo}
         onChange={(event) => setReplyTo(event.target.value)}
       />
-      <label className="thread-set-label" htmlFor="reply-cc">
+      <label className="mailos-set-label" htmlFor="reply-cc">
         Cc
       </label>
       <input
         id="reply-cc"
-        className="thread-set-input"
+        className="mailos-set-input"
         placeholder="Optional — comma-separated"
         value={replyCc}
         onChange={(event) => setReplyCc(event.target.value)}
       />
-      <label className="thread-set-label" htmlFor="reply-bcc">
+      <label className="mailos-set-label" htmlFor="reply-bcc">
         Bcc
       </label>
       <input
         id="reply-bcc"
-        className="thread-set-input"
+        className="mailos-set-input"
         placeholder="Optional — comma-separated"
         value={replyBcc}
         onChange={(event) => setReplyBcc(event.target.value)}
       />
-      <label className="thread-set-label" htmlFor="reply-subject">
+      <label className="mailos-set-label" htmlFor="reply-subject">
         Subject
       </label>
       <input
         id="reply-subject"
-        className="thread-set-input"
+        className="mailos-set-input"
         value={replySubjectValue}
         onChange={(event) => setReplySubjectValue(event.target.value)}
       />
       {/* AI Thread Summary */}
       {aiReady && selectedId && (
-        <div className="thread-smart-reply-wrap thread-ai-panel">
+        <div className="mailos-smart-reply-wrap mailos-ai-panel">
           <AiThreadSummaryContent
             isConnected={isConnected}
             hasDemoFixtures={hasDemoFixtures}
@@ -3170,7 +3170,7 @@ export default function InboxPage() {
       )}
       {/* Smart Reply suggestions */}
       {aiReady && selectedId && (isConnected || demoSummarizeEnabled) && (
-        <div className="thread-smart-reply-wrap thread-ai-panel">
+        <div className="mailos-smart-reply-wrap mailos-ai-panel">
           <SmartRepliesContent
             isLoading={smartRepliesQuery.isLoading}
             suggestions={smartRepliesQuery.data?.suggestions}
@@ -3183,36 +3183,36 @@ export default function InboxPage() {
           />
         </div>
       )}
-      <label className="thread-set-label" htmlFor="reply-body">
+      <label className="mailos-set-label" htmlFor="reply-body">
         Message
       </label>
       <textarea
         id="reply-body"
-        className="thread-set-input thread-inbox-compose-body"
+        className="mailos-set-input mailos-inbox-compose-body"
         rows={8}
         value={replyBody}
         onChange={(event) => setReplyBody(event.target.value)}
         placeholder="Write your reply…"
       />
-      <label className="thread-set-label" htmlFor="reply-attachments">
+      <label className="mailos-set-label" htmlFor="reply-attachments">
         Attachments
       </label>
       <input
         id="reply-attachments"
         type="file"
         multiple
-        className="thread-set-input"
+        className="mailos-set-input"
         onChange={(event) => { pickAttachments(event.target.files).catch(console.error); }}
       />
       {outboundAttachments.length > 0 && (
-        <ul className="thread-inbox-attachment-list" style={{ marginBottom: 8 }}>
+        <ul className="mailos-inbox-attachment-list" style={{ marginBottom: 8 }}>
           {outboundAttachments.map((att) => (
-            <li key={att.id} className="thread-inbox-attachment-item">
+            <li key={att.id} className="mailos-inbox-attachment-item">
               <FileText size={12} />
-              <span className="thread-inbox-attachment-name">{att.filename}</span>
+              <span className="mailos-inbox-attachment-name">{att.filename}</span>
               <button
                 type="button"
-                className="thread-btn-ghost"
+                className="mailos-btn-ghost"
                 style={{ marginLeft: "auto", fontSize: 11, padding: "2px 6px" }}
                 onClick={() => removeOutboundAttachment(att.id)}
               >
@@ -3222,10 +3222,10 @@ export default function InboxPage() {
           ))}
         </ul>
       )}
-      <div className="thread-inbox-compose-actions">
+      <div className="mailos-inbox-compose-actions">
         <button
           type="button"
-          className="thread-btn-ghost"
+          className="mailos-btn-ghost"
           disabled={queueEmail.isPending || !replyBody.trim()}
           onClick={() =>
             queueEmail.mutate({ mode: "draft", email: emailPayload, title: "Draft reply" })
@@ -3236,7 +3236,7 @@ export default function InboxPage() {
         </button>
         <button
           type="button"
-          className="thread-btn-accent"
+          className="mailos-btn-accent"
           disabled={queueEmail.isPending || !replyBody.trim() || !replyTo.trim()}
           onClick={() =>
             queueEmail.mutate({ mode: "send", email: emailPayload, title: "Reply email" })
@@ -3246,7 +3246,7 @@ export default function InboxPage() {
           {queueEmail.isPending ? "Queuing…" : "Add to queue"}
         </button>
       </div>
-      <p className="thread-inbox-compose-note">
+      <p className="mailos-inbox-compose-note">
         Approve queued actions from <Link href="/queue">Queue</Link>. Nothing sends until you
         approve.
       </p>
@@ -3266,21 +3266,21 @@ export default function InboxPage() {
     const unsubUrl = unsubMatch ? unsubMatch[1] : null;
 
     return (
-      <div className="thread-inbox-message thread-inbox-message--split">
+      <div className="mailos-inbox-message mailos-inbox-message--split">
         <div style={{ flex: 1, minWidth: 0, overflowY: "auto" }}>
           <button
             type="button"
-            className="thread-inbox-back-btn"
+            className="mailos-inbox-back-btn"
             onClick={() => setSelectedId(null)}
           >
             ← Back
           </button>
-          <div className="thread-inbox-message-head">
-            <div className="thread-inbox-message-head-row">
+          <div className="mailos-inbox-message-head">
+            <div className="mailos-inbox-message-head-row">
               <div>
                 <h2>{selectedQuery.data.subject?.trim() || "No subject"}</h2>
                 {selectedAttachmentCount > 0 && (
-                  <p className="thread-inbox-message-count">
+                  <p className="mailos-inbox-message-count">
                     <Paperclip size={12} style={{ marginRight: 4, verticalAlign: "middle" }} />
                     {selectedAttachmentCount === 1
                       ? "1 attachment in this thread"
@@ -3288,7 +3288,7 @@ export default function InboxPage() {
                   </p>
                 )}
                 {threadMessages.length > 1 && (
-                  <p className="thread-inbox-message-count">
+                  <p className="mailos-inbox-message-count">
                     {threadMessages.length} messages in this conversation
                   </p>
                 )}
@@ -3298,26 +3298,26 @@ export default function InboxPage() {
             </div>
           </div>
 
-          <div className="thread-inbox-thread">
+          <div className="mailos-inbox-thread">
             {renderThreadMessages(selectedQuery.data)}
           </div>
 
           {/* ── Unsubscribe banner ─────────────────────────────────────────── */}
           {unsubUrl && (
-            <div className="thread-unsub-banner">
-              <span className="thread-unsub-banner-label">Looks like a mailing list</span>
+            <div className="mailos-unsub-banner">
+              <span className="mailos-unsub-banner-label">Looks like a mailing list</span>
               <a
                 href={unsubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="thread-unsub-btn"
+                className="mailos-unsub-btn"
               >
                 <ExternalLink size={11} />
                 Unsubscribe
               </a>
               <button
                 type="button"
-                className="thread-unsub-archive"
+                className="mailos-unsub-archive"
                 onClick={() => {
                   if (selectedId) {
                     archiveThread.mutate({ threadId: selectedId });
@@ -3351,8 +3351,8 @@ export default function InboxPage() {
   const showThreadList = view !== "drafts";
 
   return (
-    <div className="thread-inbox" data-selected={selectedId ? "true" : undefined}>
-      <div className="thread-inbox-list">
+    <div className="mailos-inbox" data-selected={selectedId ? "true" : undefined}>
+      <div className="mailos-inbox-list">
         <InboxListHeader
           view={view}
           onViewChange={handleViewChange}
@@ -3394,7 +3394,7 @@ export default function InboxPage() {
         />
 
         {view === "priority" && isConnected && (
-          <div className="thread-priority-summary">
+          <div className="mailos-priority-summary">
             <PrioritySummaryBanner
               isPending={rankThreads.isPending}
               priorityAnalysis={priorityAnalysis}
@@ -3404,19 +3404,19 @@ export default function InboxPage() {
         )}
 
         {hasDemoFixtures && (
-          <div className="thread-demo-inbox-strip" style={{ margin: "10px 12px 0" }}>
+          <div className="mailos-demo-inbox-strip" style={{ margin: "10px 12px 0" }}>
             <Sparkles size={13} />
             <span>Demo inbox — {demoCacheQuery.data?.threads.length ?? 0} sample threads</span>
-            <span className="thread-demo-inbox-strip-sep">·</span>
-            <Link href="/brief" className="thread-demo-inbox-strip-link">Brief</Link>
-            <Link href="/agent" className="thread-demo-inbox-strip-link">Agent</Link>
-            <Link href="/queue" className="thread-demo-inbox-strip-link">Queue</Link>
+            <span className="mailos-demo-inbox-strip-sep">·</span>
+            <Link href="/brief" className="mailos-demo-inbox-strip-link">Brief</Link>
+            <Link href="/agent" className="mailos-demo-inbox-strip-link">Agent</Link>
+            <Link href="/queue" className="mailos-demo-inbox-strip-link">Queue</Link>
           </div>
         )}
 
         {banner && (
           <div
-            className="thread-inbox-banner"
+            className="mailos-inbox-banner"
             data-variant={banner.type}
             style={{ margin: "10px 12px 0" }}
           >
@@ -3424,7 +3424,7 @@ export default function InboxPage() {
           </div>
         )}
 
-        <div className="thread-inbox-list-body">
+        <div className="mailos-inbox-list-body">
           {renderListBody()}
         </div>
 
@@ -3443,7 +3443,7 @@ export default function InboxPage() {
         />
       </div>
 
-      <div className="thread-inbox-reading">
+      <div className="mailos-inbox-reading">
         {renderReadingPane()}
       </div>
 

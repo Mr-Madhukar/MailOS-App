@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { applyProxiedCookies, isHttpsRequest } from "~/lib/proxied-set-cookie";
+
 function getApiBase() {
   const url = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
   return url.trim().replace(/\/$/, "");
@@ -30,7 +32,7 @@ function buildUpstreamHeaders(request: NextRequest): Headers {
   const referer = request.headers.get("referer");
   if (referer) headers.set("referer", referer);
   if (cookieHeader) {
-    headers.set("x-thread-csrf", "1");
+    headers.set("x-mailos-csrf", "1");
   }
   const accept = request.headers.get("accept");
   if (accept) headers.set("accept", accept);
@@ -102,75 +104,12 @@ function createProxyResponse(bodyText: string, contentType: string, status: numb
   });
 }
 
-function parseCookiePart(part: string, cookie: { httpOnly: boolean; path: string; maxAge?: number }) {
-  if (/^httponly$/i.test(part)) {
-    cookie.httpOnly = true;
-  } else if (/^path=/i.test(part)) {
-    cookie.path = part.substring(5).trim();
-  } else if (/^max-age=/i.test(part)) {
-    const parsed = Number.parseInt(part.substring(8).trim(), 10);
-    if (!Number.isNaN(parsed)) {
-      cookie.maxAge = parsed;
-    }
-  }
-}
-
-type ProxyCookie = {
-  name: string;
-  value: string;
-  httpOnly: boolean;
-  path: string;
-  maxAge?: number;
-  sameSite: "lax";
-};
-
-function parseSingleCookie(headerStr: string): ProxyCookie | null {
-  const parts = headerStr.split(";").map((p) => p.trim());
-  const firstPart = parts[0];
-  if (!firstPart) return null;
-
-  const eqIdx = firstPart.indexOf("=");
-  if (eqIdx === -1) return null;
-
-  const cookie: { httpOnly: boolean; path: string; maxAge?: number } = {
-    httpOnly: false,
-    path: "/",
-  };
-
-  for (const part of parts.slice(1)) {
-    if (part) parseCookiePart(part, cookie);
-  }
-
-  return {
-    name: firstPart.substring(0, eqIdx).trim(),
-    value: firstPart.substring(eqIdx + 1).trim(),
-    httpOnly: cookie.httpOnly,
-    path: cookie.path,
-    ...(cookie.maxAge !== undefined ? { maxAge: cookie.maxAge } : {}),
-    sameSite: "lax",
-  };
-}
-
-function forwardCookies(upstreamRes: Response, response: NextResponse) {
-  const rawSetCookie = upstreamRes.headers.get("set-cookie");
-  if (!rawSetCookie) return;
-
-  const setCookieHeaders = rawSetCookie.split(/,\s*(?=[a-zA-Z0-9_-]+=)/);
-  for (const headerStr of setCookieHeaders) {
-    const parsed = parseSingleCookie(headerStr);
-    if (parsed) {
-      response.cookies.set(parsed);
-    }
-  }
-}
-
 /** Proxy tRPC so auth Set-Cookie headers reach the browser (rewrites drop them). */
 async function proxyTrpc(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   const pathname = path.join("/");
   const apiBase = getApiBase();
   const upstream = `${apiBase}/trpc/${pathname}${request.nextUrl.search}`;
-  console.log("[TRPC PROXY ROUTE] url:", upstream, "cookies:", request.cookies.getAll().map((c) => `${c.name}=${c.value}`));
   const headers = buildUpstreamHeaders(request);
 
   const body =
@@ -190,7 +129,7 @@ async function proxyTrpc(request: NextRequest, context: { params: Promise<{ path
   response.headers.set("Cache-Control", "no-store, no-transform");
   response.headers.delete("content-encoding");
 
-  forwardCookies(upstreamRes, response);
+  applyProxiedCookies(response, upstreamRes.headers, { isHttps: isHttpsRequest(request) });
 
   return response;
 }

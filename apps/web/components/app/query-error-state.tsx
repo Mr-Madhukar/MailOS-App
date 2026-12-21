@@ -13,11 +13,11 @@ type QueryErrorStateProps = {
 
 export function QueryErrorState({ title, message, onRetry, className, style }: Readonly<QueryErrorStateProps>) {
   return (
-    <div className={className ?? "thread-app-empty"} style={style}>
+    <div className={className ?? "mailos-app-empty"} style={style}>
       <AlertTriangle size={22} style={{ opacity: 0.45, color: "#f87171" }} />
       <h2>{title}</h2>
       {message ? <p>{message}</p> : null}
-      <button type="button" className="thread-btn-accent" onClick={onRetry}>
+      <button type="button" className="mailos-btn-accent" onClick={onRetry}>
         Try again
       </button>
     </div>

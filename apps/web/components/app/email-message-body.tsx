@@ -21,11 +21,11 @@ export function EmailMessageBody({ bodyHtml, body, snippet, className }: Readonl
 
     return (
       <div
-        className={className ? `thread-email-html-body ${className}` : "thread-email-html-body"}
+        className={className ? `mailos-email-html-body ${className}` : "mailos-email-html-body"}
         dangerouslySetInnerHTML={{ __html: sanitized }}
       />
     );
   }
 
-  return <div className={className ?? "thread-inbox-msg-body"}>{plain}</div>;
+  return <div className={className ?? "mailos-inbox-msg-body"}>{plain}</div>;
 }

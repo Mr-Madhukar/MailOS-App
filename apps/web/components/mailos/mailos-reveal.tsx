@@ -45,7 +45,7 @@ export function Reveal({
   return (
     <Tag
       ref={ref as never}
-      className={["thread-reveal", className].filter(Boolean).join(" ")}
+      className={["mailos-reveal", className].filter(Boolean).join(" ")}
       data-shown={shown}
       style={{ transitionDelay: `${delay}ms`, ...style }}
     >

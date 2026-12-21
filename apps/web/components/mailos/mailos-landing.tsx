@@ -21,9 +21,9 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
-import { ThreadLogoMark, ThreadWordmark } from "./thread-logo";
-import { useThreadAuth } from "./thread-auth-provider";
-import { useThreadUser } from "~/components/app/use-thread-user";
+import { MailosLogoMark, MailosWordmark } from "./mailos-logo";
+import { useMailosAuth } from "./mailos-auth-provider";
+import { useMailosUser } from "~/components/app/use-mailos-user";
 import "./mailos-landing.css";
 
 /* ---------------------------------------------------------------- */
@@ -118,7 +118,7 @@ function HeroWindow() {
     <div className="lp-win" aria-hidden="true">
       <div className="lp-win-bar">
         <span className="lp-win-brand">
-          <ThreadLogoMark size={15} />
+          <MailosLogoMark size={15} />
           MailOS
         </span>
         <span className="lp-win-search">
@@ -447,8 +447,8 @@ function SectionHead({ label, title }: { readonly label: string; readonly title:
  * ================================================================== */
 
 export function MailosLanding() {
-  const { openAuth } = useThreadAuth();
-  const { user } = useThreadUser();
+  const { openAuth } = useMailosAuth();
+  const { user } = useMailosUser();
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -479,12 +479,12 @@ export function MailosLanding() {
   };
 
   return (
-    <div className="lp thread-page" suppressHydrationWarning>
+    <div className="lp mailos-page" suppressHydrationWarning>
 
       <nav className="lp-nav" ref={navRef} data-scrolled="false">
         <span className="lp-brand">
-          <ThreadLogoMark size={18} />
-          <ThreadWordmark size="sm" />
+          <MailosLogoMark size={18} />
+          <MailosWordmark size="sm" />
         </span>
         <div className="lp-nav-links">
           <a href="#features">Features</a>
@@ -755,7 +755,7 @@ export function MailosLanding() {
         {/* final CTA */}
         <section className="lp-final">
           <div className="lp-final-inner lp-rise">
-            <span className="lp-glyph"><ThreadLogoMark size={56} /></span>
+            <span className="lp-glyph"><MailosLogoMark size={56} /></span>
             <h2>Take control of your inbox.</h2>
             <p className="lp-final-sub">One consent, then it&apos;s all keyboard. Free during the beta.</p>
             <button
@@ -772,8 +772,8 @@ export function MailosLanding() {
       <footer className="lp-foot">
         <div className="lp-foot-row">
           <span className="lp-brand">
-            <ThreadLogoMark size={15} />
-            <ThreadWordmark size="sm" />
+            <MailosLogoMark size={15} />
+            <MailosWordmark size="sm" />
           </span>
           <div className="lp-foot-links">
             <a href="#features">Features</a>

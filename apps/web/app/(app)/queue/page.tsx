@@ -146,23 +146,23 @@ function QueueCard({
     Boolean(ccRecipient || bccRecipient);
 
   return (
-    <article key={item.id} className="thread-queue-card" data-status={item.status}>
-      <div className="thread-queue-card-head">
-        <span className="thread-queue-card-icon">
+    <article key={item.id} className="mailos-queue-card" data-status={item.status}>
+      <div className="mailos-queue-card-head">
+        <span className="mailos-queue-card-icon">
           <Icon size={16} />
         </span>
-        <div className="thread-queue-card-meta">
+        <div className="mailos-queue-card-meta">
           <h3>{item.title}</h3>
-          <div className="thread-queue-card-tags">
-            <span className="thread-mono-tag">{kindLabel(item.kind, item.payload)}</span>
-            <span className="thread-queue-card-time">
+          <div className="mailos-queue-card-tags">
+            <span className="mailos-mono-tag">{kindLabel(item.kind, item.payload)}</span>
+            <span className="mailos-queue-card-time">
               <Clock3 size={12} />
               {new Date(item.createdAt).toLocaleString()}
             </span>
           </div>
         </div>
         {!isPending ? (
-          <span className="thread-queue-status" data-status={item.status}>
+          <span className="mailos-queue-status" data-status={item.status}>
             {item.status === "approved" && <CheckCircle2 size={13} />}
             {item.status === "dismissed" && <XCircle size={13} />}
             {item.status === "failed" && <XCircle size={13} />}
@@ -171,10 +171,10 @@ function QueueCard({
         ) : null}
       </div>
 
-      {item.preview ? <p className="thread-queue-card-preview">{item.preview}</p> : null}
+      {item.preview ? <p className="mailos-queue-card-preview">{item.preview}</p> : null}
       {hasRecipients ? (
         <div
-          className="thread-queue-card-recipients"
+          className="mailos-queue-card-recipients"
           style={{ display: "flex", gap: 12, fontSize: 12, color: "var(--muted)", marginTop: 4 }}
         >
           {ccRecipient ? (
@@ -190,14 +190,14 @@ function QueueCard({
         </div>
       ) : null}
       {item.errorMessage ? (
-        <p className="thread-queue-card-error">{item.errorMessage}</p>
+        <p className="mailos-queue-card-error">{item.errorMessage}</p>
       ) : null}
 
       {isPending || canRetry ? (
-        <div className="thread-queue-card-actions">
+        <div className="mailos-queue-card-actions">
           <button
             type="button"
-            className="thread-btn-ghost"
+            className="mailos-btn-ghost"
             disabled={anyBusy}
             onClick={() => onDismiss(item.id)}
           >
@@ -205,7 +205,7 @@ function QueueCard({
           </button>
           <button
             type="button"
-            className="thread-btn-accent"
+            className="mailos-btn-accent"
             disabled={anyBusy || isProcessing}
             onClick={() => onApprove(item)}
           >
@@ -442,15 +442,15 @@ export default function QueuePage() {
           title="Couldn't load queue"
           message={itemsQuery.error.message}
           onRetry={() => void itemsQuery.refetch()}
-          className="thread-app-empty"
+          className="mailos-app-empty"
           style={{ marginTop: 24 }}
         />
       );
     }
     if (tab === "pending" && pending.length === 0) {
       return (
-        <div className="thread-app-empty" style={{ marginTop: 24 }}>
-          <div className="thread-app-empty-icon">
+        <div className="mailos-app-empty" style={{ marginTop: 24 }}>
+          <div className="mailos-app-empty-icon">
             <Sparkles size={24} />
           </div>
           <div>
@@ -459,7 +459,7 @@ export default function QueuePage() {
           </div>
           <Link
             href="/inbox"
-            className="thread-btn-accent"
+            className="mailos-btn-accent"
             style={{ fontSize: 13, padding: "10px 18px" }}
           >
             Open inbox
@@ -468,7 +468,7 @@ export default function QueuePage() {
       );
     }
     return (
-      <div className="thread-queue-list">
+      <div className="mailos-queue-list">
         {filtered.map((item) => (
           <QueueCard
             key={item.id}
@@ -486,8 +486,8 @@ export default function QueuePage() {
   };
 
   return (
-    <div className="thread-queue-page">
-      <div className="thread-queue-hero">
+    <div className="mailos-queue-page">
+      <div className="mailos-queue-hero">
         <div>
           <h2>Approval queue</h2>
           <p>
@@ -497,17 +497,17 @@ export default function QueuePage() {
         </div>
         <Link
           href="/inbox"
-          className="thread-btn-ghost"
+          className="mailos-btn-ghost"
           style={{ fontSize: 13, padding: "8px 14px" }}
         >
           Back to inbox
         </Link>
       </div>
 
-      <div className="thread-queue-tabs">
+      <div className="mailos-queue-tabs">
         <button
           type="button"
-          className="thread-inbox-tab"
+          className="mailos-inbox-tab"
           data-active={tab === "pending"}
           onClick={() => setTab("pending")}
         >
@@ -515,7 +515,7 @@ export default function QueuePage() {
         </button>
         <button
           type="button"
-          className="thread-inbox-tab"
+          className="mailos-inbox-tab"
           data-active={tab === "all"}
           onClick={() => setTab("all")}
         >
@@ -523,10 +523,10 @@ export default function QueuePage() {
         </button>
       </div>
 
-      <div className="thread-queue-search">
-        <Search size={14} className="thread-queue-search-icon" />
+      <div className="mailos-queue-search">
+        <Search size={14} className="mailos-queue-search-icon" />
         <input
-          className="thread-set-input"
+          className="mailos-set-input"
           placeholder="Filter by title, preview, or type…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -541,34 +541,34 @@ export default function QueuePage() {
           ref={archiveDialogRef}
           open
           aria-modal="true"
-          className="thread-modal-backdrop thread-modal-backdrop--confirm"
+          className="mailos-modal-backdrop mailos-modal-backdrop--confirm"
         >
-          <div className="thread-modal thread-cal-delete-modal thread-cal-confirm-modal">
-            <div className="thread-modal-head">
+          <div className="mailos-modal mailos-cal-delete-modal mailos-cal-confirm-modal">
+            <div className="mailos-modal-head">
               <h3>Confirm dates</h3>
               <button
                 type="button"
-                className="thread-app-iconbtn"
+                className="mailos-app-iconbtn"
                 disabled={anyBusy}
                 onClick={() => setArchiveConfirm(null)}
               >
                 <X size={14} />
               </button>
             </div>
-            <div className="thread-cal-event-detail">
-              <p className="thread-cal-confirm-title">{archiveConfirm.title}</p>
-              <p className="thread-cal-event-detail-copy">
+            <div className="mailos-cal-event-detail">
+              <p className="mailos-cal-confirm-title">{archiveConfirm.title}</p>
+              <p className="mailos-cal-event-detail-copy">
                 Confirm or edit the dates below, then proceed. The event stays as a normal calendar
                 entry — this step only approves your queued request.
               </p>
-              <div className="thread-modal-row">
+              <div className="mailos-modal-row">
                 <div>
-                  <label className="thread-set-label" htmlFor="archive-start">
+                  <label className="mailos-set-label" htmlFor="archive-start">
                     Starts
                   </label>
                   <input
                     id="archive-start"
-                    className="thread-set-input"
+                    className="mailos-set-input"
                     type="datetime-local"
                     value={archiveConfirm.startAt}
                     onChange={(event) =>
@@ -579,12 +579,12 @@ export default function QueuePage() {
                   />
                 </div>
                 <div>
-                  <label className="thread-set-label" htmlFor="archive-end">
+                  <label className="mailos-set-label" htmlFor="archive-end">
                     Ends
                   </label>
                   <input
                     id="archive-end"
-                    className="thread-set-input"
+                    className="mailos-set-input"
                     type="datetime-local"
                     value={archiveConfirm.endAt}
                     onChange={(event) =>
@@ -596,13 +596,13 @@ export default function QueuePage() {
                 </div>
               </div>
               {archiveDateError ? (
-                <p className="thread-cal-date-error">{archiveDateError}</p>
+                <p className="mailos-cal-date-error">{archiveDateError}</p>
               ) : null}
             </div>
-            <div className="thread-modal-actions">
+            <div className="mailos-modal-actions">
               <button
                 type="button"
-                className="thread-btn-ghost"
+                className="mailos-btn-ghost"
                 disabled={anyBusy}
                 onClick={() => setArchiveConfirm(null)}
               >
@@ -610,7 +610,7 @@ export default function QueuePage() {
               </button>
               <button
                 type="button"
-                className="thread-btn-accent"
+                className="mailos-btn-accent"
                 disabled={anyBusy || Boolean(archiveDateError)}
                 onClick={() => {
                   if (archiveDateError) {

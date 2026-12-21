@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import "~/components/thread/thread.css";
+import "~/components/mailos/thread.css";
 
 export default function PrivacyLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <div className="thread-page thread-privacy-shell">{children}</div>;
+  return <div className="mailos-page mailos-privacy-shell">{children}</div>;
 }

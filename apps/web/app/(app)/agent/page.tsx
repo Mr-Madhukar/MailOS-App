@@ -156,22 +156,22 @@ interface ActionPanelProps {
 
 function ActionPanelEmpty({ agentAutoApprove }: { readonly agentAutoApprove: boolean }) {
   return (
-    <div className="thread-agent-pane">
-      <div className="thread-agent-pane-head">
+    <div className="mailos-agent-pane">
+      <div className="mailos-agent-pane-head">
         <CheckCircle2 size={14} style={{ opacity: 0.55 }} />
         Actions
       </div>
-      <div className="thread-agent-feed" style={{ justifyContent: "center" }}>
-        <p style={{ margin: 0, fontSize: 13, color: "var(--thread-muted)", lineHeight: 1.55, textAlign: "center" }}>
+      <div className="mailos-agent-feed" style={{ justifyContent: "center" }}>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--mailos-muted)", lineHeight: 1.55, textAlign: "center" }}>
           {agentAutoApprove ? (
             <>
               Agent emails and calendar actions can run immediately when{" "}
-              <strong style={{ color: "var(--thread-text)" }}>Auto-approve</strong> is on in Settings.
+              <strong style={{ color: "var(--mailos-text)" }}>Auto-approve</strong> is on in Settings.
             </>
           ) : (
             <>
               Drafts, sends, and calendar invites go to{" "}
-              <strong style={{ color: "var(--thread-text)" }}>Queue</strong> for your approval first.
+              <strong style={{ color: "var(--mailos-text)" }}>Queue</strong> for your approval first.
             </>
           )}
         </p>
@@ -196,7 +196,7 @@ function QueuedActionBanner({
   onDismiss,
 }: QueuedActionBannerProps) {
   return (
-    <div className="thread-inbox-banner" style={{ marginTop: 4 }}>
+    <div className="mailos-inbox-banner" style={{ marginTop: 4 }}>
       <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>
         {queueItemStillPending
           ? "Waiting in Queue — approve here or review all items."
@@ -207,7 +207,7 @@ function QueuedActionBanner({
           <>
             <button
               type="button"
-              className="thread-btn-accent"
+              className="mailos-btn-accent"
               style={{ fontSize: 12, padding: "6px 12px" }}
               disabled={isPending}
               onClick={onApprove}
@@ -216,7 +216,7 @@ function QueuedActionBanner({
             </button>
             <button
               type="button"
-              className="thread-btn-ghost"
+              className="mailos-btn-ghost"
               style={{ fontSize: 12, padding: "6px 12px" }}
               disabled={isPending}
               onClick={onDismiss}
@@ -225,7 +225,7 @@ function QueuedActionBanner({
             </button>
           </>
         ) : null}
-        <Link href="/queue" className="thread-inbox-loadmore" style={{ display: "inline-flex" }}>
+        <Link href="/queue" className="mailos-inbox-loadmore" style={{ display: "inline-flex" }}>
           Open Queue
         </Link>
       </div>
@@ -302,23 +302,23 @@ function ActionPanel({
 
   return (
     <>
-    <div className="thread-agent-pane">
-      <div className="thread-agent-pane-head">
+    <div className="mailos-agent-pane">
+      <div className="mailos-agent-pane-head">
         <Icon size={14} style={{ opacity: 0.7 }} />
         {latest.title}
         {latest.href ? (
-          <Link href={latest.href} className="thread-mono-tag" style={{ marginLeft: "auto" }}>
+          <Link href={latest.href} className="mailos-mono-tag" style={{ marginLeft: "auto" }}>
             Open →
           </Link>
         ) : null}
       </div>
-      <div className="thread-agent-feed">
+      <div className="mailos-agent-feed">
         {latest.detail ? (
-          <p style={{ margin: 0, fontSize: 12.5, color: "var(--thread-muted)" }}>{latest.detail}</p>
+          <p style={{ margin: 0, fontSize: 12.5, color: "var(--mailos-muted)" }}>{latest.detail}</p>
         ) : null}
         {latest.lines?.map((line) => (
-          <div key={line} className="thread-agent-log-row" style={{ alignItems: "flex-start" }}>
-            <span style={{ whiteSpace: "pre-wrap", lineHeight: 1.45, color: "var(--thread-text)", fontFamily: "inherit", fontSize: 12.5 }}>
+          <div key={line} className="mailos-agent-log-row" style={{ alignItems: "flex-start" }}>
+            <span style={{ whiteSpace: "pre-wrap", lineHeight: 1.45, color: "var(--mailos-text)", fontFamily: "inherit", fontSize: 12.5 }}>
               {line}
             </span>
           </div>
@@ -334,15 +334,15 @@ function ActionPanel({
         ) : null}
         {(latest.kind === "email_queued" || latest.kind === "calendar_queued") &&
         latest.disposition === "sent" ? (
-          <div className="thread-inbox-banner" style={{ marginTop: 4, borderColor: "rgba(52, 211, 153, 0.25)" }}>
+          <div className="mailos-inbox-banner" style={{ marginTop: 4, borderColor: "rgba(52, 211, 153, 0.25)" }}>
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: "#34d399" }}>
               Sent immediately — auto-approve is on for this action type.
             </p>
           </div>
         ) : null}
         {actions.length > 1 ? (
-          <div className="thread-agent-log" style={{ padding: 0, marginTop: 8 }}>
-            <span style={{ fontSize: 11, color: "var(--thread-dim)", fontFamily: "var(--thread-mono)" }}>
+          <div className="mailos-agent-log" style={{ padding: 0, marginTop: 8 }}>
+            <span style={{ fontSize: 11, color: "var(--mailos-dim)", fontFamily: "var(--mailos-mono)" }}>
               {actions.length} actions this turn
             </span>
           </div>
@@ -735,7 +735,7 @@ function AgentPageContent() {
         const res = await fetch(`/agent/stream`, {
           method: "POST",
           credentials: "include",
-          headers: { "Content-Type": "application/json", "x-thread-csrf": "1" },
+          headers: { "Content-Type": "application/json", "x-mailos-csrf": "1" },
           body: JSON.stringify({
             message,
             sessionId: activeSessionId,
@@ -828,9 +828,9 @@ function AgentPageContent() {
   const approvalDataAttr = getApprovalDataAttr(approvalSettingsReady, agentAutoApprove);
 
   return (
-    <div className="thread-app-page">
+    <div className="mailos-app-page">
       {demoModal}
-      <div className="thread-agent-layout">
+      <div className="mailos-agent-layout">
         <AgentSessionSidebar
           activeSessionId={activeSessionId}
           onSelectSessionAction={handleSelectSession}
@@ -838,18 +838,18 @@ function AgentPageContent() {
           disabled={isPending || createSession.isPending}
         />
 
-        <div className="thread-agent-page">
-          <div className="thread-agent-pane">
-            <div className="thread-agent-pane-head">
+        <div className="mailos-agent-page">
+          <div className="mailos-agent-pane">
+            <div className="mailos-agent-pane-head">
               <Bot size={14} style={{ opacity: 0.7 }} />
-              Thread Agent
-              <span className="thread-mono-tag" style={{ marginLeft: "auto" }}>
+              MailOS Agent
+              <span className="mailos-mono-tag" style={{ marginLeft: "auto" }}>
                 {agentStatusTag}
               </span>
               {isPending ? (
                 <button
                   type="button"
-                  className="thread-btn-ghost"
+                  className="mailos-btn-ghost"
                   style={{ fontSize: 11, padding: "3px 8px", marginLeft: 6 }}
                   onClick={stopStream}
                   title="Stop current request"
@@ -860,7 +860,7 @@ function AgentPageContent() {
               ) : null}
             </div>
 
-            <div className="thread-agent-feed" ref={feedRef}>
+            <div className="mailos-agent-feed" ref={feedRef}>
               {status.isError ? (
                 <QueryErrorState
                   title="Agent unavailable"
@@ -879,16 +879,16 @@ function AgentPageContent() {
                 <SkeletonList count={3} />
               ) : null}
               {preparingDeepLink ? (
-                <div className="thread-rotator-bubble thread-agent-msg" style={{ fontSize: 13 }}>
-                  <Loader2 size={13} className="thread-spin" />
-                  <span style={{ color: "var(--thread-muted)", fontStyle: "italic" }}>
+                <div className="mailos-rotator-bubble mailos-agent-msg" style={{ fontSize: 13 }}>
+                  <Loader2 size={13} className="mailos-spin" />
+                  <span style={{ color: "var(--mailos-muted)", fontStyle: "italic" }}>
                     Preparing reply from Brief…
                   </span>
                 </div>
               ) : null}
               {messages.length === 0 && !status.isLoading && linkParamsReady && !preparingDeepLink ? (
                 <div
-                  className="thread-rotator-bubble"
+                  className="mailos-rotator-bubble"
                   data-approval={approvalDataAttr}
                   style={{ fontSize: 13, maxWidth: "100%" }}
                 >
@@ -900,7 +900,7 @@ function AgentPageContent() {
               {messages.map((msg, i) => (
                 <div
                   key={`${msg.role}-${i}`}
-                  className="thread-rotator-bubble thread-agent-msg"
+                  className="mailos-rotator-bubble mailos-agent-msg"
                   data-user={msg.role === "user" ? "true" : undefined}
                   style={{
                     alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
@@ -917,14 +917,14 @@ function AgentPageContent() {
               ))}
 
               {isPending ? (
-                <div className="thread-rotator-bubble thread-agent-msg" style={{ fontSize: 13 }}>
-                  <Loader2 size={13} className="thread-spin" />
-                  <span style={{ color: "var(--thread-muted)", fontStyle: "italic" }}>
+                <div className="mailos-rotator-bubble mailos-agent-msg" style={{ fontSize: 13 }}>
+                  <Loader2 size={13} className="mailos-spin" />
+                  <span style={{ color: "var(--mailos-muted)", fontStyle: "italic" }}>
                     {streamStatus ?? "Thinking…"}
                   </span>
                   <button
                     type="button"
-                    className="thread-btn-ghost"
+                    className="mailos-btn-ghost"
                     style={{ fontSize: 11, padding: "4px 10px", marginLeft: "auto" }}
                     onClick={stopStream}
                   >
@@ -934,7 +934,7 @@ function AgentPageContent() {
               ) : null}
 
               {!isPending && messages.length === 0 ? (
-                <div className="thread-agent-suggest">
+                <div className="mailos-agent-suggest">
                   {SUGGESTIONS.map((s) => (
                     <button key={s.label} type="button" onClick={() => send(s.prompt)} disabled={!ready}>
                       <s.icon size={13} />
@@ -951,12 +951,12 @@ function AgentPageContent() {
                 send(input);
               }}
             >
-              <div className="thread-agent-composer-wrap">
-                <div className="thread-agent-focus-row">
+              <div className="mailos-agent-composer-wrap">
+                <div className="mailos-agent-focus-row">
                   <AgentFocusChip focus={focus} onClearAction={() => void handleClearFocus()} disabled={isPending} />
                   <button
                     type="button"
-                    className="thread-agent-attach-btn"
+                    className="mailos-agent-attach-btn"
                     onClick={() => setPickerOpen((v) => !v)}
                     disabled={isPending}
                   >
@@ -999,8 +999,8 @@ function AgentPageContent() {
 
 function AgentPageFallback() {
   return (
-    <div className="thread-app-page">
-      <div className="thread-agent-layout" style={{ padding: 24 }}>
+    <div className="mailos-app-page">
+      <div className="mailos-agent-layout" style={{ padding: 24 }}>
         <SkeletonList count={4} />
       </div>
     </div>

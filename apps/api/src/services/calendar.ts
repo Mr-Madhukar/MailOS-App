@@ -670,7 +670,7 @@ export class CorsairCalendarService implements CalendarService {
       await this.stopCalendarChannel(tenantId);
 
       const corsair = getCorsair().withTenant(tenantId);
-      const channelId = `thread-calendar-${tenantId}-${Date.now()}`;
+      const channelId = `mailos-calendar-${tenantId}-${Date.now()}`;
       const channelToken = env.CORSAIR_WEBHOOK_SECRET?.trim();
 
       const watchResp = await (corsair.googlecalendar.api.events as {

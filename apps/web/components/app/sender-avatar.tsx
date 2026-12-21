@@ -47,7 +47,7 @@ export function SenderAvatar({
 
   return (
     <span
-      className="thread-inbox-msg-avatar"
+      className="mailos-inbox-msg-avatar"
       style={{ width: size, height: size }}
       aria-hidden
     >

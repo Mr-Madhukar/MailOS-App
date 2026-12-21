@@ -182,25 +182,25 @@ export function AgentMentionInput({
   let suggestionsEmptyState: React.ReactNode = null;
   if (syncPhase === "syncing" || (search.isFetching && suggestions.length === 0)) {
     suggestionsEmptyState = (
-      <li className="thread-agent-mentions-empty">
-        <Loader2 size={12} className="thread-spin" /> Loading senders…
+      <li className="mailos-agent-mentions-empty">
+        <Loader2 size={12} className="mailos-spin" /> Loading senders…
       </li>
     );
   } else if (suggestions.length === 0) {
     suggestionsEmptyState = (
-      <li className="thread-agent-mentions-empty">
+      <li className="mailos-agent-mentions-empty">
         No matches yet — wait for inbox import to finish or open Inbox first.
       </li>
     );
   }
 
   return (
-    <div className="thread-agent-composer-wrap">
+    <div className="mailos-agent-composer-wrap">
       {syncPhase === "syncing" && syncProgress ? (
-        <div className="thread-agent-sync-banner">
-          <Loader2 size={12} className="thread-spin" />
+        <div className="mailos-agent-sync-banner">
+          <Loader2 size={12} className="mailos-spin" />
           Importing senders from all inbox mail…
-          <span className="thread-agent-sync-banner-meta">
+          <span className="mailos-agent-sync-banner-meta">
             {syncProgress.scanned} threads scanned · {syncProgress.imported} contacts
             {syncProgress.estimate ? ` · ~${syncProgress.estimate} in inbox` : ""}
           </span>
@@ -208,7 +208,7 @@ export function AgentMentionInput({
       ) : null}
 
       {showSuggestions ? (
-        <ul className="thread-agent-mentions" role="listbox" aria-label="Contact suggestions">
+        <ul className="mailos-agent-mentions" role="listbox" aria-label="Contact suggestions">
           {suggestionsEmptyState}
           {suggestions.map((contact, i) => (
             <li key={contact.id}>
@@ -217,12 +217,12 @@ export function AgentMentionInput({
                 role="option"
                 aria-selected={i === activeIndex}
                 data-active={i === activeIndex ? "true" : undefined}
-                className="thread-agent-mentions-item"
+                className="mailos-agent-mentions-item"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pickContact(contact)}
               >
                 <UserRound size={14} />
-                <span className="thread-agent-mentions-main">
+                <span className="mailos-agent-mentions-main">
                   <strong>{contact.displayName || contact.handle}</strong>
                   <span>{contact.email}</span>
                 </span>
@@ -232,7 +232,7 @@ export function AgentMentionInput({
         </ul>
       ) : null}
 
-      <div className="thread-agent-composer">
+      <div className="mailos-agent-composer">
         <input
           ref={inputRef}
           value={value}
@@ -250,7 +250,7 @@ export function AgentMentionInput({
         />
         <button
           type="button"
-          className="thread-agent-send"
+          className="mailos-agent-send"
           disabled={disabled || !value.trim()}
           aria-label="Send"
           onClick={onSubmitAction}

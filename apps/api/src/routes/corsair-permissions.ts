@@ -10,18 +10,11 @@ export const corsairPermissionsRouter = Router();
 export { formatCorsairApprovalMessage } from "../services/corsair-approval";
 
 corsairPermissionsRouter.get("/:token", async (req, res) => {
-  if (!isCorsairConfigured()) {
-    return res.status(503).json({ error: "Corsair is not configured" });
-  }
-
-  const token = req.params.token?.trim();
-  if (!token) return res.status(400).json({ error: "token is required" });
-
   try {
-    const corsair = getCorsair();
-    const record = await corsair.permissions.find_by_token(token);
-    if (!record) return res.status(404).json({ error: "Permission request not found" });
+    const auth = await resolveAuthorizedPermission(req, res);
+    if (!auth) return;
 
+    const { record } = auth;
     let args: unknown = record.args;
     if (typeof record.args === "string") {
       try {

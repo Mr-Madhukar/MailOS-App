@@ -60,17 +60,17 @@ function getSpeechRecognition(): (new () => SpeechRecognitionInstance) | null {
   );
 }
 
-type ThreadCommandProps = Readonly<{
+type MailosCommandProps = Readonly<{
   open: boolean;
   onCloseAction: () => void;
   onShowShortcutsAction?: () => void;
 }>;
 
-export function ThreadCommand({
+export function MailosCommand({
   open,
   onCloseAction,
   onShowShortcutsAction,
-}: ThreadCommandProps) {
+}: MailosCommandProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -96,7 +96,7 @@ export function ThreadCommand({
       { id: "search", group: "Navigate", label: "Search inbox", hint: "Press /", icon: Search, run: go("/inbox?focus=search") },
       { id: "queue", group: "Navigate", label: "Open approval queue", icon: ListChecks, run: go("/queue") },
       { id: "calendar", group: "Navigate", label: "Go to Calendar", icon: Calendar, run: go("/calendar") },
-      { id: "agent", group: "Navigate", label: "Open Thread Agent", icon: Bot, run: go("/agent") },
+      { id: "agent", group: "Navigate", label: "Open MailOS Agent", icon: Bot, run: go("/agent") },
       { id: "analytics", group: "Navigate", label: "Go to Analytics", icon: BarChart2, run: go("/analytics") },
       { id: "settings", group: "Navigate", label: "Go to Settings", icon: Settings, run: go("/settings") },
       { id: "compose", group: "Actions", label: "Compose new email", icon: PenLine, run: go("/inbox?compose=1") },
@@ -212,7 +212,7 @@ export function ThreadCommand({
       open
       aria-modal="true"
       aria-label="Command palette"
-      className="thread-cmdk-overlay"
+      className="mailos-cmdk-overlay"
       onCancel={(e) => {
         e.preventDefault();
         onCloseAction();
@@ -220,7 +220,7 @@ export function ThreadCommand({
     >
       <button
         type="button"
-        className="thread-cmdk-backdrop-btn"
+        className="mailos-cmdk-backdrop-btn"
         aria-label="Close command palette"
         tabIndex={-1}
         onClick={onCloseAction}
@@ -232,8 +232,8 @@ export function ThreadCommand({
           cursor: "default",
         }}
       />
-      <div className="thread-cmdk" style={{ position: "relative", zIndex: 1 }}>
-        <div className="thread-cmdk-input">
+      <div className="mailos-cmdk" style={{ position: "relative", zIndex: 1 }}>
+        <div className="mailos-cmdk-input">
           <Search size={16} style={{ opacity: 0.5 }} />
           <input
             ref={inputRef}
@@ -246,7 +246,7 @@ export function ThreadCommand({
           {voiceSupported && (
             <button
               type="button"
-              className={`thread-cmdk-voice${listening ? " thread-cmdk-voice--active" : ""}`}
+              className={`mailos-cmdk-voice${listening ? " mailos-cmdk-voice--active" : ""}`}
               onClick={toggleVoice}
               aria-label={listening ? "Stop voice input" : "Start voice input"}
               title={listening ? "Stop listening" : "Voice command"}
@@ -254,31 +254,31 @@ export function ThreadCommand({
               {listening ? <MicOff size={15} /> : <Mic size={15} />}
             </button>
           )}
-          <span className="thread-app-kbd">esc</span>
+          <span className="mailos-app-kbd">esc</span>
         </div>
 
-        <div className="thread-cmdk-list">
+        <div className="mailos-cmdk-list">
           {filtered.length === 0 ? (
-            <div className="thread-cmdk-empty">No commands found</div>
+            <div className="mailos-cmdk-empty">No commands found</div>
           ) : (
             filtered.map((a, i) => {
               const showGroup = a.group !== lastGroup;
               lastGroup = a.group;
               return (
                 <div key={a.id}>
-                  {showGroup && <div className="thread-cmdk-group">{a.group}</div>}
+                  {showGroup && <div className="mailos-cmdk-group">{a.group}</div>}
                   <button
                     type="button"
-                    className="thread-cmdk-item"
+                    className="mailos-cmdk-item"
                     data-active={i === active}
                     onMouseEnter={() => setActive(i)}
                     onClick={a.run}
                   >
                     <a.icon size={15} />
                     <span>{a.label}</span>
-                    {a.hint && <span className="thread-cmdk-item-hint">{a.hint}</span>}
+                    {a.hint && <span className="mailos-cmdk-item-hint">{a.hint}</span>}
                     {i === active && !a.hint && (
-                      <CornerDownLeft size={13} className="thread-cmdk-item-hint" style={{ marginLeft: "auto" }} />
+                      <CornerDownLeft size={13} className="mailos-cmdk-item-hint" style={{ marginLeft: "auto" }} />
                     )}
                   </button>
                 </div>

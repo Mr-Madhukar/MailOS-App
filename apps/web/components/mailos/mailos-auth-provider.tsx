@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MailosAuthScreen } from "./mailos-auth-screen";
-import { useThreadUser } from "~/components/app/use-thread-user";
+import { useMailosUser } from "~/components/app/use-mailos-user";
 
 type AuthMode = "sign-in" | "sign-up";
 
@@ -15,16 +15,16 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function useThreadAuth() {
+export function useMailosAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useThreadAuth must be used within ThreadAuthProvider");
+  if (!ctx) throw new Error("useMailosAuth must be used within MailosAuthProvider");
   return ctx;
 }
 
-function ThreadAuthProviderInner({ children }: Readonly<{ children: ReactNode }>) {
+function MailosAuthProviderInner({ children }: Readonly<{ children: ReactNode }>) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, isLoading } = useThreadUser();
+  const { user, isLoading } = useMailosUser();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const errorMessage = searchParams.get("error") ?? undefined;
@@ -75,6 +75,6 @@ function ThreadAuthProviderInner({ children }: Readonly<{ children: ReactNode }>
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function ThreadAuthProvider({ children }: Readonly<{ children: ReactNode }>) {
-  return <ThreadAuthProviderInner>{children}</ThreadAuthProviderInner>;
+export function MailosAuthProvider({ children }: Readonly<{ children: ReactNode }>) {
+  return <MailosAuthProviderInner>{children}</MailosAuthProviderInner>;
 }

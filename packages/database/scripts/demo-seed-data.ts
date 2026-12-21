@@ -180,7 +180,7 @@ Suggest moving product review to 4pm or declining one invite.`,
   },
   {
     threadId: "demo-thread-support",
-    subject: "Re: Thread demo login not working",
+    subject: "Re: MailOS demo login not working",
     fromName: "Support",
     fromAddress: "support@thread.dev",
     body: `Hi,
@@ -512,10 +512,10 @@ export function buildDemoQueueFixtures(): DemoQueueFixture[] {
     ),
     emailFixture(
       "email_send",
-      "Send: Welcome to Thread demo",
+      "Send: Welcome to MailOS demo",
       "Sample queued email for analytics",
       "guest@example.com",
-      "Welcome to Thread demo",
+      "Welcome to MailOS demo",
       "Hi — this sample queue item shows how approval works before Gmail sends.",
     ),
     calendarFixture(

@@ -84,9 +84,14 @@ export function isCorsairDevKeyConfigured() {
   return Boolean(process.env.CORSAIR_DEV_KEY?.trim());
 }
 
-/** API key for headless MCP clients (falls back to CORSAIR_DEV_KEY). */
+/** API key for headless MCP clients (falls back to legacy THREAD_MCP_API_KEY, then CORSAIR_DEV_KEY). */
 export function getThreadMcpApiKey() {
-  return process.env.THREAD_MCP_API_KEY?.trim() || process.env.CORSAIR_DEV_KEY?.trim() || null;
+  return (
+    process.env.MAILOS_MCP_API_KEY?.trim() ||
+    process.env.THREAD_MCP_API_KEY?.trim() ||
+    process.env.CORSAIR_DEV_KEY?.trim() ||
+    null
+  );
 }
 
 export function getCorsairPool() {

@@ -21,12 +21,12 @@ import {
 } from "lucide-react";
 
 import { trpc } from "~/trpc/client";
-import { ThreadWordmark } from "~/components/thread/thread-logo";
-import { ThreadCommand } from "./thread-command";
+import { MailosWordmark } from "~/components/mailos/mailos-logo";
+import { MailosCommand } from "./mailos-command";
 import { ShortcutsHelp } from "./shortcuts-help";
-import { ThreadGmailConnect, ThreadGmailConnectMenuItem } from "./thread-gmail-connect";
-import { ThreadCalendarConnect } from "./thread-calendar-connect";
-import { useThreadUser, initials } from "./use-thread-user";
+import { MailosGmailConnect, MailosGmailConnectMenuItem } from "./mailos-gmail-connect";
+import { MailosCalendarConnect } from "./mailos-calendar-connect";
+import { useMailosUser, initials } from "./use-mailos-user";
 import { useSyncEvents } from "~/hooks/use-sync-events";
 import { DemoBar } from "./demo-bar";
 
@@ -49,10 +49,10 @@ const PAGE_META: Record<string, { title: string; sub: string }> = {
   "/settings": { title: "Settings", sub: "Account & connections" },
 };
 
-export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) {
+export function MailosAppShell({ children }: Readonly<{ children: ReactNode }>) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoading, isError } = useThreadUser();
+  const { user, isLoading, isError } = useMailosUser();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -71,12 +71,11 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
   });
 
   useEffect(() => {
-    console.log("[THREAD APP SHELL] isLoading:", isLoading, "isError:", isError, "user:", user);
     if (!isLoading && isError) {
       const next = encodeURIComponent(pathname || "/inbox");
       router.replace(`/sign-in?next=${next}`);
     }
-  }, [isLoading, isError, user, pathname, router]);
+  }, [isLoading, isError, pathname, router]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -115,40 +114,37 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
 
   const navLinks = (
     <>
-      <span className="thread-app-nav-label">Workspace</span>
+      <span className="mailos-app-nav-label">Workspace</span>
       {NAV.map((item) => {
         const active = pathname === item.href;
         return (
           <Link
             key={item.href}
             href={item.href}
-            className="thread-app-nav-item"
+            className="mailos-app-nav-item"
             data-active={active}
             onClick={() => setMobileNavOpen(false)}
           >
             <item.icon size={16} />
             {item.label}
-            {item.href === "/inbox" && queueCount > 0 && (
-              <span className="thread-app-nav-count">{queueCount}</span>
-            )}
             {item.href === "/queue" && queueCount > 0 && (
-              <span className="thread-app-nav-count">{queueCount}</span>
+              <span className="mailos-app-nav-count">{queueCount}</span>
             )}
           </Link>
         );
       })}
 
-      <span className="thread-app-nav-label">Account</span>
+      <span className="mailos-app-nav-label">Account</span>
       <Link
         href="/settings"
-        className="thread-app-nav-item"
+        className="mailos-app-nav-item"
         data-active={pathname === "/settings"}
         onClick={() => setMobileNavOpen(false)}
       >
         <Settings size={16} />
         Settings
       </Link>
-      <Link href="/" className="thread-app-nav-item" onClick={() => setMobileNavOpen(false)}>
+      <Link href="/" className="mailos-app-nav-item" onClick={() => setMobileNavOpen(false)}>
         <PanelsTopLeft size={16} />
         Landing page
       </Link>
@@ -157,8 +153,8 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
 
   if (isLoading || isError || !user) {
     return (
-      <div className="thread-page thread-app-splash" suppressHydrationWarning>
-        <div className="thread-app-spinner" aria-label="Loading" suppressHydrationWarning />
+      <div className="mailos-page mailos-app-splash" suppressHydrationWarning>
+        <div className="mailos-app-spinner" aria-label="Loading" suppressHydrationWarning />
       </div>
     );
   }
@@ -166,25 +162,25 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
   const meta = PAGE_META[pathname ?? "/inbox"] ?? { title: "MailOS", sub: "" };
 
   return (
-    <div className="thread-page thread-app" suppressHydrationWarning>
+    <div className="mailos-page mailos-app" suppressHydrationWarning>
       {mobileNavOpen ? (
         <button
           type="button"
-          className="thread-app-mobile-backdrop"
+          className="mailos-app-mobile-backdrop"
           aria-label="Close navigation"
           onClick={() => setMobileNavOpen(false)}
         />
       ) : null}
 
-      <aside className="thread-app-side" data-open={mobileNavOpen ? "true" : undefined}>
-        <div className="thread-app-side-head">
-          <Link href="/inbox" className="thread-app-side-brand" onClick={() => setMobileNavOpen(false)}>
-            <Image src="/thread-logo.svg" alt="MailOS" width={24} height={24} priority />
-            <ThreadWordmark size="sm" />
+      <aside className="mailos-app-side" data-open={mobileNavOpen ? "true" : undefined}>
+        <div className="mailos-app-side-head">
+          <Link href="/inbox" className="mailos-app-side-brand" onClick={() => setMobileNavOpen(false)}>
+            <Image src="/mailos-logo.svg" alt="MailOS" width={24} height={24} priority />
+            <MailosWordmark size="sm" />
           </Link>
           <button
             type="button"
-            className="thread-app-mobile-close"
+            className="mailos-app-mobile-close"
             aria-label="Close menu"
             onClick={() => setMobileNavOpen(false)}
           >
@@ -192,20 +188,20 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
           </button>
         </div>
 
-        <nav className="thread-app-nav">{navLinks}</nav>
+        <nav className="mailos-app-nav">{navLinks}</nav>
 
-        <div className="thread-app-user" ref={menuRef}>
+        <div className="mailos-app-user" ref={menuRef}>
           {menuOpen && (
-            <div className="thread-app-menu">
-              <Link href="/settings" className="thread-app-menu-item" onClick={() => setMenuOpen(false)}>
+            <div className="mailos-app-menu">
+              <Link href="/settings" className="mailos-app-menu-item" onClick={() => setMenuOpen(false)}>
                 <Settings size={14} />
                 Settings
               </Link>
-              <ThreadGmailConnectMenuItem onNavigate={() => setMenuOpen(false)} />
-              <div className="thread-app-menu-sep" />
+              <MailosGmailConnectMenuItem onNavigate={() => setMenuOpen(false)} />
+              <div className="mailos-app-menu-sep" />
               <button
                 type="button"
-                className="thread-app-menu-item"
+                className="mailos-app-menu-item"
                 data-danger="true"
                 onClick={() => logout.mutate({})}
                 disabled={logout.isPending}
@@ -216,8 +212,8 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
             </div>
           )}
 
-          <button type="button" className="thread-app-user-btn" onClick={() => setMenuOpen((v) => !v)}>
-            <span className="thread-app-avatar">
+          <button type="button" className="mailos-app-user-btn" onClick={() => setMenuOpen((v) => !v)}>
+            <span className="mailos-app-avatar">
               {user.profileImageUrl ? (
                 // Remote Google avatar; next/image remote config is overkill for a 28px chip.
                 // eslint-disable-next-line @next/next/no-img-element
@@ -226,19 +222,19 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
                 initials(user.displayName ?? user.fullName, user.email)
               )}
             </span>
-            <span className="thread-app-user-meta">
-              <span className="thread-app-user-name">{user.displayName || user.fullName || "MailOS user"}</span>
+            <span className="mailos-app-user-meta">
+              <span className="mailos-app-user-name">{user.displayName || user.fullName || "MailOS user"}</span>
             </span>
-            <ChevronsUpDown size={15} style={{ color: "var(--thread-dim)", flexShrink: 0 }} />
+            <ChevronsUpDown size={15} style={{ color: "var(--mailos-dim)", flexShrink: 0 }} />
           </button>
         </div>
       </aside>
 
-      <div className="thread-app-main">
-        <header className="thread-app-topbar">
+      <div className="mailos-app-main">
+        <header className="mailos-app-topbar">
           <button
             type="button"
-            className="thread-app-mobile-menu-btn thread-app-iconbtn"
+            className="mailos-app-mobile-menu-btn mailos-app-iconbtn"
             aria-label="Open navigation"
             onClick={() => setMobileNavOpen(true)}
           >
@@ -247,38 +243,38 @@ export function ThreadAppShell({ children }: Readonly<{ children: ReactNode }>) 
 
           <button
             type="button"
-            className="thread-app-mobile-cmd thread-app-iconbtn"
+            className="mailos-app-mobile-cmd mailos-app-iconbtn"
             aria-label="Open command palette"
             onClick={() => setCmdOpen(true)}
           >
             <Search size={16} />
           </button>
 
-          <span className="thread-app-title">
+          <span className="mailos-app-title">
             {meta.title}
-            {meta.sub && <span className="thread-app-title-sub">{meta.sub}</span>}
+            {meta.sub && <span className="mailos-app-title-sub">{meta.sub}</span>}
           </span>
 
-          <button type="button" className="thread-app-search" onClick={() => setCmdOpen(true)}>
+          <button type="button" className="mailos-app-search" onClick={() => setCmdOpen(true)}>
             <Search size={14} />
             <span>Search commands…</span>
-            <span className="thread-app-search-kbd">
-              <kbd className="thread-app-kbd">⌘</kbd>
-              <kbd className="thread-app-kbd">K</kbd>
+            <span className="mailos-app-search-kbd">
+              <kbd className="mailos-app-kbd">⌘</kbd>
+              <kbd className="mailos-app-kbd">K</kbd>
             </span>
           </button>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            <ThreadCalendarConnect />
-            <ThreadGmailConnect />
+            <MailosCalendarConnect />
+            <MailosGmailConnect />
           </div>
         </header>
 
         <DemoBar email={user.email} />
-        <main className="thread-app-content">{children}</main>
+        <main className="mailos-app-content">{children}</main>
       </div>
 
-      <ThreadCommand
+      <MailosCommand
         open={cmdOpen}
         onCloseAction={() => setCmdOpen(false)}
         onShowShortcutsAction={() => setShortcutsOpen(true)}

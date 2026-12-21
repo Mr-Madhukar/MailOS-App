@@ -111,7 +111,7 @@ export function enrichThreadOpenApi(
 
   document.info = {
     ...document.info,
-    title: "Thread API — Corsair Gmail & Calendar",
+    title: "MailOS API — Corsair Gmail & Calendar",
     version: "2.5.0",
     description: [buildThreadApiDescription(clientUrl, baseUrl), "", "---", "", buildMcpToolsAppendix()].join("\n"),
   };
@@ -196,7 +196,7 @@ export function enrichThreadOpenApi(
         type: "http",
         scheme: "bearer",
         description:
-          "THREAD_MCP_API_KEY env var — must match THREAD_MCP_USER_ID. Used for /mcp and /mcp/corsair headless access.",
+          "MAILOS_MCP_API_KEY env var (legacy THREAD_MCP_API_KEY also supported) — must match MAILOS_MCP_USER_ID. Used for /mcp and /mcp/corsair headless access.",
       },
     },
   };
@@ -646,7 +646,7 @@ export function enrichThreadOpenApi(
       "Queue email (with CSRF)",
       String.raw`curl -X POST '${baseUrl}/api/queue/enqueue/email' \
   -H 'Content-Type: application/json' \
-  -H 'X-Thread-CSRF: 1' \
+  -H 'X-MailOS-CSRF: 1' \
   -H 'Origin: ${clientUrl}' \
   -b cookies.txt \
   -d '{"mode":"send","email":{"to":"a@b.com","subject":"Hi","body":"Hello"},"title":"Test"}'`,

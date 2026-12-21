@@ -13,11 +13,11 @@ import { sanitizeRedirectPath } from "@repo/services/auth/safe-redirect";
 import { env } from "~/env";
 import { isDemoLoginEnabled } from "~/lib/demo-config";
 import { trpc } from "~/trpc/client";
-import { ThreadLogoMark } from "./thread-logo";
+import { MailosLogoMark } from "./mailos-logo";
 
 type AuthMode = "sign-in" | "sign-up";
 
-type ThreadAuthCardProps = {
+type MailosAuthCardProps = {
   readonly mode: AuthMode;
   readonly onModeChangeAction?: (mode: AuthMode) => void;
   readonly nextPath?: string;
@@ -46,11 +46,11 @@ const PLACEHOLDER_FIELD_KEYS = ["auth-field-1", "auth-field-2", "auth-field-3", 
 function AuthFormPlaceholder({ fields = 2 }: { readonly fields?: number }) {
   const keys = PLACEHOLDER_FIELD_KEYS.slice(0, Math.min(fields, PLACEHOLDER_FIELD_KEYS.length));
   return (
-    <div className="thread-auth-form thread-auth-form-placeholder" aria-hidden>
+    <div className="mailos-auth-form mailos-auth-form-placeholder" aria-hidden>
       {keys.map((key) => (
-        <div key={key} className="thread-auth-input thread-auth-input-placeholder" />
+        <div key={key} className="mailos-auth-input mailos-auth-input-placeholder" />
       ))}
-      <div className="thread-auth-submit thread-auth-submit-placeholder" />
+      <div className="mailos-auth-submit mailos-auth-submit-placeholder" />
     </div>
   );
 }
@@ -89,19 +89,19 @@ function AuthSocialHeader({
   const showDemo = isLogin && isDemoLoginEnabled();
   return (
     <>
-      <a href={googleHref} className="thread-auth-google-wide">
+      <a href={googleHref} className="mailos-auth-google-wide">
         <GoogleIcon size={18} />
         Continue with Google
       </a>
       {showDemo && (
         <a
           href={`/api-auth/demo?next=${encodeURIComponent(sanitizeRedirectPath(nextPath))}`}
-          className="thread-auth-demo-wide"
+          className="mailos-auth-demo-wide"
         >
           Try demo — no signup
         </a>
       )}
-      <p className="thread-auth-or">or</p>
+      <p className="mailos-auth-or">or</p>
     </>
   );
 }
@@ -116,7 +116,7 @@ function AuthModeToggleFooter({
   return (
     <button
       type="button"
-      className="thread-auth-footer"
+      className="mailos-auth-footer"
       onClick={onToggleAction}
     >
       {isLogin ? (
@@ -143,9 +143,9 @@ function TwoFactorStepFields({
 }) {
   return (
     <>
-      <p className="thread-auth-hint">Code sent to {displayEmail}</p>
+      <p className="mailos-auth-hint">Code sent to {displayEmail}</p>
       <input
-        className="thread-auth-input"
+        className="mailos-auth-input"
         name="otp"
         type="text"
         value={otp}
@@ -173,7 +173,7 @@ function SignInFields({
   return (
     <>
       <input
-        className="thread-auth-input"
+        className="mailos-auth-input"
         type="email"
         placeholder="Email address"
         value={email}
@@ -182,7 +182,7 @@ function SignInFields({
         autoComplete="email"
       />
       <input
-        className="thread-auth-input"
+        className="mailos-auth-input"
         type="password"
         placeholder="Password"
         value={password}
@@ -204,7 +204,7 @@ function SignUpFields({
   return (
     <>
       <input
-        className="thread-auth-input"
+        className="mailos-auth-input"
         type="text"
         placeholder="Full name"
         value={form.watch("fullName")}
@@ -216,7 +216,7 @@ function SignUpFields({
         autoComplete="name"
       />
       <input
-        className="thread-auth-input"
+        className="mailos-auth-input"
         type="email"
         placeholder="Email address"
         value={form.watch("email")}
@@ -228,7 +228,7 @@ function SignUpFields({
         autoComplete="email"
       />
       <input
-        className="thread-auth-input"
+        className="mailos-auth-input"
         type="password"
         placeholder="Password"
         value={form.watch("password")}
@@ -240,7 +240,7 @@ function SignUpFields({
         autoComplete="new-password"
       />
       <input
-        className="thread-auth-input"
+        className="mailos-auth-input"
         type="password"
         placeholder="Confirm password"
         value={form.watch("confirmPassword")}
@@ -255,14 +255,14 @@ function SignUpFields({
   );
 }
 
-export function ThreadAuthCard({
+export function MailosAuthCard({
   mode,
   onModeChangeAction,
   nextPath = "/brief",
   onSuccessAction,
   errorMessage,
   pendingTwoFactorEmail,
-}: ThreadAuthCardProps) {
+}: MailosAuthCardProps) {
   const isLogin = mode === "sign-in";
   const turnstileSiteKey = env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
   const turnstileEnabled = Boolean(turnstileSiteKey);
@@ -415,29 +415,29 @@ export function ThreadAuthCard({
   );
 
   return (
-    <div className="thread-auth-card">
-      <div className="thread-auth-logo">
-        <ThreadLogoMark size={52} />
+    <div className="mailos-auth-card">
+      <div className="mailos-auth-logo">
+        <MailosLogoMark size={52} />
       </div>
 
-      <h1 className="thread-auth-title">
+      <h1 className="mailos-auth-title">
         {getAuthTitle(Boolean(twoFactorStep), isLogin)}
       </h1>
 
-      {error && !mounted && <p className="thread-auth-error">{error}</p>}
+      {error && !mounted && <p className="mailos-auth-error">{error}</p>}
 
       {!mounted ? (
         <>
-          <div className="thread-auth-google-wide thread-auth-google-placeholder" aria-hidden />
-          <p className="thread-auth-or">or</p>
+          <div className="mailos-auth-google-wide mailos-auth-google-placeholder" aria-hidden />
+          <p className="mailos-auth-or">or</p>
           <AuthFormPlaceholder fields={isLogin ? 2 : 4} />
-          <div className="thread-auth-footer thread-auth-footer-placeholder" aria-hidden />
+          <div className="mailos-auth-footer mailos-auth-footer-placeholder" aria-hidden />
         </>
       ) : (
         <>
           {!twoFactorStep && <AuthSocialHeader nextPath={nextPath} isLogin={isLogin} />}
 
-          <form onSubmit={twoFactorStep ? handleTwoFactorSubmit : handleSubmit} className="thread-auth-form">
+          <form onSubmit={twoFactorStep ? handleTwoFactorSubmit : handleSubmit} className="mailos-auth-form">
             {twoFactorStep && (
               <TwoFactorStepFields
                 displayEmail={twoFactorStep.displayEmail}
@@ -465,11 +465,11 @@ export function ThreadAuthCard({
               <SignUpFields form={signUpForm} onClearError={() => setError("")} />
             )}
 
-            {activeError && <p className="thread-auth-error">{activeError}</p>}
+            {activeError && <p className="mailos-auth-error">{activeError}</p>}
 
             <button
               type="submit"
-              className="thread-auth-submit"
+              className="mailos-auth-submit"
               disabled={loading || (turnstileEnabled && !turnstileToken && !twoFactorStep)}
             >
               {submitButtonLabel(loading, Boolean(twoFactorStep), isLogin)}
@@ -486,7 +486,7 @@ export function ThreadAuthCard({
       )}
 
       {turnstileEnabled && mounted && !twoFactorStep && (
-        <div className="thread-auth-turnstile">
+        <div className="mailos-auth-turnstile">
           <Turnstile
             ref={turnstileRef}
             siteKey={turnstileSiteKey!}

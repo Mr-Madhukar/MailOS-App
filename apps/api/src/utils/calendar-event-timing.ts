@@ -1,4 +1,5 @@
 const DEFAULT_TZ =
+  process.env.MAILOS_DEFAULT_TIMEZONE?.trim() ||
   process.env.THREAD_DEFAULT_TIMEZONE?.trim() ||
   process.env.TZ?.trim() ||
   "Asia/Kolkata";

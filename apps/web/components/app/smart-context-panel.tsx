@@ -151,7 +151,7 @@ function RelationshipIntelBlock({
       {intel.recentTopics.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
           {intel.recentTopics.map((topic) => (
-            <span key={topic} className="thread-topic-chip">
+            <span key={topic} className="mailos-topic-chip">
               {topic}
             </span>
           ))}
@@ -189,7 +189,7 @@ export function SmartContextPanel({ threadId, onOpenThread }: Props) {
           <span>AI Context</span>
         </div>
         <div className="scp-loading">
-          <Loader2 size={14} className="thread-spin" />
+          <Loader2 size={14} className="mailos-spin" />
           <span>Analyzing…</span>
         </div>
       </div>
@@ -200,9 +200,9 @@ export function SmartContextPanel({ threadId, onOpenThread }: Props) {
     return (
       <div className="scp-root">
         <div className="scp-header"><Sparkles size={13} /><span>AI Context</span></div>
-        <p className="scp-text" style={{ color: "var(--thread-dim)", fontSize: 12 }}>
+        <p className="scp-text" style={{ color: "var(--mailos-dim)", fontSize: 12 }}>
           Couldn&apos;t load context.{" "}
-          <button type="button" style={{ color: "var(--thread-accent)", background: "none", border: "none", cursor: "pointer", fontSize: 12 }} onClick={() => ctx.refetch()}>
+          <button type="button" style={{ color: "var(--mailos-accent)", background: "none", border: "none", cursor: "pointer", fontSize: 12 }} onClick={() => ctx.refetch()}>
             Retry
           </button>
         </p>
@@ -229,7 +229,7 @@ export function SmartContextPanel({ threadId, onOpenThread }: Props) {
 
       {/* Next action */}
       <div className="scp-block scp-action-block">
-        <ArrowRight size={13} style={{ flexShrink: 0, marginTop: 1, color: "var(--thread-accent)" }} />
+        <ArrowRight size={13} style={{ flexShrink: 0, marginTop: 1, color: "var(--mailos-accent)" }} />
         <div>
           <p className="scp-label">Best next action</p>
           <p className="scp-text">{d.nextAction}</p>

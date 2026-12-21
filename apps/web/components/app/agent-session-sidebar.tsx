@@ -51,34 +51,34 @@ export function AgentSessionSidebar({
 
   const renderSidebarContent = () => {
     if (sessionsQuery.isLoading) {
-      return <p className="thread-agent-sidebar-empty">Loading chats…</p>;
+      return <p className="mailos-agent-sidebar-empty">Loading chats…</p>;
     }
     if (sessions.length === 0) {
-      return <p className="thread-agent-sidebar-empty">No chats yet — start a new conversation.</p>;
+      return <p className="mailos-agent-sidebar-empty">No chats yet — start a new conversation.</p>;
     }
     return sessions.map((session) => {
       const active = session.id === activeSessionId;
       return (
         <div
           key={session.id}
-          className="thread-agent-sidebar-item-wrap"
+          className="mailos-agent-sidebar-item-wrap"
           data-active={active ? "true" : undefined}
         >
           <button
             type="button"
-            className="thread-agent-sidebar-item"
+            className="mailos-agent-sidebar-item"
             onClick={() => onSelectSessionAction(session.id)}
             disabled={disabled}
           >
-            <span className="thread-agent-sidebar-item-title">{sessionTitle(session)}</span>
-            <span className="thread-agent-sidebar-item-meta">
+            <span className="mailos-agent-sidebar-item-title">{sessionTitle(session)}</span>
+            <span className="mailos-agent-sidebar-item-meta">
               {session.messageCount > 0 ? `${session.messageCount} msgs · ` : ""}
               {formatRelativeTime(new Date(session.updatedAt))}
             </span>
           </button>
           <button
             type="button"
-            className="thread-agent-sidebar-delete"
+            className="mailos-agent-sidebar-delete"
             onClick={() => deleteSession.mutate({ id: session.id })}
             disabled={disabled || deleteSession.isPending}
             aria-label="Delete chat"
@@ -92,13 +92,13 @@ export function AgentSessionSidebar({
   };
 
   return (
-    <aside className="thread-agent-sidebar" aria-label="Agent conversations">
-      <div className="thread-agent-sidebar-head">
+    <aside className="mailos-agent-sidebar" aria-label="Agent conversations">
+      <div className="mailos-agent-sidebar-head">
         <MessagesSquare size={14} />
         Chats
         <button
           type="button"
-          className="thread-agent-sidebar-new"
+          className="mailos-agent-sidebar-new"
           onClick={onNewChatAction}
           disabled={disabled}
           title="New chat"
@@ -108,7 +108,7 @@ export function AgentSessionSidebar({
         </button>
       </div>
 
-      <div className="thread-agent-sidebar-list">
+      <div className="mailos-agent-sidebar-list">
         {renderSidebarContent()}
       </div>
     </aside>

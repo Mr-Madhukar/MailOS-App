@@ -2,7 +2,7 @@
 
 import { trpc } from "~/trpc/client";
 
-export function useThreadUser() {
+export function useMailosUser() {
   const query = trpc.auth.me.useQuery({}, {
     retry: false,
     staleTime: 60_000,

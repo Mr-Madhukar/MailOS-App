@@ -71,7 +71,7 @@ async function handler(req: IncomingMessage, res: ServerResponse) {
       ok: false,
       error: "MailOS API failed to start",
       message,
-      hint: "Check Vercel env vars and deployment logs for thread-api",
+      hint: "Check Vercel env vars and deployment logs for mailos-api",
     });
   }
 }
