@@ -1,6 +1,17 @@
-import { ServiceError } from "../errors";
-
+/**
+ * High-level chat completion entrypoint backed by the provider-agnostic router.
+ * Preserves all existing exports (`isOpenAiConfigured`, `getOpenAiModel`,
+ * `getOpenAiApiKey`, `getOpenAiEndpoint`, `createChatCompletion`) for full compatibility.
+ */
 import { fetchOpenAi } from "./openai-fetch";
+import {
+  executeWithProviderFallback,
+  isAnyAiProviderConfigured,
+  ProviderRequestError,
+  resolveProviderChain,
+  shouldFailoverStatus,
+  type AiCallMeta,
+} from "./providers";
 
 const DEFAULT_MODEL = "gpt-4o-mini";
 const DEFAULT_TIMEOUT_MS = 60_000;
@@ -10,97 +21,90 @@ export type ChatMessage = {
   content: string;
 };
 
+export type ChatCompletionOptions = AiCallMeta & {
+  temperature?: number;
+  jsonObject?: boolean;
+};
+
 export function isOpenAiConfigured() {
-  return Boolean(process.env.OPENAI_API_KEY?.trim() || process.env.OPENROUTER_API_KEY?.trim());
+  return isAnyAiProviderConfigured();
 }
 
 export function getOpenAiModel() {
-  const model = process.env.OPENAI_MODEL?.trim();
-  if (model) return model;
-
-  // Fallback to openai/gpt-4o-mini if using OpenRouter key
-  if (!process.env.OPENAI_API_KEY?.trim() && process.env.OPENROUTER_API_KEY?.trim()) {
-    return "openai/gpt-4o-mini";
-  }
-  return DEFAULT_MODEL;
+  const first = resolveProviderChain("smart")[0];
+  return first?.model ?? process.env.OPENAI_MODEL?.trim() ?? DEFAULT_MODEL;
 }
 
 export function getOpenAiApiKey() {
-  return process.env.OPENAI_API_KEY?.trim() || process.env.OPENROUTER_API_KEY?.trim() || null;
+  return resolveProviderChain("smart")[0]?.apiKey ?? null;
 }
 
 export function getOpenAiEndpoint() {
-  if (!process.env.OPENAI_API_KEY?.trim() && process.env.OPENROUTER_API_KEY?.trim()) {
-    return "https://openrouter.ai/api/v1/chat/completions";
-  }
-  return "https://api.openai.com/v1/chat/completions";
+  return resolveProviderChain("smart")[0]?.endpoint ?? "https://api.openai.com/v1/chat/completions";
 }
 
 export async function createChatCompletion(
   messages: ChatMessage[],
-  opts?: { temperature?: number; jsonObject?: boolean },
+  opts?: ChatCompletionOptions,
 ) {
-  const apiKey = getOpenAiApiKey();
-  if (!apiKey) {
-    throw new ServiceError("PRECONDITION_FAILED", "AI is not configured. Set OPENAI_API_KEY or OPENROUTER_API_KEY.");
-  }
+  const task = opts?.task ?? (opts?.jsonObject ? "json" : "smart");
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  return executeWithProviderFallback<string>(
+    {
+      task,
+      tenantId: opts?.tenantId ?? null,
+      feature: opts?.feature ?? "chat_completion",
+    },
+    async (target) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
 
-  try {
-    const url = getOpenAiEndpoint();
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    };
+      try {
+        const response = await fetchOpenAi(
+          target.endpoint,
+          {
+            method: "POST",
+            headers: target.headers,
+            body: JSON.stringify({
+              model: target.model,
+              messages,
+              temperature: opts?.temperature ?? 0.2,
+              ...(opts?.jsonObject ? { response_format: { type: "json_object" } } : {}),
+            }),
+            signal: controller.signal,
+          },
+          { label: `${target.provider}.chat.completions`, maxAttempts: 2 },
+        );
 
-    if (url.includes("openrouter.ai")) {
-      headers["HTTP-Referer"] = process.env.CLIENT_URL || "https://mailos.mrmadhukar.in";
-      headers["X-Title"] = "MailOS";
-    }
+        const payload = (await response.json().catch(() => ({}))) as {
+          error?: { message?: string };
+          usage?: { prompt_tokens?: number; completion_tokens?: number };
+          choices?: Array<{ message?: { content?: string | null } }>;
+        };
 
-    const response = await fetchOpenAi(
-      url,
-      {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          model: getOpenAiModel(),
-          messages,
-          temperature: opts?.temperature ?? 0.2,
-          ...(opts?.jsonObject ? { response_format: { type: "json_object" } } : {}),
-        }),
-        signal: controller.signal,
-      },
-      { label: "openai.chat.completions" },
-    );
+        if (!response.ok) {
+          throw new ProviderRequestError(
+            payload.error?.message?.trim() || "AI request failed. Try again shortly.",
+            response.status,
+            shouldFailoverStatus(response.status),
+          );
+        }
 
-    const payload = (await response.json()) as {
-      error?: { message?: string };
-      choices?: Array<{ message?: { content?: string | null } }>;
-    };
+        const content = payload.choices?.[0]?.message?.content?.trim();
+        if (!content) {
+          throw new ProviderRequestError("AI returned an empty response.", 502, true);
+        }
 
-    if (!response.ok) {
-      throw new ServiceError(
-        "INTERNAL",
-        payload.error?.message?.trim() || "AI request failed. Try again shortly.",
-      );
-    }
-
-    const content = payload.choices?.[0]?.message?.content?.trim();
-    if (!content) {
-      throw new ServiceError("INTERNAL", "AI returned an empty response.");
-    }
-
-    return content;
-  } catch (error) {
-    if (error instanceof ServiceError) throw error;
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new ServiceError("INTERNAL", "AI request timed out.");
-    }
-    throw new ServiceError("INTERNAL", "AI request failed. Try again shortly.");
-  } finally {
-    clearTimeout(timeout);
-  }
+        return {
+          value: content,
+          usage: {
+            promptTokens: payload.usage?.prompt_tokens ?? 0,
+            completionTokens: payload.usage?.completion_tokens ?? 0,
+          },
+        };
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
+  );
 }

@@ -115,6 +115,9 @@ export async function runAgentChatStream(
     timeoutMs: 120_000,
     onToken: onTokenDelta,
     signal: opts?.signal,
+    task: "smart",
+    feature: "agent_chat",
+    tenantId,
   });
 
   return {

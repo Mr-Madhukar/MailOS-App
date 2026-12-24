@@ -1,7 +1,14 @@
 import { ServiceError } from "../errors";
 
 import { fetchOpenAi } from "./openai-fetch";
-import { getOpenAiModel, isOpenAiConfigured, getOpenAiApiKey, getOpenAiEndpoint } from "./openai";
+import {
+  executeWithProviderFallback,
+  isAnyAiProviderConfigured,
+  ProviderRequestError,
+  shouldFailoverStatus,
+  type AiCallMeta,
+  type AiUsageCounts,
+} from "./providers";
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 /** Hard ceiling on tool-call rounds. Must match the maxRounds passed by runAgentChat. */
@@ -76,6 +83,7 @@ async function fetchChoiceWithTimeout(
   transcript: OpenAiConversationMessage[],
   tools: OpenAiToolDefinition[],
   timeoutMs: number,
+  meta: AiCallMeta,
   signal?: AbortSignal,
   onToken?: (delta: string) => void,
 ): Promise<{ content?: string | null; tool_calls?: ToolCall[] }> {
@@ -85,7 +93,7 @@ async function fetchChoiceWithTimeout(
   signal?.addEventListener("abort", onExternalAbort);
 
   try {
-    return await fetchOpenAiChoice(transcript, tools, controller.signal, onToken);
+    return await fetchOpenAiChoice(transcript, tools, meta, controller.signal, onToken);
   } catch (error) {
     handleFetchChoiceError(error, signal);
     throw error;
@@ -99,14 +107,27 @@ export async function runOpenAiToolLoop(
   messages: OpenAiConversationMessage[],
   tools: OpenAiToolDefinition[],
   executeTool: (name: string, args: Record<string, unknown>) => Promise<string>,
-  opts?: { maxRounds?: number; timeoutMs?: number; onToken?: (delta: string) => void; signal?: AbortSignal },
+  opts?: AiCallMeta & {
+    maxRounds?: number;
+    timeoutMs?: number;
+    onToken?: (delta: string) => void;
+    signal?: AbortSignal;
+  },
 ): Promise<{ content: string; messages: OpenAiConversationMessage[] }> {
-  if (!isOpenAiConfigured()) {
-    throw new ServiceError("PRECONDITION_FAILED", "OpenAI is not configured. Set OPENAI_API_KEY.");
+  if (!isAnyAiProviderConfigured()) {
+    throw new ServiceError(
+      "PRECONDITION_FAILED",
+      "AI is not configured. Set OPENAI_API_KEY, OPENROUTER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, or HUGGINGFACE_API_KEY.",
+    );
   }
 
   const maxRounds = opts?.maxRounds ?? MAX_TOOL_ROUNDS;
   const timeoutMs = opts?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const meta: AiCallMeta = {
+    task: opts?.task ?? "smart",
+    feature: opts?.feature ?? "agent_chat",
+    tenantId: opts?.tenantId ?? null,
+  };
   const transcript = [...messages];
 
   for (let round = 0; round < maxRounds; round += 1) {
@@ -114,7 +135,14 @@ export async function runOpenAiToolLoop(
       throw new ServiceError("INTERNAL", "Agent request cancelled.");
     }
 
-    const choice = await fetchChoiceWithTimeout(transcript, tools, timeoutMs, opts?.signal, opts?.onToken);
+    const choice = await fetchChoiceWithTimeout(
+      transcript,
+      tools,
+      timeoutMs,
+      meta,
+      opts?.signal,
+      opts?.onToken,
+    );
 
     if (choice.tool_calls?.length) {
       transcript.push({
@@ -156,6 +184,10 @@ type StreamChunkPayload = {
       tool_calls?: StreamDeltaToolCall[];
     };
   }>;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+  };
 };
 
 function updateToolCallMap(toolCalls: Map<number, ToolCall>, deltas: StreamDeltaToolCall[]): void {
@@ -177,6 +209,7 @@ function updateToolCallMap(toolCalls: Map<number, ToolCall>, deltas: StreamDelta
 function processStreamDataLine(
   line: string,
   toolCalls: Map<number, ToolCall>,
+  usageRef: AiUsageCounts,
   onToken?: (delta: string) => void,
 ): string {
   const trimmed = line.trim();
@@ -189,6 +222,11 @@ function processStreamDataLine(
     parsed = JSON.parse(dataStr) as StreamChunkPayload;
   } catch {
     return "";
+  }
+
+  if (parsed.usage) {
+    usageRef.promptTokens = parsed.usage.prompt_tokens ?? usageRef.promptTokens;
+    usageRef.completionTokens = parsed.usage.completion_tokens ?? usageRef.completionTokens;
   }
 
   const delta = parsed.choices?.[0]?.delta;
@@ -208,12 +246,13 @@ function processStreamDataLine(
 async function consumeStreamResponse(
   body: ReadableStream<Uint8Array>,
   onToken?: (delta: string) => void,
-): Promise<{ content?: string | null; tool_calls?: ToolCall[] }> {
+): Promise<{ value: { content?: string | null; tool_calls?: ToolCall[] }; usage: AiUsageCounts }> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   let content = "";
   const toolCalls = new Map<number, ToolCall>();
+  const usageRef: AiUsageCounts = { promptTokens: 0, completionTokens: 0 };
 
   while (true) {
     const { done, value } = await reader.read();
@@ -224,7 +263,7 @@ async function consumeStreamResponse(
     buffer = lines.pop() ?? "";
 
     for (const line of lines) {
-      content += processStreamDataLine(line, toolCalls, onToken);
+      content += processStreamDataLine(line, toolCalls, usageRef, onToken);
     }
   }
 
@@ -234,72 +273,70 @@ async function consumeStreamResponse(
         .map(([, call]) => call)
     : undefined;
 
-  return { content: content || null, tool_calls };
+  return { value: { content: content || null, tool_calls }, usage: usageRef };
 }
 
 async function parseStaticResponse(
   response: Response,
-): Promise<{ content?: string | null; tool_calls?: ToolCall[] }> {
+): Promise<{ value: { content?: string | null; tool_calls?: ToolCall[] }; usage: AiUsageCounts }> {
   const payload = (await response.json()) as {
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
     choices?: Array<{ message?: { content?: string | null; tool_calls?: ToolCall[] } }>;
   };
   const choice = payload.choices?.[0]?.message;
   if (!choice) {
-    throw new ServiceError("INTERNAL", "OpenAI returned an empty response.");
+    throw new ProviderRequestError("AI returned an empty response.", 502, true);
   }
-  return choice;
+  return {
+    value: choice,
+    usage: {
+      promptTokens: payload.usage?.prompt_tokens ?? 0,
+      completionTokens: payload.usage?.completion_tokens ?? 0,
+    },
+  };
 }
 
 async function fetchOpenAiChoice(
   transcript: OpenAiConversationMessage[],
   tools: OpenAiToolDefinition[],
+  meta: AiCallMeta,
   signal: AbortSignal,
   onToken?: (delta: string) => void,
 ): Promise<{ content?: string | null; tool_calls?: ToolCall[] }> {
-  const apiKey = getOpenAiApiKey();
-  if (!apiKey) throw new ServiceError("PRECONDITION_FAILED", "AI is not configured.");
   const useStream = Boolean(onToken);
 
-  const url = getOpenAiEndpoint();
-  const headers: Record<string, string> = {
-    Authorization: `Bearer ${apiKey}`,
-    "Content-Type": "application/json",
-  };
-
-  if (url.includes("openrouter.ai")) {
-    headers["HTTP-Referer"] = process.env.CLIENT_URL || "https://mailos.mrmadhukar.in";
-    headers["X-Title"] = "MailOS";
-  }
-
-  const response = await fetchOpenAi(
-    url,
-    {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: getOpenAiModel(),
-        messages: transcript,
-        tools,
-        tool_choice: "auto",
-        temperature: 0.2,
-        stream: useStream,
-      }),
-      signal,
-    },
-    { label: useStream ? "openai.chat.tools.stream" : "openai.chat.tools" },
-  );
-
-  if (!response.ok) {
-    const payload = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
-    throw new ServiceError(
-      "INTERNAL",
-      payload.error?.message?.trim() || "OpenAI request failed. Try again shortly.",
+  return executeWithProviderFallback(meta, async (target) => {
+    const response = await fetchOpenAi(
+      target.endpoint,
+      {
+        method: "POST",
+        headers: target.headers,
+        body: JSON.stringify({
+          model: target.model,
+          messages: transcript,
+          tools,
+          tool_choice: "auto",
+          temperature: 0.2,
+          stream: useStream,
+        }),
+        signal,
+      },
+      { label: useStream ? `${target.provider}.chat.tools.stream` : `${target.provider}.chat.tools`, maxAttempts: 2 },
     );
-  }
 
-  if (!useStream || !response.body) {
-    return parseStaticResponse(response);
-  }
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
+      throw new ProviderRequestError(
+        payload.error?.message?.trim() || "AI request failed. Try again shortly.",
+        response.status,
+        shouldFailoverStatus(response.status),
+      );
+    }
 
-  return consumeStreamResponse(response.body, onToken);
+    if (!useStream || !response.body) {
+      return parseStaticResponse(response);
+    }
+
+    return consumeStreamResponse(response.body, onToken);
+  });
 }
