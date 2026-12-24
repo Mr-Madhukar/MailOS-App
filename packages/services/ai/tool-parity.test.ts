@@ -25,6 +25,6 @@ describe("agent ↔ MCP tool parity", () => {
     const agentNames = AGENT_TOOLS.map((tool) => tool.function.name).sort();
 
     expect(agentNames).toEqual(mcpNames);
-    expect(agentNames).toHaveLength(57);
+    expect(agentNames).toHaveLength(58);
   });
 });

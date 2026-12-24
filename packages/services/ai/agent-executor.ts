@@ -28,6 +28,7 @@ import { getMissedFollowUps } from "./missed-followups";
 import { analyzeInboxThreads } from "./inbox-priority";
 import { getSmartReplies } from "./smart-reply";
 import { getThreadContext } from "./thread-context";
+import { hybridSearchEmailChunks } from "./rag";
 import { summarizeThread } from "./summarize-thread";
 import { threadLine } from "./agent-internals";
 import type { AgentActionCard } from "./agent";
@@ -398,6 +399,29 @@ async function executeInboxReadTools(name: string, args: Record<string, unknown>
       return executeAgentListOrSearchInbox(args, ctx, false);
     case "search_inbox":
       return executeAgentListOrSearchInbox(args, ctx, true);
+    case "search_inbox_semantic": {
+      const query = getString(args.query).trim();
+      if (!query) return JSON.stringify({ error: "query is required" });
+      const limit = Math.min(Math.max(Number(args.limit) || 6, 1), 15);
+      const { hits, usedVectorSearch } = await hybridSearchEmailChunks(tenantId, query, { limit });
+      ctx.actions.push({
+        kind: "inbox_search",
+        title: `Semantic search: "${query.slice(0, 60)}"`,
+        detail: `${hits.length} chunk(s) · ${usedVectorSearch ? "pgvector + FTS" : "FTS"}`,
+        href: "/inbox",
+        lines: hits.slice(0, 5).map((h) => `${h.subject ?? "(no subject)"} — ${h.from ?? ""}`),
+      });
+      return JSON.stringify({
+        usedVectorSearch,
+        hits: hits.map((h) => ({
+          threadId: h.threadId,
+          subject: h.subject,
+          from: h.from,
+          score: h.score,
+          excerpt: fenceEmailData(h.contentText.slice(0, 600)),
+        })),
+      });
+    }
     case "get_thread":
       return executeAgentGetThread(args, ctx);
     case "rank_inbox":

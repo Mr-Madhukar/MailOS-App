@@ -82,6 +82,18 @@ export const AGENT_TOOLS: OpenAiToolDefinition[] = [
     },
   ),
   defineTool(
+    "search_inbox_semantic",
+    "Hybrid semantic + keyword search over indexed email threads (pgvector + FTS). Use for natural-language questions about past emails, pricing, invoices, or commitments.",
+    {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Natural-language question or search phrase" },
+        limit: { type: "number", description: "Max chunks to return, 1-15", default: 6 },
+      },
+      required: ["query"],
+    },
+  ),
+  defineTool(
     "get_thread",
     "Fetch a single email thread with messages for context before drafting a reply.",
     threadIdParam,
