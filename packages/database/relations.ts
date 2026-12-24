@@ -9,6 +9,11 @@ import { threadContactsTable } from "./models/thread-contact";
 import { snoozedThreadsTable } from "./models/snoozed-thread";
 import { userSnippetsTable } from "./models/user-snippet";
 import { userMailRulesTable } from "./models/user-mail-rule";
+import { aiUsageLogsTable } from "./models/ai-usage-log";
+import { emailChunksTable } from "./models/email-chunk";
+import { emailCommitmentsTable } from "./models/email-commitment";
+import { agentPlaybooksTable } from "./models/agent-playbook";
+import { invoiceRecordsTable } from "./models/invoice-record";
 import { usersTable } from "./models/user";
 
 export const usersRelations = relations(usersTable, ({ many, one }) => ({
@@ -24,6 +29,11 @@ export const usersRelations = relations(usersTable, ({ many, one }) => ({
   snoozedThreads: many(snoozedThreadsTable),
   snippets: many(userSnippetsTable),
   mailRules: many(userMailRulesTable),
+  aiUsageLogs: many(aiUsageLogsTable),
+  emailChunks: many(emailChunksTable),
+  emailCommitments: many(emailCommitmentsTable),
+  agentPlaybooks: many(agentPlaybooksTable),
+  invoiceRecords: many(invoiceRecordsTable),
 }));
 
 export const threadQueueItemsRelations = relations(threadQueueItemsTable, ({ one }) => ({
@@ -85,6 +95,41 @@ export const userSnippetsRelations = relations(userSnippetsTable, ({ one }) => (
 export const userMailRulesRelations = relations(userMailRulesTable, ({ one }) => ({
   user: one(usersTable, {
     fields: [userMailRulesTable.userId],
+    references: [usersTable.id],
+  }),
+}));
+
+export const aiUsageLogsRelations = relations(aiUsageLogsTable, ({ one }) => ({
+  user: one(usersTable, {
+    fields: [aiUsageLogsTable.userId],
+    references: [usersTable.id],
+  }),
+}));
+
+export const emailChunksRelations = relations(emailChunksTable, ({ one }) => ({
+  user: one(usersTable, {
+    fields: [emailChunksTable.userId],
+    references: [usersTable.id],
+  }),
+}));
+
+export const emailCommitmentsRelations = relations(emailCommitmentsTable, ({ one }) => ({
+  user: one(usersTable, {
+    fields: [emailCommitmentsTable.userId],
+    references: [usersTable.id],
+  }),
+}));
+
+export const agentPlaybooksRelations = relations(agentPlaybooksTable, ({ one }) => ({
+  user: one(usersTable, {
+    fields: [agentPlaybooksTable.userId],
+    references: [usersTable.id],
+  }),
+}));
+
+export const invoiceRecordsRelations = relations(invoiceRecordsTable, ({ one }) => ({
+  user: one(usersTable, {
+    fields: [invoiceRecordsTable.userId],
     references: [usersTable.id],
   }),
 }));
