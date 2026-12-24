@@ -10,6 +10,7 @@ import { useDemoMode } from "~/hooks/use-demo-mode";
 import { SnippetsManager } from "~/components/app/snippets-manager";
 import { BookingLinkSettings } from "~/components/app/booking-link-settings";
 import { MailRulesManager } from "~/components/app/mail-rules-manager";
+import { PlaybooksManager } from "~/components/app/playbooks-manager";
 
 interface ConnectionRowProps {
   readonly connected: boolean;
@@ -364,6 +365,9 @@ export default function SettingsPage() {
 
       {/* Plain-English Auto-Triage Rules */}
       <MailRulesManager />
+
+      {/* Multi-Day Playbooks */}
+      <PlaybooksManager />
 
       {/* Session */}
       <section className="mailos-set-section">

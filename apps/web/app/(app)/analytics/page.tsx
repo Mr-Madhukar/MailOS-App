@@ -15,6 +15,8 @@ import {
 import { BarChart2, CheckCircle2, Clock, Mail, Calendar, XCircle, AlertTriangle, Inbox as InboxIcon } from "lucide-react";
 
 import { trpc } from "~/trpc/client";
+import { AiUsagePanel, AnalyticsStatCard as StatCard } from "~/components/app/ai-usage-panel";
+import { FinanceLedgerPanel } from "~/components/app/finance-ledger-panel";
 import { SkeletonList } from "~/components/app/skeleton-list";
 
 const KIND_LABELS: Record<string, string> = {
@@ -27,45 +29,6 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 const PIE_COLORS = ["#60a5fa", "#34d399", "#f59e0b", "#a78bfa", "#f472b6", "#38bdf8"];
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  accent,
-  suffix,
-}: Readonly<{
-  label: string;
-  value: number;
-  icon: React.ElementType;
-  accent?: string;
-  suffix?: string;
-}>) {
-  return (
-    <div
-      className="mailos-rotator-bubble"
-      style={{
-        flexDirection: "column",
-        alignItems: "flex-start",
-        gap: 6,
-        padding: "16px 20px",
-        minWidth: 130,
-        flex: "1 1 130px",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 7, color: accent ?? "var(--mailos-muted)" }}>
-        <Icon size={13} />
-        <span style={{ fontSize: 11, fontFamily: "var(--mailos-mono)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-          {label}
-        </span>
-      </div>
-      <span style={{ fontSize: 28, fontWeight: 700, color: "var(--mailos-text)", lineHeight: 1 }}>
-        {value}
-        {suffix ? <span style={{ fontSize: 16, fontWeight: 600, marginLeft: 2 }}>{suffix}</span> : null}
-      </span>
-    </div>
-  );
-}
 
 export default function AnalyticsPage() {
   const stats = trpc.queue.stats.useQuery({}, { staleTime: 60_000, refetchInterval: 60_000 });
@@ -161,6 +124,12 @@ export default function AnalyticsPage() {
             </div>
           )}
         </div>
+
+        {/* AI Usage & Provider Routing */}
+        <AiUsagePanel />
+
+        {/* Finance Ledger (Vision OCR) */}
+        <FinanceLedgerPanel />
 
         {/* Timeline chart */}
         <div

@@ -6671,3 +6671,309 @@ dialog.mailos-demo-expired-overlay::backdrop {
     transform: none;
   }
 }
+
+/* ── Phase 1 AI Upgrade: Outbound Risk Guardrail & AI Usage Panel ── */
+.mailos-risk-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  margin-bottom: 6px;
+}
+
+.mailos-risk-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mailos-risk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--mailos-line);
+  background: #14161b;
+  color: var(--mailos-text);
+}
+
+.mailos-risk-pill[data-severity="high"] {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: #2b1416;
+  color: #fca5a5;
+}
+
+.mailos-risk-pill[data-severity="medium"] {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: #2a2110;
+  color: #fde68a;
+}
+
+.mailos-risk-pill[data-severity="low"] {
+  border-color: rgba(96, 165, 250, 0.35);
+  background: #122036;
+  color: #bfdbfe;
+}
+
+.mailos-risk-pill[data-severity="ok"] {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: #10261e;
+  color: #6ee7b7;
+}
+
+.mailos-risk-btn {
+  align-self: flex-start;
+  padding: 3px 9px;
+  font-size: 11px;
+  gap: 5px;
+}
+
+.mailos-risk-rewrite {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  background: var(--mailos-surface-raised);
+}
+
+.mailos-risk-rewrite-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mailos-text);
+  white-space: pre-wrap;
+}
+
+.mailos-analytics-stat-grid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mailos-analytics-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 20px;
+  min-width: 130px;
+  flex: 1 1 130px;
+  border: 1px solid var(--mailos-line);
+  border-radius: 12px;
+  background: var(--mailos-surface);
+}
+
+.mailos-analytics-stat-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mailos-muted);
+  font-size: 11px;
+  font-family: var(--mailos-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.mailos-analytics-stat-val {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--mailos-text);
+  line-height: 1;
+}
+
+.mailos-analytics-stat-suffix {
+  font-size: 14px;
+  font-weight: 600;
+  margin-left: 2px;
+  color: var(--mailos-muted);
+}
+
+.mailos-ai-usage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--mailos-line);
+  border-radius: 14px;
+  background: var(--mailos-surface);
+}
+
+.mailos-ai-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mailos-ai-panel-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--mailos-text);
+}
+
+.mailos-ai-window-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mailos-ai-provider-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mailos-ai-chart-wrap {
+  width: 100%;
+  padding-top: 6px;
+}
+
+.mailos-ai-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--mailos-line-soft);
+  border-radius: 10px;
+}
+
+.mailos-ai-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.mailos-ai-table th,
+.mailos-ai-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--mailos-line-soft);
+  color: var(--mailos-text);
+  white-space: nowrap;
+}
+
+.mailos-ai-table th {
+  font-family: var(--mailos-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mailos-dim);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.mailos-ai-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ── Phase 2 AI Upgrade: Hybrid RAG Ask my Inbox ── */
+.mailos-rag-toggle-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--mailos-line-soft);
+}
+
+.mailos-rag-trigger {
+  color: var(--mailos-accent-bright);
+  border-color: rgba(96, 165, 250, 0.35);
+  background: #122036;
+}
+
+.mailos-rag-trigger:hover {
+  color: #fff;
+  background: #1a3052;
+}
+
+.mailos-rag-panel {
+  margin: 8px 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--mailos-line);
+  background: var(--mailos-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mailos-rag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mailos-rag-result {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mailos-rag-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mailos-rag-citations {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mailos-rag-cite {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--mailos-line);
+  background: #101217;
+  color: var(--mailos-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mailos-rag-cite:hover {
+  border-color: rgba(96, 165, 250, 0.5);
+  background: #151c29;
+}
+
+.mailos-rag-cite-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.mailos-rag-cite-claim {
+  font-size: 11px;
+  color: var(--mailos-muted);
+  line-height: 1.4;
+}
+
+/* ── Phase 3 AI Upgrade: LangGraph Agent Trace ── */
+.mailos-trace-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 12px 2px;
+}
+
+.mailos-trace-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

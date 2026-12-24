@@ -23,6 +23,7 @@ import { toast } from "sonner";
 
 import type { RouterOutputs } from "@repo/trpc/client";
 import { trpc } from "~/trpc/client";
+import { CommitmentsPanel } from "~/components/app/commitments-panel";
 import { TimeBlockButton } from "~/components/app/time-block-button";
 import { SkeletonList } from "~/components/app/skeleton-list";
 import { SmartContextPanel } from "~/components/app/smart-context-panel";
@@ -1113,6 +1114,8 @@ export default function BriefPage() {
             />
           ) : null}
         </BriefBody>
+
+        {canShowBrief ? <CommitmentsPanel limit={10} /> : null}
       </div>
     </div>
   );

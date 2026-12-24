@@ -37,6 +37,8 @@ import { useUndoSend } from "~/hooks/use-undo-send";
 import { InsertFreeSlotsButton } from "~/components/app/insert-free-slots-button";
 import { TimeBlockButton } from "~/components/app/time-block-button";
 import { AttachmentAiButton } from "~/components/app/attachment-ai-panel";
+import { OutboundRiskBadges } from "~/components/app/outbound-risk-badges";
+import { AskInboxPanel } from "~/components/app/ask-inbox-panel";
 import {
   classifyThread,
   THREAD_CATEGORIES,
@@ -1188,6 +1190,14 @@ function ComposeEmailDialog({
               ))}
             </ul>
           )}
+          <OutboundRiskBadges
+            to={composeTo}
+            subject={composeSubject}
+            body={composeBody}
+            attachmentCount={outboundAttachments.length}
+            allowAiCheck
+            onApplyRewrite={(rewrite) => setComposeBody(rewrite)}
+          />
           <div className="mailos-modal-actions" style={{ flexWrap: "wrap" }}>
             <SnippetPicker
               disabled={isPending}
@@ -3666,6 +3676,15 @@ export default function InboxPage() {
             })}
           </div>
         )}
+
+        {canBrowseInbox ? (
+          <AskInboxPanel
+            onSelectThread={(threadId) => {
+              setView("inbox");
+              setSelectedId(threadId);
+            }}
+          />
+        ) : null}
 
         {bulkMode && (
           <InboxBulkBar

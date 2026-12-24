@@ -12,7 +12,7 @@ type AttachmentAiButtonProps = Readonly<{
   mimeType: string;
 }>;
 
-const SUPPORTED_EXT_RE = /\.(pdf|txt|csv|md|json|log)$/i;
+const SUPPORTED_EXT_RE = /\.(pdf|png|jpe?g|webp|txt|csv|md|json|log)$/i;
 
 const QUICK_PROMPTS = [
   "Summarize key details",
@@ -24,6 +24,9 @@ export function isUiReadableAttachment(filename: string, mimeType: string): bool
   const mime = mimeType.toLowerCase();
   return (
     mime === "application/pdf" ||
+    mime === "image/png" ||
+    mime === "image/jpeg" ||
+    mime === "image/webp" ||
     mime.startsWith("text/plain") ||
     mime.startsWith("text/csv") ||
     mime.startsWith("text/markdown") ||

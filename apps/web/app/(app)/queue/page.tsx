@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { trpc } from "~/trpc/client";
+import { OutboundRiskBadges } from "~/components/app/outbound-risk-badges";
 import type { RouterOutputs } from "@repo/trpc/client";
 import { SkeletonList } from "~/components/app/skeleton-list";
 import { QueryErrorState } from "~/components/app/query-error-state";
@@ -224,6 +225,28 @@ function QueueCardActions({
   );
 }
 
+function QueueOutboundRisk({ item }: Readonly<{ item: QueueListItem }>) {
+  const isEmail = item.kind === "email_send" || item.kind === "email_draft";
+  if (!isEmail) return null;
+
+  const to = typeof item.payload?.to === "string" ? item.payload.to : undefined;
+  const subject = typeof item.payload?.subject === "string" ? item.payload.subject : item.title;
+  const body = typeof item.payload?.body === "string" ? item.payload.body : item.preview ?? "";
+  const attachmentCount = Array.isArray(item.payload?.attachments)
+    ? item.payload.attachments.length
+    : 0;
+
+  return (
+    <OutboundRiskBadges
+      to={to}
+      subject={subject}
+      body={body}
+      attachmentCount={attachmentCount}
+      allowAiCheck
+    />
+  );
+}
+
 function QueueCard({
   item,
   anyBusy,
@@ -241,6 +264,7 @@ function QueueCard({
   const isProcessing = item.status === "processing";
   const canRetry = item.status === "failed";
   const canSchedule = item.status === "pending" || item.status === "failed";
+  const showActions = isPending || canRetry;
   const isItemActive = activeItemId === item.id;
   const ccRecipient = formatRecipientValue(item.payload?.cc);
   const bccRecipient = formatRecipientValue(item.payload?.bcc);
@@ -291,7 +315,9 @@ function QueueCard({
         <p className="mailos-queue-card-error">{item.errorMessage}</p>
       ) : null}
 
-      {isPending || canRetry ? (
+      {showActions ? <QueueOutboundRisk item={item} /> : null}
+
+      {showActions ? (
         <QueueCardActions
           item={item}
           anyBusy={anyBusy}

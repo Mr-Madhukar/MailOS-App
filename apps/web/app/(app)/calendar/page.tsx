@@ -34,6 +34,7 @@ import type { RouterOutputs } from "@repo/trpc/client";
 import { SkeletonList } from "~/components/app/skeleton-list";
 import { QueryErrorState } from "~/components/app/query-error-state";
 import { TimeBlockButton } from "~/components/app/time-block-button";
+import { CommitmentsPanel } from "~/components/app/commitments-panel";
 import { MeetingPrepPanel } from "~/components/app/meeting-prep-panel";
 import { queueResultMessage } from "~/lib/queue-toast";
 import {
@@ -2364,6 +2365,10 @@ export default function CalendarPage() {
             </div>
           ))}
         </section>
+      ) : null}
+
+      {isConnected ? (
+        <CommitmentsPanel limit={6} title="Email Commitments" compact />
       ) : null}
 
       <CreateEventModal

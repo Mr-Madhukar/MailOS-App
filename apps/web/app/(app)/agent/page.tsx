@@ -24,6 +24,7 @@ import { AgentMentionInput } from "~/components/app/agent-mention-input";
 import { AgentContextPicker } from "~/components/app/agent-context-picker";
 import { AgentFocusChip, type AgentFocusState } from "~/components/app/agent-focus-chip";
 import { AgentSessionSidebar } from "~/components/app/agent-session-sidebar";
+import { AgentTraceTimeline, type UiAgentTraceStep } from "~/components/app/agent-trace-timeline";
 import { SkeletonList } from "~/components/app/skeleton-list";
 import { QueryErrorState } from "~/components/app/query-error-state";
 import {
@@ -362,6 +363,10 @@ interface AgentStreamData {
   readonly toolMemory?: ToolMemoryEntry[];
   readonly focusCleared?: boolean;
   readonly message?: string;
+  readonly trace?: UiAgentTraceStep[];
+  readonly node?: string;
+  readonly status?: UiAgentTraceStep["status"];
+  readonly ms?: number;
 }
 
 function parseSseLine(
@@ -438,6 +443,7 @@ async function consumeAgentStream(
   handlers: {
     onStatus: (label: string) => void;
     onToken: (text: string) => void;
+    onTrace?: (step: UiAgentTraceStep) => void;
     onComplete: (data: AgentStreamData) => void;
   },
 ) {
@@ -446,6 +452,13 @@ async function consumeAgentStream(
       handlers.onStatus(data.label ?? "Working…");
     } else if (event === "token") {
       handlers.onToken(data.text ?? "");
+    } else if (event === "trace" && data.node && data.label && data.status) {
+      handlers.onTrace?.({
+        node: data.node,
+        label: data.label,
+        status: data.status,
+        ms: data.ms ?? 0,
+      });
     } else if (event === "complete") {
       handlers.onComplete(data);
     } else if (event === "error") {
@@ -519,6 +532,8 @@ function AgentPageContent() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [toolMemory, setToolMemory] = useState<ToolMemoryEntry[]>([]);
   const [lastActions, setLastActions] = useState<ActionCard[]>([]);
+  const [traceSteps, setTraceSteps] = useState<UiAgentTraceStep[]>([]);
+  const [useLangGraph, setUseLangGraph] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [streamStatus, setStreamStatus] = useState<string | null>(null);
   const [focus, setFocus] = useState<AgentFocusState>({});
@@ -693,6 +708,9 @@ function AgentPageContent() {
       return [...prev, { role: "assistant", content: reply }];
     });
     setLastActions(actions);
+    if (data.trace && data.trace.length > 0) {
+      setTraceSteps(data.trace);
+    }
     setToolMemory(nextToolMemory);
     if (data.focusCleared) {
       setFocus({});
@@ -724,6 +742,7 @@ function AgentPageContent() {
 
     setInput("");
     setLastActions([]);
+    setTraceSteps([]);
     setStreamStatus(null);
     const hasFocus = Boolean(focus.threadId || focus.eventId);
     const history = hasFocus ? messages.slice(-4) : messages.slice(-12);
@@ -747,6 +766,7 @@ function AgentPageContent() {
             focusEventId: focus.eventId,
             focusThreadLabel: focus.threadLabel,
             focusEventLabel: focus.eventLabel,
+            ...(useLangGraph ? { engine: "langgraph" } : {}),
           }),
           signal: abortController.signal,
         });
@@ -758,6 +778,7 @@ function AgentPageContent() {
         await consumeAgentStream(res.body, {
           onStatus: setStreamStatus,
           onToken: (token) => setMessages((prev) => appendAssistantToken(prev, token)),
+          onTrace: (step) => setTraceSteps((prev) => [...prev, step]),
           onComplete: handleStreamComplete,
         });
       } catch (err: unknown) {
@@ -945,6 +966,8 @@ function AgentPageContent() {
               ) : null}
             </div>
 
+            <AgentTraceTimeline steps={traceSteps} />
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -962,6 +985,17 @@ function AgentPageContent() {
                   >
                     <Paperclip size={12} />
                     Attach
+                  </button>
+                  <button
+                    type="button"
+                    className="mailos-bundle-chip"
+                    data-active={useLangGraph}
+                    aria-pressed={useLangGraph}
+                    disabled={isPending}
+                    title="Enable stateful LangGraph router → specialist → critic loop with live trace"
+                    onClick={() => setUseLangGraph((v) => !v)}
+                  >
+                    LangGraph {useLangGraph ? "on" : "off"}
                   </button>
                 </div>
                 <AgentContextPicker
