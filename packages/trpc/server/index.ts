@@ -14,6 +14,10 @@ import { briefRouter } from "./routes/brief/route";
 import { snippetsRouter } from "./routes/snippets/route";
 import { bookingRouter } from "./routes/booking/route";
 import { rulesRouter } from "./routes/rules/route";
+import { ragRouter } from "./routes/rag/route";
+import { commitmentsRouter } from "./routes/commitments/route";
+import { playbooksRouter } from "./routes/playbooks/route";
+import { financeRouter } from "./routes/finance/route";
 
 export const serverRouter = router({
   health: healthRouter,
@@ -30,6 +34,10 @@ export const serverRouter = router({
   snippets: snippetsRouter,
   booking: bookingRouter,
   rules: rulesRouter,
+  rag: ragRouter,
+  commitments: commitmentsRouter,
+  playbooks: playbooksRouter,
+  finance: financeRouter,
 });
 
 export const openApiRouter = serverRouter;

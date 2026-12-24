@@ -11,6 +11,7 @@ import { isEmailConfigured } from "@repo/services/env";
 import { registerInboxService, registerUnsubscribeExecutor, registerAttachmentFetcher } from "@repo/services/inbox";
 import { registerQueueService } from "@repo/services/queue";
 import { registerSettingsService } from "@repo/services/settings";
+import { registerAiUsageRecorder } from "@repo/services/ai/telemetry";
 
 import { bootstrapCorsair } from "./corsair-bootstrap";
 import { runMigrations } from "./migrate";
@@ -21,6 +22,7 @@ import { ThreadQueueService } from "./services/queue";
 import { DbSettingsService } from "./services/settings";
 import { executeOneClickUnsubscribe } from "./services/unsubscribe-executor";
 import { fetchGmailAttachmentBuffer } from "./services/attachment-reader";
+import { recordAiUsageToDb } from "./services/ai-telemetry";
 
 export type ApiBootstrapOptions = {
   /** Skip long-running cron / Redis when running as a serverless function. */
@@ -74,6 +76,7 @@ function bootstrapCoreServices(): void {
   registerSafe("Settings", () => registerSettingsService(new DbSettingsService()));
   registerSafe("Unsubscribe", () => registerUnsubscribeExecutor(executeOneClickUnsubscribe));
   registerSafe("AttachmentReader", () => registerAttachmentFetcher(fetchGmailAttachmentBuffer));
+  registerSafe("AiTelemetry", () => registerAiUsageRecorder(recordAiUsageToDb));
 }
 
 async function bootstrapBackgroundJobs(serverless: boolean): Promise<void> {
@@ -95,6 +98,15 @@ async function bootstrapBackgroundJobs(serverless: boolean): Promise<void> {
     startScheduledDispatchJob();
   } catch (err) {
     logger.warn("Scheduled dispatch job skipped", {
+      message: err instanceof Error ? err.message : String(err),
+    });
+  }
+
+  try {
+    const { startPlaybookRunnerJob } = await import("./jobs/playbook-runner");
+    startPlaybookRunnerJob();
+  } catch (err) {
+    logger.warn("Playbook runner job skipped", {
       message: err instanceof Error ? err.message : String(err),
     });
   }

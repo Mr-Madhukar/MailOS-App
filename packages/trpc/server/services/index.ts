@@ -5,3 +5,4 @@ export const userService = new UserService();
 export const authService = new AuthService();
 
 export { invalidateBriefCache } from "../routes/ai/route";
+export { executePlaybookForTenant } from "../routes/playbooks/route";

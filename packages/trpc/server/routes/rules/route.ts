@@ -36,7 +36,7 @@ function mapRuleRow(row: SelectUserMailRule) {
   };
 }
 
-async function parseRuleWithAi(plainText: string): Promise<{
+async function parseRuleWithAi(plainText: string, tenantId: string): Promise<{
   name: string;
   conditions: MailRuleConditions;
   actions: MailRuleActions;
@@ -75,7 +75,7 @@ Return JSON ONLY matching this exact shape (omit unused keys):
         },
         { role: "user", content: prompt },
       ],
-      { jsonObject: true, temperature: 0.1 },
+      { jsonObject: true, temperature: 0.1, task: "fast", feature: "rule_parse", tenantId },
     );
 
     const parsed = z
@@ -138,7 +138,7 @@ export const rulesRouter = router({
 
         const parsed =
           parsePlainEnglishRuleDeterministic(input.plainText) ??
-          (await parseRuleWithAi(input.plainText));
+          (await parseRuleWithAi(input.plainText, ctx.user.id));
 
         if (!parsed) {
           throw new TRPCError({

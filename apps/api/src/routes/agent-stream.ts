@@ -8,6 +8,7 @@ import { z } from "zod";
 import { logger } from "@repo/logger";
 import { authService, invalidateBriefCache } from "@repo/trpc/server/services";
 import { runAgentChatStream } from "@repo/services/ai/agent-stream";
+import { runAgentWithLangGraph, type AgentTraceStep } from "@repo/services/ai/langgraph/graph";
 import {
   appendAgentSessionTurn,
   getAgentSession,
@@ -43,6 +44,8 @@ const agentStreamBodySchema = z.object({
   focusEventLabel: z.string().trim().min(1).max(200).optional(),
   /** When true, client intentionally cleared focus — do not reload from session. */
   focusCleared: z.boolean().optional(),
+  /** Optional opt-in engine override (`langgraph` enables router -> specialist -> critic trace). */
+  engine: z.enum(["legacy", "langgraph"]).optional(),
 });
 
 type AgentStreamBody = z.infer<typeof agentStreamBodySchema>;
@@ -182,23 +185,53 @@ agentStreamRouter.post("/", async (req: Request, res: Response) => {
     }
     const sessionState = sessionResolution.state;
 
-    const result = await runAgentChatStream(
-      user.id,
-      {
-        message: message.trim(),
-        history: sessionState.effectiveHistory,
-        toolMemory: sessionState.effectiveToolMemory,
-        userEmail,
-        focus: sessionState.effectiveFocus,
-      },
-      (toolName) => {
-        send("status", { tool: toolName, label: toolStatusLabel(toolName) });
-      },
-      (delta) => {
-        send("token", { text: delta });
-      },
-      { signal: abortController.signal },
-    );
+    const useLangGraph =
+      (parsed.data.engine ?? process.env.AGENT_ENGINE?.trim().toLowerCase()) === "langgraph";
+    let trace: AgentTraceStep[] = [];
+
+    const result = useLangGraph
+      ? await runAgentWithLangGraph(
+          user.id,
+          {
+            message: message.trim(),
+            history: sessionState.effectiveHistory,
+            toolMemory: sessionState.effectiveToolMemory,
+            userEmail,
+            focus: sessionState.effectiveFocus,
+          },
+          {
+            onToolCall: (toolName) => {
+              send("status", { tool: toolName, label: toolStatusLabel(toolName) });
+            },
+            onTokenDelta: (delta) => {
+              send("token", { text: delta });
+            },
+            onTrace: (step) => {
+              send("trace", step);
+            },
+            signal: abortController.signal,
+          },
+        ).then((res) => {
+          trace = res.trace;
+          return res;
+        })
+      : await runAgentChatStream(
+          user.id,
+          {
+            message: message.trim(),
+            history: sessionState.effectiveHistory,
+            toolMemory: sessionState.effectiveToolMemory,
+            userEmail,
+            focus: sessionState.effectiveFocus,
+          },
+          (toolName) => {
+            send("status", { tool: toolName, label: toolStatusLabel(toolName) });
+          },
+          (delta) => {
+            send("token", { text: delta });
+          },
+          { signal: abortController.signal },
+        );
 
     if (sessionId) {
       await persistAgentTurn(user.id, sessionId, message, result, sessionState);
@@ -215,6 +248,7 @@ agentStreamRouter.post("/", async (req: Request, res: Response) => {
       focusCleared: result.focusCleared ?? false,
       effectiveFocus: result.effectiveFocus ?? sessionState.effectiveFocus,
       toolMemory: result.toolMemory ?? sessionState.effectiveToolMemory,
+      ...(trace.length > 0 ? { trace } : {}),
     });
   } catch (error) {
     if (abortController.signal.aborted) return;

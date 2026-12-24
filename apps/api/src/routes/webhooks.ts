@@ -13,6 +13,8 @@ import { CorsairInboxService } from "../services/inbox";
 import { CorsairCalendarService } from "../services/calendar";
 import { mailCache } from "../services/mail-cache";
 import { applyMailRulesForTenant } from "../services/mail-rules";
+import { indexThreadsIntoRag } from "@repo/services/ai/rag";
+import { extractCommitmentsFromThreads } from "@repo/services/ai/commitments";
 import { getLastHistoryId, setLastHistoryId } from "../services/gmail-state";
 import { publishSyncEvent } from "../services/sync-events";
 import { registerCorsairWebhookSync } from "../services/corsair-webhook-sync";
@@ -227,7 +229,23 @@ function refreshTenantInboxIncremental(tenantId: string, incomingHistoryId?: str
 async function refreshTenantInbox(tenantId: string) {
   await inboxService
     .listThreads(tenantId, { maxResults: 50 })
-    .then((result) => applyMailRulesForTenant(tenantId, result.threads.slice(0, 15)))
+    .then(async (result) => {
+      const recent = result.threads.slice(0, 15);
+      await applyMailRulesForTenant(tenantId, recent);
+      // Detached Phase 2 indexing & commitment radar — never slows down webhook ACK.
+      void indexThreadsIntoRag(tenantId, recent).catch((err: unknown) => {
+        logger.warn("Webhook RAG indexing failed", {
+          tenantId,
+          message: err instanceof Error ? err.message : String(err),
+        });
+      });
+      void extractCommitmentsFromThreads(tenantId, recent.slice(0, 10)).catch((err: unknown) => {
+        logger.warn("Webhook commitment extraction failed", {
+          tenantId,
+          message: err instanceof Error ? err.message : String(err),
+        });
+      });
+    })
     .catch((error: unknown) => {
       logger.warn("Webhook inbox refresh failed", {
         tenantId,

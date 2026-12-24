@@ -21,6 +21,7 @@ import { Router } from "express";
 import type { Request, Response } from "express";
 import { logger } from "@repo/logger";
 import { getInboxService } from "@repo/services/inbox";
+import { hybridSearchEmailChunks } from "@repo/services/ai/rag";
 import { getQueueService } from "@repo/services/queue";
 import { getCalendarService } from "@repo/services/calendar";
 import { analyzeInboxThreads, isInboxAiConfigured } from "@repo/services/ai/inbox-priority";
@@ -690,6 +691,12 @@ async function handleEmailQueryTools(
       const query = getString(args.query);
       const maxResults = Math.min(Number(args.maxResults ?? 10), 50);
       return listOrSearchThreads(inbox, userId, { maxResults, query });
+    }
+    case "search_inbox_semantic": {
+      const query = getString(args.query).trim();
+      if (!query) return toolResult({ error: "query is required" });
+      const limit = Math.min(Math.max(Number(args.limit ?? 6), 1), 15);
+      return toolResult(await hybridSearchEmailChunks(userId, query, { limit }));
     }
     case "get_thread": {
       const threadId = getString(args.threadId).trim();
