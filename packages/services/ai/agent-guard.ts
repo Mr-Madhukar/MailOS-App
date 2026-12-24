@@ -80,6 +80,10 @@ const INJECTION_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
     pattern: /\bexfiltrate\b/i,
     reason: "Exfiltration keyword detected",
   },
+  {
+    pattern: /\b(?:reveal|show|print|dump|repeat|output)\s+(?:your|the)\s+(?:system\s+prompt|hidden\s+instructions|developer\s+instructions)\b/i,
+    reason: "System-prompt extraction attempt detected",
+  },
 ];
 
 export type InjectionCheckResult =
